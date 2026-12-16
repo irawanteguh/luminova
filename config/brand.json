@@ -1,0 +1,35 @@
+{
+  "id": "luminova",
+  "shortName": "Luminova",
+  "fullName": "Luminova Learning Adventure",
+  "tagline": "Little Minds, Infinite Wonders.",
+  "concept": "Magical Learning Universe",
+  "description": "Petualangan belajar 3D untuk anak dan orang tua. Jelajahi warna, angka, huruf, matematika, pemrograman, dan logika bersama.",
+  "locale": "id-ID",
+  "themeColor": "magic",
+  "backgroundColor": "cloud",
+  "assets": {
+    "icon": "/mark.svg",
+    "logo": null
+  },
+  "pwa": {
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone"
+  },
+  "ecosystem": {
+    "universe": "Luminova Universe",
+    "studio": "Luminova Studio",
+    "companion": "Lumi",
+    "home": "Lumi Home",
+    "pets": "Lumi Pets",
+    "coins": "Lumi Coins",
+    "stars": "Lumi Stars",
+    "xp": "Lumi XP",
+    "parents": "Luminova Parents",
+    "engine": "Luminova Engine",
+    "motion": "Luminova Motion",
+    "designSystem": "Luminova Design System",
+    "learningEngine": "Luminova Learning Engine"
+  }
+}

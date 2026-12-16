@@ -1,0 +1,243 @@
+.lv {
+  --pad: clamp(1rem, 2vw, 1.8rem);
+  --gap: clamp(0.9rem, 1.6vw, 1.4rem);
+  font-weight: var(--weight-body);
+  color: var(--text);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.lv :where(p, h1, h2, h3, h4, li, small, strong, div, section, button, a, fieldset, figure) {
+  min-width: 0;
+}
+.lv h1,
+.lv h2,
+.lv h3,
+.lv h4,
+.lv-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: var(--tracking-title);
+  line-height: var(--leading-heading);
+  color: var(--title);
+  display: block;
+}
+.lv h1 {
+  font-size: var(--text-page);
+}
+.lv h2 {
+  font-size: var(--text-section);
+}
+.lv h3,
+.lv h4 {
+  font-size: var(--text-card);
+}
+.lv .lv-meta {
+  font-size: var(--text-caption);
+  color: var(--secondary-text);
+  font-weight: 700;
+}
+.lv-wrap {
+  width: min(var(--page-width), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+.lv-screen {
+  min-height: 100svh;
+  min-height: 100dvh;
+  background: var(--background);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+.lv-fill:fullscreen {
+  overflow: auto;
+  background: var(--background);
+  padding: var(--pad);
+}
+.lv-row,
+.lv-stack,
+.lv-grid,
+.lv-center {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-m);
+}
+.lv-row > * {
+  max-width: 100%;
+}
+.lv-center {
+  justify-content: center;
+  text-align: center;
+}
+.lv-stack {
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: var(--gap);
+}
+.lv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
+  align-items: stretch;
+  gap: var(--gap);
+}
+.lv-spread {
+  justify-content: space-between;
+}
+.lv-frame {
+  width: 100%;
+  min-height: 12rem;
+  height: clamp(12rem, 38dvh, 26rem);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: radial-gradient(var(--surface), var(--tint));
+  position: relative;
+}
+.lv-surface {
+  --fill: var(--surface);
+  padding: var(--pad);
+  border-radius: var(--panel-radius);
+  background: var(--fill);
+  border: var(--border-width) solid var(--border);
+  color: var(--text);
+}
+.lv-surface[data-material='soft'] {
+  --fill: var(--secondary);
+}
+.lv-surface:is([data-material='glass'], [data-material='frost'], [data-material='elevated']) {
+  --fill: var(--panel-fill);
+  box-shadow: var(--specular), var(--shadow-card);
+  border-color: var(--highlight);
+}
+.lv-surface[data-material='frost'] {
+  --fill: var(--frost);
+}
+.lv-surface[data-material='elevated'] {
+  --fill: var(--shine);
+  box-shadow: var(--specular), var(--shadow-float);
+}
+.lv-surface[data-material='floating'] {
+  box-shadow: var(--frame-shadow);
+  border-color: var(--highlight);
+}
+.lv-surface[data-material='reward'] {
+  --fill: var(--prize);
+  border-color: var(--reward-color);
+  box-shadow: var(--specular), var(--shadow-soft);
+}
+.lv-surface[data-material='dark'] {
+  --fill: var(--deep);
+  color: var(--highlight);
+}
+.lv-surface[data-material='dark'] :is(h1, h2, h3, h4, .lv-meta) {
+  color: inherit;
+}
+.lv-surface[data-material='world'] {
+  --fill: color-mix(in srgb, var(--world) 18%, var(--surface));
+  border-color: var(--world);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .lv-surface:is([data-material='glass'], [data-material='elevated'], [data-material='frost']) {
+    backdrop-filter: blur(var(--blur));
+  }
+}
+.lv .lv-surface:is([data-material]) .lv-surface,
+.lv dialog .lv-surface {
+  backdrop-filter: none;
+}
+.lv[data-quality='low'] {
+  --blur: 0px;
+  --frost: var(--surface);
+  --panel-fill: var(--surface);
+  --shine: var(--surface);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .lv {
+    --frost: var(--surface);
+    --panel-fill: var(--surface);
+    --shine: var(--surface);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .lv {
+    --blur: 0px;
+    --frost: var(--surface);
+    --panel-fill: var(--surface);
+    --shine: var(--surface);
+  }
+}
+.lv [data-type] {
+  line-height: var(--leading-body);
+  font-weight: var(--weight-body);
+}
+.lv
+  :is(
+    [data-type='display'],
+    [data-type='hero'],
+    [data-type='page'],
+    [data-type='section'],
+    [data-type='card'],
+    [data-type='score'],
+    [data-type='number'],
+    [data-type='button']
+  ) {
+  font-family: var(--font-display);
+  line-height: var(--leading-heading);
+}
+.lv :is([data-type='label'], [data-type='letter'], [data-type='instruction']) {
+  font-weight: var(--weight-label);
+}
+.lv [data-type='display'] {
+  font-size: var(--text-display);
+}
+.lv [data-type='hero'] {
+  font-size: var(--text-hero);
+}
+.lv [data-type='page'] {
+  font-size: var(--text-page);
+}
+.lv [data-type='section'] {
+  font-size: var(--text-section);
+}
+.lv [data-type='card'] {
+  font-size: var(--text-card);
+}
+.lv [data-type='large'] {
+  font-size: var(--text-large);
+}
+.lv [data-type='body'] {
+  font-size: var(--text-body);
+}
+.lv [data-type='caption'] {
+  font-size: var(--text-caption);
+}
+.lv [data-type='label'] {
+  font-size: var(--text-label);
+}
+.lv [data-type='button'] {
+  font-size: var(--text-button);
+}
+.lv [data-type='instruction'] {
+  font-size: var(--text-instruction);
+}
+.lv [data-type='score'] {
+  font-size: var(--text-score);
+}
+.lv [data-type='number'] {
+  font-size: var(--text-number);
+}
+.lv [data-type='letter'] {
+  font-size: var(--text-letter);
+}
+.lv :focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-width);
+  box-shadow: 0 0 0 var(--focus-width) var(--surface);
+}
+@media (forced-colors: active) {
+  .lv :focus-visible {
+    outline-color: Highlight;
+  }
+  .lv [aria-pressed='true'] {
+    border: medium double Highlight;
+  }
+}

@@ -1,0 +1,104 @@
+.comp-scene .studio-path {
+  background: var(--glass);
+  box-shadow: var(--shadow-float);
+}
+@media (max-width: 42rem) {
+  .studio .comp-shell {
+    padding-block: var(--space-m);
+    gap: var(--space-s);
+  }
+  .comp-back-label {
+    display: none;
+  }
+  .comp-heading {
+    flex-wrap: nowrap;
+  }
+  .comp-heading .lv-btn {
+    padding-inline: 0;
+    width: var(--target-child);
+    flex-shrink: 0;
+  }
+  .comp-heading h1 {
+    font-size: var(--text-section);
+  }
+  .comp-shell nav[aria-label='Urutan pratinjau'] {
+    gap: var(--space-xs);
+  }
+  .comp-shell nav[aria-label='Urutan pratinjau'] .lv-btn {
+    font-size: var(--text-body);
+    padding-inline: var(--space-s);
+  }
+}
+.comp-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+  gap: var(--gap);
+}
+.comp-symbol {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-card);
+  width: 5rem;
+  height: 5rem;
+  margin-bottom: var(--space-xs);
+  background: var(--tint);
+  color: var(--accent);
+  box-shadow: var(--specular), var(--shadow-soft);
+  rotate: -5deg;
+}
+.comp-index button:nth-child(3n + 2) .comp-symbol {
+  background: var(--color-mint-100);
+  color: var(--success);
+  rotate: 4deg;
+}
+.comp-index button:nth-child(3n) .comp-symbol {
+  background: var(--color-sun-100);
+  color: var(--warning);
+}
+.comp-landing,
+.comp-scene {
+  min-height: clamp(23rem, 56dvh, 40rem);
+  border-radius: var(--radius-dialog);
+  padding: var(--pad);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+.comp-landing > .lv-surface {
+  padding: var(--space-xl);
+}
+.comp-landing h2 {
+  font-size: var(--text-page);
+}
+.comp-scene {
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-l);
+}
+.comp-scene > .lv-stack {
+  width: 100%;
+}
+.comp-scene > .lv-result {
+  width: min(100%, 30rem);
+}
+@media (max-width: 42rem) {
+  .comp-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .comp-index .lv-choice {
+    padding-inline: var(--space-xs);
+  }
+  .comp-index .lv-title {
+    font-size: 1.1rem;
+  }
+  .comp-landing {
+    align-items: end;
+    min-height: 28rem;
+  }
+  .comp-landing > .lv-surface {
+    padding: var(--space-m);
+  }
+  .comp-scene {
+    padding: var(--space-xs);
+  }
+}

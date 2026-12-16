@@ -1,0 +1,74 @@
+.lv-nav,
+.lv-tabs,
+.lv-hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-items: center;
+  justify-content: center;
+}
+.lv-nav,
+.lv-tabs {
+  padding: var(--space-xs);
+  border-radius: var(--radius-dialog);
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+  max-width: 100%;
+  width: fit-content;
+}
+.lv-tabs .lv-btn,
+.lv-nav .lv-btn {
+  font-size: var(--text-body);
+  flex: 1 1 auto;
+}
+.lv-nav .lv-btn[aria-current='page'],
+.lv-tabs .lv-btn[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--surface);
+}
+.lv-bottom {
+  display: flex;
+  justify-content: center;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.lv-parent-nav .lv-nav {
+  box-shadow: none;
+  background: var(--secondary);
+}
+.lv-hud {
+  padding: var(--space-s);
+  justify-content: space-between;
+  gap: var(--space-s);
+  width: 100%;
+}
+.lv-meter {
+  flex: 1 1 9rem;
+}
+.lv-hud-actions,
+.lv-head {
+  gap: var(--space-xs);
+}
+.lv-hud .lv-btn {
+  --button-height: var(--hud-size);
+}
+.lv-stats {
+  flex-basis: 100%;
+  border-top: var(--border-width) solid var(--border);
+  padding-top: var(--space-s);
+}
+@media (max-width: 48rem) {
+  .lv-hud,
+  .lv-hud-actions {
+    justify-content: center;
+  }
+  .lv-meter {
+    flex-basis: 100%;
+    order: 1;
+  }
+  .lv-head {
+    flex: 1 1 auto;
+  }
+  .lv-stats {
+    order: 2;
+  }
+}

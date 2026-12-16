@@ -1,0 +1,122 @@
+.lv-page {
+  position: relative;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.lv-veil {
+  position: absolute;
+  inset: 0;
+  background: var(--frost);
+  pointer-events: none;
+  z-index: var(--z-cinema);
+}
+.lv-icon {
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+.lv-jewel {
+  filter: drop-shadow(0 0.14em 0.1em color-mix(in srgb, var(--warning) 16%, transparent));
+  overflow: visible;
+}
+.lv [data-fx='spin'] {
+  animation: lv-spin var(--reward) linear infinite;
+}
+.lv [data-fx='pulse'] {
+  animation: lv-pulse var(--victory) ease-in-out infinite alternate;
+}
+.lv [data-fx='float'] {
+  animation: lv-float var(--ambient) ease-in-out infinite alternate;
+}
+.lv [data-fx='shine'] {
+  background-size: 200% 100%;
+  animation: lv-shine var(--victory) ease-in-out infinite alternate;
+}
+.lv[data-paused='true'] [data-fx],
+.lv [data-still='true'] [data-fx] {
+  animation-play-state: paused;
+}
+@keyframes lv-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes lv-pulse {
+  from {
+    opacity: 0.91;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes lv-float {
+  to {
+    transform: translateY(-0.5rem) rotate(5deg);
+  }
+}
+@keyframes lv-shine {
+  to {
+    background-position: 100% 0;
+  }
+}
+@keyframes lv-bounce {
+  40% {
+    transform: translateY(-0.5rem) scale(1.1);
+  }
+}
+@keyframes lv-pop {
+  from {
+    transform: scale(0.88);
+    opacity: 0.4;
+  }
+  65% {
+    transform: scale(1.04);
+  }
+}
+@keyframes lv-retry {
+  from {
+    opacity: 0.65;
+    translate: 0 0.2rem;
+  }
+}
+.lv[data-reduced='true'] [data-fx],
+.lv[data-reduced='true'] *:active {
+  translate: none;
+  scale: none;
+  rotate: none;
+}
+.lv[data-quality='low'] [data-fx]:is([data-fx='shine'], [data-fx='float'], [data-fx='pulse']) {
+  animation: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lv[data-mode='Penuh']:not([data-quality='low']) .lv-lift:not(:disabled):hover {
+    translate: 0 -0.22rem;
+    rotate: -0.6deg;
+  }
+  .lv[data-mode='Penuh'] .lv-btn:not(:disabled):hover {
+    translate: 0 -0.13rem;
+  }
+}
+.lv .lv-lift,
+.lv .lv-btn {
+  transition:
+    translate var(--feedback) var(--ease-action),
+    rotate var(--feedback),
+    scale var(--press) var(--ease-spring),
+    background-color var(--feedback);
+}
+.lv[data-mode='Penuh'] .lv-btn:enabled:active,
+.lv[data-mode='Penuh'] .lv-lift:enabled:active {
+  translate: 0 0.16rem;
+  scale: 0.975;
+  transform: none;
+}
+.lv[data-mode='Penuh'] button[aria-pressed='true'] > .lv-icon {
+  animation: lv-pop var(--selection) var(--ease-action);
+}
+.lv[data-mode='Penuh'] button:focus-visible > .lv-icon {
+  animation: lv-pop var(--feedback) var(--ease-action);
+}
+.lv [data-jump] {
+  animation: lv-bounce var(--correct) var(--ease-action);
+}

@@ -1,0 +1,89 @@
+.lab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr);
+  gap: var(--space-l);
+  align-items: start;
+}
+.lab-stage {
+  min-height: clamp(16rem, 40dvh, 30rem);
+  border-radius: var(--radius-dialog);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  position: relative;
+  border: var(--unit) solid var(--surface);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-l);
+}
+.lab-stage:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--tint);
+  opacity: 0.45;
+}
+.lab-stage [data-subject] {
+  position: relative;
+  max-width: 100%;
+  text-align: center;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+.lab-stage [data-trail] {
+  position: absolute;
+  top: 8%;
+  opacity: 0;
+  color: var(--highlight);
+}
+.lv[data-mode='Penuh'] .lab-stage [data-curtain] {
+  position: absolute;
+  inset: 0;
+  background: var(--overlay);
+  backdrop-filter: blur(var(--blur));
+}
+.lab-stage[data-demo='shared'] [data-subject] {
+  width: 5.4rem;
+  height: 5.4rem;
+  background: var(--surface);
+  border-radius: var(--radius-card);
+}
+.lab-stage[data-demo='progress'] [data-subject] .lv-surface {
+  width: min(15rem, 60vw);
+}
+.lab-portal {
+  display: grid;
+  place-items: center;
+  width: 8rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(var(--color-magic), var(--accent));
+  color: var(--highlight);
+  border: 0.5rem solid var(--reward-color);
+  box-shadow: 0 0 1rem var(--highlight);
+}
+.lab-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-m);
+  margin-top: var(--gap);
+}
+.lab-list .lv-btn {
+  font-size: var(--text-body);
+  border-radius: var(--radius-control);
+  padding-inline: var(--space-s);
+}
+@media (max-width: 48rem) {
+  .lab-grid {
+    grid-template-columns: 1fr;
+  }
+  .lab-list {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lab-stage {
+    min-height: 14rem;
+  }
+  .lab-stage [data-part] svg {
+    max-width: 2.6rem;
+  }
+}

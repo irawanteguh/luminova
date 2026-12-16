@@ -1,0 +1,290 @@
+.lv-btn {
+  --face: var(--surface);
+  --edge: var(--border);
+  --depth: var(--button-depth);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  font: 600 var(--text-button)/1.2 var(--font-display);
+  color: var(--title);
+  min-height: var(--button-height);
+  min-width: var(--button-height);
+  max-width: 100%;
+  padding: var(--space-s) var(--space-l);
+  border: var(--border-width) solid var(--edge);
+  border-radius: var(--radius-pill);
+  background: var(--face);
+  box-shadow:
+    0 var(--depth) 0 var(--edge),
+    var(--specular),
+    var(--shadow-soft);
+}
+.lv-btn > span:has(> .lv-icon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.lv-btn:is([data-kind='primary'], [data-kind='play'], [data-kind='reward']) {
+  --face: var(--button-face);
+  --edge: var(--button-edge);
+  border-color: var(--primary);
+}
+.lv-btn[data-kind='play'] {
+  font-size: var(--text-card);
+  padding-inline: var(--space-xl);
+}
+.lv-btn[data-kind='world'] {
+  --face: color-mix(in srgb, var(--world) 32%, var(--surface));
+  --edge: color-mix(in srgb, var(--world) 82%, var(--text));
+}
+.lv-btn[data-kind='icon'],
+.lv-btn[data-kind='float'] {
+  padding: 0;
+  width: var(--button-height);
+  flex-shrink: 0;
+  --depth: 0.14rem;
+}
+.lv-btn[data-kind='float'] {
+  --face: var(--accent);
+  --edge: var(--color-violet-dark);
+  color: var(--highlight);
+  border-color: var(--accent);
+  box-shadow:
+    0 var(--depth) 0 var(--edge),
+    var(--shadow-float);
+}
+.lv-btn[data-kind='ghost']:not(.lv-surface) {
+  --face: transparent;
+  --edge: transparent;
+  box-shadow: none;
+  padding-inline: var(--space-m);
+}
+.lv-btn:not(.lv-choice):is([aria-pressed='true'], [aria-current='page']) {
+  --face: var(--tint);
+  --edge: var(--accent);
+  color: var(--brand-ink);
+  border-color: var(--accent);
+}
+.lv-btn[data-status='success'] {
+  --face: var(--color-mint-100);
+  --edge: var(--success);
+}
+.lv-btn[data-status='error'] {
+  --face: var(--color-coral-100);
+  --edge: var(--danger);
+}
+.lv .lv-btn:disabled {
+  --face: var(--disabled);
+  --edge: var(--border);
+  --depth: 0px;
+  color: var(--secondary-text);
+  opacity: 1;
+  box-shadow: none;
+  border-style: dashed;
+}
+.lv-btn:enabled:hover,
+.lv-lift:enabled:hover {
+  border-color: var(--accent);
+}
+.lv-btn[data-kind='ghost']:not(
+    .lv-surface,
+    [aria-current='page'],
+    [aria-pressed='true']
+  ):enabled:hover {
+  background: var(--tint);
+}
+.lv-btn.lv-choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--pad);
+  border-radius: var(--panel-radius);
+  font: var(--weight-body) var(--text-body)/1.4 var(--font-sans);
+  width: 100%;
+  background: var(--fill);
+}
+.lv-choice .lv-title {
+  font-size: var(--text-card);
+}
+.lv-btn.lv-choice[aria-pressed='true'] {
+  border-color: var(--accent);
+  outline: var(--border-width) solid var(--accent);
+}
+.lv-btn.lv-choice[aria-pressed='true']:focus-visible {
+  outline: var(--focus-ring);
+}
+.lv-btn.lv-choice:disabled {
+  background: var(--disabled);
+}
+.lv-badge {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  background: var(--accent);
+  color: var(--surface);
+  padding: 0.28rem;
+  border-radius: 50%;
+}
+.lv-orb {
+  border-radius: 50%;
+  width: 4.7rem;
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 36% 15%, var(--highlight), var(--world) 78%);
+  box-shadow:
+    var(--specular),
+    0 0.25rem 0 color-mix(in srgb, var(--world), var(--text) 22%);
+  display: grid;
+  place-items: center;
+  color: var(--title);
+}
+.lv-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font-weight: var(--weight-label);
+  flex: 1 1 11rem;
+}
+.lv-field :is(input, select) {
+  border: var(--border-width) solid var(--line);
+  background: var(--surface);
+  min-height: var(--button-height);
+  padding: var(--space-s);
+  border-radius: var(--field-radius);
+  color: var(--text);
+  max-width: 100%;
+  width: 100%;
+  font-size: var(--text-body);
+}
+.lv-field [aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.lv-field [role='alert'] {
+  color: var(--danger);
+}
+.lv-field :is(input, select):focus {
+  border-color: var(--accent);
+}
+.lv-field input[type='range'] {
+  padding: 0;
+  cursor: pointer;
+}
+.lv-tick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+  min-height: var(--target-child);
+  font-weight: var(--weight-label);
+  cursor: pointer;
+}
+.lv input {
+  accent-color: var(--accent);
+}
+.lv-tick input {
+  width: 1.65rem;
+  height: 1.65rem;
+  flex-shrink: 0;
+}
+.lv-tick input[role='switch'] {
+  appearance: none;
+  width: 3.3rem;
+  height: 1.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  padding: 0.22rem;
+  cursor: pointer;
+}
+.lv-tick input[role='switch']::before {
+  content: '';
+  display: block;
+  border-radius: 50%;
+  width: 1.46rem;
+  height: 1.46rem;
+  background: var(--surface);
+  transition: translate var(--selection) var(--ease-action);
+}
+.lv-tick input[role='switch']:checked {
+  background: var(--accent);
+}
+.lv-tick input[role='switch']:checked::before {
+  translate: 1.4rem 0;
+}
+.lv-segments {
+  display: inline-flex;
+  gap: var(--unit);
+  flex-wrap: wrap;
+  align-items: center;
+  padding: var(--unit);
+  background: var(--secondary);
+  border-radius: var(--radius-card);
+  width: fit-content;
+  max-width: 100%;
+}
+.lv-segments > .lv-btn {
+  isolation: isolate;
+  font-size: var(--text-body);
+  flex: 1 1 auto;
+}
+.lv-segment-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--surface);
+  border-radius: inherit;
+  box-shadow: var(--shadow-card);
+  z-index: -1;
+}
+.lv-message,
+.lv-toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  border-radius: var(--radius-control);
+  background: var(--color-sky-100);
+  color: var(--information);
+  padding: var(--space-m);
+  font-weight: var(--weight-label);
+}
+.lv-message[data-tone='success'] {
+  color: var(--success);
+  background: var(--color-mint-100);
+}
+.lv-message[data-tone='retry'] {
+  color: var(--warning);
+  background: var(--color-sun-100);
+}
+.lv-message[data-tone='error'] {
+  color: var(--danger);
+  background: var(--color-coral-100);
+}
+.lv-message:is([data-tone='empty'], [data-tone='offline']) {
+  color: var(--secondary-text);
+  background: var(--secondary);
+}
+.lv-toast {
+  position: fixed;
+  left: 50%;
+  translate: -50% 0;
+  bottom: max(var(--space-l), env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: 92%;
+  z-index: var(--z-dialog);
+  box-shadow: var(--shadow-float);
+  flex-wrap: nowrap;
+  padding: var(--space-xs);
+}
+.lv-toast .lv-message {
+  flex: 1;
+  padding: var(--space-xs);
+}
+.lv-skeleton {
+  height: var(--touch);
+  background: linear-gradient(90deg, var(--border), var(--background), var(--border));
+  border-radius: var(--radius-control);
+}
+@media (forced-colors: active) {
+  .lv-tick input[role='switch'] {
+    appearance: auto;
+  }
+}

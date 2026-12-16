@@ -1,0 +1,86 @@
+# Luminova · Kontrak REST v1
+
+Nama aplikasi mengikuti [identitas bersama](../../config/brand.json). Peralihan merek mempertahankan path v1 dan format JSON. Probe memeriksa database tujuan di konfigurasi lokal tanpa menyebut identitas infrastruktur dalam respons. Cookie sesi yang disiapkan bernama `luminova_session`. Belum ada sesi login aktif pada Phase 01.
+
+Base path `/api/v1`, JSON UTF-8. Loopback HTTP khusus development. Target deployment memakai HTTPS satu origin. Semua ID di jaringan opaque. Waktu ISO 8601 UTC, interval `from` inklusif dan `to` eksklusif. Gunakan `locale=id-ID` untuk contoh. Seluruh endpoint privat dan bootstrap mengirim `Cache-Control: no-store`.
+
+## Endpoint aktif Phase 01
+
+| Metode dan path | Izin | Kontrak |
+|---|---|---|
+| GET `/health` | Publik tanpa sesi | 200, `data.status` bernilai `ok`. Tidak bergantung pada database |
+| GET `/status` | Hanya development dan REMOTE_ADDR loopback | 200, `data.database` berisi connected, connectMs dan queryMs dari koneksi terpisah serta SELECT read-only. Konfigurasi atau koneksi gagal → 503 generik. Di luar development → 404 |
+
+Keduanya menolak query parameter tambahan dengan 400, memakai ID permintaan acak, kebijakan no-store, nosniff, CSP, larangan framing, tanpa detail server. Tidak ada CORS lintas origin. Gunakan proxy Vite di `/api/`. Rute yang tidak terdaftar menghasilkan 404 JSON. Status tidak boleh dipublikasikan melalui reverse proxy ke mesin lain karena proxy lokal dapat tampak sebagai loopback.
+
+Kontrak di bawah untuk fase lanjutan. Tidak ada endpoint login, profil atau mutasi domain yang sudah diaktifkan. Handler CSRF untuk metode mutasi menggunakan sesi. Konfigurasi cookie Secure, HttpOnly, SameSite=Lax telah disiapkan, sesi identitas belum dijalankan.
+
+## Konvensi dan akses
+
+- **T** tamu dengan sesi bootstrap. **P** orang tua terautentikasi dalam mode pengelolaan. **A** mode bermain dengan consent aktif dan profil terkunci. **P+** memerlukan verifikasi ulang yang masih segar. Otorisasi berdasarkan sesi server, bukan parameter role. `{child}` harus milik parent dan pada mode A harus sama dengan profil aktif. Turunkan pemilik seluruh resource turunan lewat relasi.
+- `GET /session` mengembalikan mode, konteks profil minimal bila berlaku dan token CSRF untuk disimpan di memori. Semua mutasi memakai header `X-CSRF-Token`, validasi origin dan cookie sesi. Callback GET OIDC menggunakan state terikat sesi, nonce dan PKCE. Rotasi sesi mengharuskan bootstrap ulang.
+- Bentuk sukses `{data, meta: {requestId}}`. Koleksi menggunakan `limit` usulan 20, maksimum 50 dan cursor opaque di `meta.nextCursor`. Jangan menerima sort atau rentang waktu bebas tanpa batas. `201` untuk create, `200` untuk baca, aksi dan pembaruan, `202` untuk penghapusan asinkron, `204` tanpa body untuk logout. Redirect OIDC memakai `303`.
+- `Idempotency-Key` acak per niat untuk create, submit, hint, perubahan sesi belajar dan permintaan hapus. Replay dalam masa simpan mengembalikan hasil operasi yang sama setelah otorisasi. Kunci sama dan isi berbeda → `409`. Jangan menyimpan body privat penuh di cache replay. Operasi tanpa hasil tersimpan direkonsiliasi lewat GET. PATCH/PUT dan transisi sesi belajar menggunakan ETag versi kuat dan `If-Match`. Tanpa prasyarat → `428`, versi usang → `412`. Replay yang cocok diperiksa sebelum versi.
+- `{error: {code, messageKey, fields?, requestId}}` tanpa stack trace, input mentah atau detail pemilik. `400` format, `401` sesi kedaluwarsa, `403` mode/consent/CSRF, `404` ID asing atau tidak ada, `409` konflik aturan atau sesi, `422` validasi, `429` limit dengan Retry-After, `503` sementara. Jawaban kurang tepat adalah hasil belajar `200`.
+
+## Identitas dan keluarga
+
+| Metode dan path | Akses | Masukan → hasil |
+|---|---|---|
+| GET `/session` | T/P/A | Sesi minimum, mode, CSRF dan sinyal izin, tanpa daftar saudara di A |
+| POST `/auth/google/start` | T/P/A | intent login atau reauth → URL otorisasi terikat state, tujuan kembali dari allowlist |
+| GET `/auth/google/callback` | T/P/A | code + state atau penolakan → validasi backend, rotate, redirect lokal bersih. Reauth harus cocok dengan pemilik |
+| POST `/auth/logout` | P/A | Cabut sesi, bersihkan state → 204 |
+| GET, POST `/consents` | P untuk baca, P+ untuk tulis | purpose, policyVersion, action grant/withdraw → catatan berlaku. Withdraw menghentikan pemrosesan terkait |
+| GET, POST `/children` | P | Daftar atau alias setelah consent → kartu profil + versi |
+| GET, PATCH `/children/{child}` | P | Baca atau ubah alias tervalidasi → profil dan ETag |
+| POST `/children/{child}/activate` | P | Masuk mode A, rotate sesi dan batasi konteks. Kembali ke P melalui reauth |
+| GET, PUT `/children/{child}/settings` | P/A baca, P tulis | Batas detik, preferensi audio dan aksesibilitas → pengaturan efektif. A boleh meredam lokal |
+| GET, PUT `/children/{child}/avatar` | P/A | manifestVersion, rigVersion, selections → kombinasi tervalidasi, ETag |
+| GET `/children/{child}/summary` | P | from, to, timeZone → stage, aktivitas, detik aktif, bukti per skill dan rekomendasi yang diizinkan |
+| DELETE `/children/{child}` atau `/account` | P+ | Konfirmasi scope → 202, referensi permintaan dan estimasi. Cabut akses ke data yang ditandai |
+| GET `/deletions/{job}` | P | Status milik keluarga selama akun aktif. Untuk hapus akun tampilkan tanda terima saat permintaan diterima |
+
+**Gerbang orang tua.** Selama bukti wali belum terpenuhi, identitas dari callback hanya mengizinkan bootstrap terbatas. Usulan `POST /auth/guardian/challenge` dan `POST /auth/guardian/verify` menerbitkan lalu memverifikasi tantangan sekali pakai yang terikat sesi, intent dan pemilik. Hanya hasil verifikasi sah yang mengaktifkan P atau memperbarui P+. Format bukti bergantung pada metode yang disetujui. Login ulang dari perangkat dengan SSO tersimpan tetap melewati gerbang ini. Setelah hapus akun, pencabutan sesi mengalahkan replay dan akses status.
+
+## Permainan
+
+Semua path berikut relatif ke `/children/{child}`, mode A. GET katalog dan koleksi hadiah juga boleh di P untuk pratinjau keluarga. Client tidak dapat mengirim skor, durasi otoritatif, kepemilikan atau jumlah hadiah.
+
+| Metode dan path | Masukan → hasil |
+|---|---|
+| GET `/worlds` dan GET `/worlds/{world}/stages` | Portal tersedia, manifest publik, progres, prasyarat dan versi stage. Tanpa kunci jawaban |
+| POST `/learning-sessions` | stageVersionId → sesi, ETag, sisa batas waktu, challenge pertama atau 409 bila masih terbuka |
+| GET `/learning-sessions/current` | Sesi terbuka atau data null. Untuk pemulihan sesudah refresh |
+| GET `/learning-sessions/{session}` | Snapshot, challenge saat ini, hasil terakhir dan hadiah terkonfirmasi |
+| POST `/learning-sessions/{session}/hints` | challengeId → hint berikut dan versi. Bantuan menggunakan challenge yang sama |
+| POST `/learning-sessions/{session}/attempts` | challengeId, sequence, answer terbatas sesuai template → outcome, feedback, progres dan challenge berikut atau hasil akhir |
+| POST `/learning-sessions/{session}/events` | kind heartbeat, pause, resume atau abandon → status, waktu efektif, ETag. Penyelesaian hanya dari evaluator |
+| GET `/progress`, `/rewards`, `/inventory`, `/achievements` | Snapshot per profil dan riwayat berhalaman |
+| GET, PUT `/home` dan `/pets` | Fase lanjutan. Penempatan dan pilihan pose hanya atas item yang dimiliki |
+
+## Contoh alur sintetik · Kebun Lentera
+
+Challenge yang diberikan memuat ID instance, template, mode tugas, instruksi, referensi target, daftar ID opsi beserta aset dan tindakan yang diizinkan. Server mengembalikan `outcome` berupa `correct` atau `retry` dan menentukan `feedback.assisted` dari bantuan yang diberikan. Contoh submit ke `POST /api/v1/children/c1/learning-sessions/s1/attempts` dengan kunci baru dan ETag sesi saat ini, misalnya `"7"`. ID pendek hanya untuk ilustrasi.
+
+```json
+{"challengeId":"q3","sequence":1,"answer":{"optionId":"light-b"}}
+```
+
+Contoh sukses final, dengan ETag baru `"8"`.
+
+```json
+{
+  "data": {
+    "outcome": "correct",
+    "feedback": {"key": "matching.lantern_on", "assisted": false},
+    "progress": {"completedLevels": 3, "totalLevels": 3},
+    "sessionStatus": "completed",
+    "nextChallenge": null,
+    "grants": [{"id": "g1", "kind": "star", "amount": 1}]
+  },
+  "meta": {"requestId": "r1"}
+}
+```
+
+Bila respons hilang, kirim ulang kunci, body dan versi awal yang sama, atau baca snapshot. Jangan memutar hadiah dua kali untuk grant yang sama. Jika `412`, muat snapshot dan buang input usang. `409 challenge_closed` tidak membuka ulang level. Klien mengurutkan heartbeat dan submit agar tidak bersaing pada ETag. Hentikan retry ketika sesi atau izin hilang. Lihat [transaksi](DATABASE_SCHEMA.md), [progres](../game/STAGE_PROGRESSION.md) dan [uji kontrak](../standards/TESTING_STRATEGY.md).

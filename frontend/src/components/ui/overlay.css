@@ -1,0 +1,102 @@
+.lv-modal {
+  background: transparent;
+  border: none;
+  max-width: 100%;
+  max-height: 100dvh;
+  color: var(--text);
+  padding: var(--space-m);
+  margin: auto;
+  width: min(100%, 33rem);
+  overflow: visible;
+}
+.lv-modal::backdrop {
+  background: var(--overlay);
+  backdrop-filter: blur(var(--blur));
+  animation: lv-dim var(--veil) var(--ease-action);
+}
+.lv-modal[data-leaving='true']::backdrop {
+  animation: lv-clear var(--panel) ease-in both;
+}
+.lv:not([data-mode='Penuh']) .lv-modal::backdrop {
+  animation: none;
+  backdrop-filter: none;
+}
+@keyframes lv-dim {
+  from {
+    background: transparent;
+    backdrop-filter: blur(0);
+  }
+}
+@keyframes lv-clear {
+  to {
+    background: transparent;
+    backdrop-filter: blur(0);
+  }
+}
+.lv-dialog-content {
+  border-radius: var(--radius-dialog);
+  background: var(--shine);
+  border: var(--border-width) solid var(--highlight);
+  box-shadow: var(--shadow-dialog);
+  padding: var(--pad);
+  max-height: calc(
+    100dvh - 2 * var(--space-m) - env(safe-area-inset-bottom) - env(safe-area-inset-top)
+  );
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.lv-dialog-content > .lv-row:first-child {
+  flex-wrap: nowrap;
+}
+.lv-dialog-content > .lv-row:first-child h2 {
+  font-size: var(--text-section);
+}
+.lv-dialog-content > * {
+  flex-shrink: 0;
+}
+.lv-modal[data-variant='drawer'] {
+  margin-right: 0;
+  width: min(100%, 28rem);
+}
+.lv-modal:is([data-variant='drawer'], [data-variant='full']) .lv-dialog-content {
+  height: 100dvh;
+}
+.lv-modal[data-variant='full'] {
+  width: 100%;
+}
+.lv-anchor {
+  position: relative;
+  max-width: 100%;
+}
+.lv-pop {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  padding: var(--space-m);
+  width: max-content;
+  max-width: min(16rem, 75vw);
+  box-shadow: var(--shadow-float);
+  z-index: var(--z-overlay);
+  animation: lv-pop var(--tooltip) var(--ease-action);
+  font-weight: 700;
+  max-height: 55dvh;
+  overflow: auto;
+}
+.lv-pop[data-above] {
+  top: auto;
+  bottom: 100%;
+}
+.lv-pop[hidden] {
+  display: none;
+}
+@media (max-width: 48rem) {
+  .lv-pop {
+    position: static;
+    margin-top: var(--space-s);
+  }
+  .lv-modal[data-variant='modal'] {
+    margin-bottom: 0;
+  }
+}

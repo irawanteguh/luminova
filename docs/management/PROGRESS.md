@@ -1,0 +1,124 @@
+# Status Luminova Learning Adventure
+
+## Phase 02 · Unified UI/UX Design System & Global Motion Experience
+
+**16 Desember 2026 · Selesai untuk lingkup lokal yang diizinkan.** PO meminta implementasi Phase 02 melalui brief terpisah. [Laporan penerimaan dan screenshot](PHASE_02_REPORT.md) memuat hasil lengkap, keputusan dan batas. [Sistem Desain](http://127.0.0.1:5173/dev/design-system) · [Lab Gerak](http://127.0.0.1:5173/dev/motion) · [Komposisi](http://127.0.0.1:5173/dev/compositions).
+
+- 86 komponen, 25 bagian, 18 demo gerak dan 10 komposisi sintetis. Tidak ada fitur produksi, perubahan skema atau data, perubahan konfigurasi global, commit, push atau deployment.
+- Lulus environment, GLB, typecheck, lint, build, 15 Vitest, 5 PHPUnit, 6 API, 15 Playwright nonvisual, 2 isolasi produksi dan 21 skenario visual dengan 27 gambar. Koneksi MariaDB sempat gagal dengan 503 dan MySQLi 2002. Rangkaian lengkap lulus setelah koneksi kembali, tanpa perubahan konfigurasi.
+- [Pengukuran browser](../standards/PERFORMANCE_BUDGET.md) memakai Mac dengan viewport emulasi. Belum ada klaim produksi, aksesibilitas penuh atau perangkat fisik. Tes pendampingan, narasi dan aset final tetap terbuka.
+- **Berhenti. Phase 03 belum disetujui dan belum dimulai.** Bagian di bawah adalah arsip status ketika setiap fase ditutup.
+
+## Phase 01 · Project Initialization & Technical Foundation
+
+**15 Desember 2026 · Selesai untuk lingkup teknis lokal.** PO meminta Phase 01 secara eksplisit setelah Phase 00. Review AGENTS, README, arsitektur, model DB, desain, engine, pipeline, privasi, performa, roadmap dan keputusan tidak menemukan blocker fondasi. D04–D05 berlaku sesuai brief ini. D17–D19 menetapkan identitas, penamaan teknis dan pengalihan koneksi. Hal lain yang masih terbuka pada D06–D11 tetap mengikuti fase terkait. Phase 02 belum disetujui dan tidak dimulai.
+
+[Buka diagnostik lokal](http://127.0.0.1:5173/diagnostics) · [Panduan operasi](../../README.md) · [Versi paket](../architecture/TECHNICAL_ARCHITECTURE.md) · [Kontrak endpoint](../architecture/API_SPECIFICATION.md) · [Baseline teknis](../standards/PERFORMANCE_BUDGET.md)
+
+### Pembaruan merek Phase 01 · 15 Desember 2026
+
+- PO menetapkan Luminova. [Konfigurasi bersama](../../config/brand.json) memuat identitas, tagline, ikon sementara dan nama ekosistem. Nama teknis dan aturan pengemasan tercantum pada [arsitektur](../architecture/TECHNICAL_ARCHITECTURE.md).
+- Root fisik dan root Git sama di `/opt/homebrew/var/www/luminova/`. Branch main tetap tanpa commit dan tanpa remote seperti sebelum perpindahan. Tidak ada init, reset, commit, atau push. Kedua daftar nama dan versi dependency yang dihitung melalui package manager sama sebelum dan sesudah pembaruan lockfile.
+- PHP 8.4 MySQLi memeriksa kedua schema dengan SELECT. Keduanya memakai MariaDB 10.4.22, utf8mb4_general_ci, tanpa tabel atau view. Koneksi aplikasi memakai `luminova`. Tidak ada kebutuhan migrasi. Database lama tidak dihapus.
+- Regresi Luminova lulus pada 6 uji Vitest, 5 PHPUnit dengan 23 assertion, 6 HTTP nyata, 5 Playwright Chrome serta 2 isolasi produksi. Build, lint, verifikasi env dan pipeline Blender dari root baru lulus. GLB 42.160 byte, hash sama. Tampilan 1440, 390 dan 320 CSS px tidak overflow. Hasil tangkapan layar baru ada di `.local/luminova-phase01/`.
+- Nama merek sudah disetujui. Desain logo produksi dan pembukaan Phase 02 memerlukan keputusan PO. Hasil benchmark di bawah berasal dari pengukuran fondasi awal sebelum pembaruan identitas.
+
+### Ringkasan perubahan
+
+| Area | Implementasi yang diperiksa |
+|---|---|
+| Root dan scripts | [package.json](../../package.json) tanpa dependency root. Start/stop memakai socket privat per proyek. Verifikasi env, lint dan runner PHP 8.4. Pembaruan README, AGENTS dan .gitignore |
+| Frontend | [Manifest](../../frontend/package.json) dan lockfile, TS strict, Vite proxy, React Router, Zustand, error boundary, HTTP client dengan abort dan validasi, Tailwind token, font lokal, guard tertutup, [diagnostik](../../frontend/src/features/diagnostics/Diagnostics.tsx) development |
+| Backend | [Composer](../../backend/composer.json) dan lockfile, CI4 4.7.7, REST JSON, [route eksplisit](../../backend/app/Config/Routes.php), validasi, exception, log minimum, pembatasan origin, header keamanan, identity interface, kebijakan owner, struktur migration/seeder kosong |
+| Engine | WebGL2, adaptive DPR berbatas sesuai pilihan, lampu, kamera, resize, OrbitControls, AnimationMixer, lifecycle, cleanup, CSS transition, reduced motion dan tab visibility. Howler menyediakan master, music, effects, voice, mute dan chime sintetis setelah klik |
+| Aset | [Generator dan validator GLB](../../asset-pipeline/README.md), metadata hash lokal, middleware development khusus satu berkas |
+| Pengujian | Vitest di frontend/src/app, Playwright dan pengukuran di frontend/tests, PHPUnit di backend/tests, HTTP langsung dan mode produksi di tests. [Strategi](../standards/TESTING_STRATEGY.md) merinci perintah dan prasyarat |
+| Dokumentasi | Arsitektur teknis, skema, API, master desain, pipeline, privasi, strategi uji, anggaran, keputusan, changelog dan laporan ini |
+
+### Bukti verifikasi
+
+- macOS 27.0.1 arm64 Apple M1 RAM 8 GiB. PHP global tetap 7.4.33. CLI khusus proyek 8.4.26 dengan mysqlnd, Composer 2.10.3, Node 26.13.1, npm 11.20.0, Python 3.14.7, Blender 5.3.1 dengan Python 3.13.13 dan MySQL Client 8.0.46 terverifikasi. Tidak ada perubahan runtime atau service global.
+- Backend dan frontend dapat dijalankan sendiri, kedua port bebas sesudah stop, startup gabungan kembali berhasil pada loopback 5173 dan 8080. Vite meneruskan permintaan ke CI4 nyata. URL diagnostik, health serta GLB menjawab HTTP 200.
+- Login ke database tujuan via PHP MySQLi berhasil. SELECT metadata sebelum dan sesudah uji menunjukkan MariaDB 10.4.22, utf8mb4_general_ci serta 0 tabel. Probe CI4 memverifikasi database terpilih lewat SELECT. Tidak ada migration, DDL, seed, query tulis atau perubahan konfigurasi server.
+- TypeScript strict, ESLint, Prettier, PHP lint dan build Vite berhasil. Pemeriksaan platform Composer berhasil. Audit npm dan Composer atas lockfile saat pemeriksaan tidak melaporkan kerentanan. Tidak ada bypass peer atau pemaksaan instalasi.
+- Tiga pengukuran Chrome lokal mencatat median UI 398 ms, health HTTP 98 ms, koneksi DB 266,79 ms, parse beserta fetch GLB 10 ms dan 60 FPS. Tidak ada error console pada pengukuran. Hanya baseline scene sederhana. Screenshot desktop, tablet dan ponsel serta JSON ada di `.local/phase01/` dan dapat dibuat ulang melalui `npm run benchmark`. Tablet dan ponsel memakai viewport simulasi.
+
+### Checklist penerimaan Phase 01
+
+| Kriteria | Hasil teramati |
+|---|---|
+| Frontend, backend PHP 8.4 dan koneksi keduanya | Lulus · start terpisah dan gabungan, proxy dan request live |
+| Database MariaDB terhubung dan tidak diubah | Lulus · SELECT sukses dan jumlah tabel tetap 0 |
+| Typecheck, lint dan build frontend produksi | Lulus · bundle tidak memuat diagnostik, URL uji, GLB maupun secret |
+| Health dan JSON error | Lulus · 200, 400 dan 404 diverifikasi. Status lokal 200 dan production 404 |
+| Rendering WebGL2 dan UI | Lulus · objek, lighting, sepuluh token, animasi masuk, pause/play, perubahan posisi, context restore dan resize |
+| Pipeline Blender headless dan ekspor | Lulus · GLB 42.160 byte, klip Melayang 4 detik, channel translation dan rotation tervalidasi dan diputar |
+| Reduced motion, audio dan pelepasan | Lulus · preferensi sistem dan manual, event pemutaran setelah klik, mute, disposal unit serta 10 kali lepas-muat tanpa canvas lama |
+| Infrastruktur dan eksekusi uji | Lulus · Vitest 6, PHPUnit 5 (23 assertion), API nyata 6, Playwright 5 dan produksi lokal 2. Total 24 skenario ditambah pipeline GLB |
+| Keamanan dan Git | Lulus dalam lingkup lokal · konfigurasi sensitif diabaikan Git, dua lockfile tersedia, endpoint diagnostik dibatasi. Risiko akses DB dicatat |
+| Workflow dan isolasi host | Lulus · panduan setup dan troubleshooting tersedia. PHP default tetap 7.4.33. Tidak ada commit, push atau deployment |
+
+### Batas, risiko dan tindak lanjut
+
+- Tidak ada blocker Phase 01. Akun berhak tinggi dan server DB di luar dukungan menjadi risiko produksi. Buat identitas aplikasi berhak minimum, lingkungan uji khusus dan rencana upgrade berizin sebelum produksi. TLS DB belum dibuktikan.
+- Chrome memunculkan peringatan THREE.Clock dari Fiber 9.8.2. Blender memberi peringatan USD cache line. Keduanya nonfatal pada uji ini. Composer mengingatkan pin versi framework dan belum adanya lisensi proyek. PO belum menetapkan lisensi aplikasi. PHPUnit 11 berada pada Life Support. Audit ulang saat memperbarui paket.
+- Tidak ada uji perangkat mobile fisik, Safari, Firefox, kesesuaian WCAG formal, kualitas suara speaker, profiling GPU jangka panjang atau pengujian anak. PWA offline, data domain, autentikasi Google, sesi nyata serta fitur gameplay tidak diaktifkan. Jangan menganggap hasil lokal sebagai izin rilis.
+- Rekomendasi kepada PO adalah meninjau diagnostik dan memutuskan perangkat referensi, keterbacaan font serta pembukaan Phase 02. Perlu izin terpisah sebelum mengerjakan component library.
+
+---
+
+## Arsip laporan Phase 00 · Master Blueprint
+
+**15 Desember 2026 · Product Owner Teguh**
+
+**Phase 00 selesai dan terverifikasi untuk lingkup blueprint dan tata kelola.** Bagian arsip berikut merekam kondisi sebelum izin Phase 01. Pada penutupan Phase 00 belum ada commit, push, deployment, instalasi dependency, implementasi aplikasi, pembuatan aset 3D atau perubahan database.
+
+## Pemeriksaan environment non-destruktif
+
+| Objek | Bukti langsung | Batas kesimpulan |
+|---|---|---|
+| Workspace | Direktori awal sesuai root Git saat diperiksa. Awalnya hanya `.git`, branch `main` tanpa commit dan tanpa remote | Semua deliverable baru di working tree |
+| Host dan Git | macOS 27.0.1, Darwin arm64, Git 2.54.0 | Tidak mengubah konfigurasi global |
+| PHP | Default CLI 7.4.33. `/opt/homebrew/opt/php@8.4/bin/php` melaporkan 8.4.26 | Gunakan path eksplisit. PHP web/SAPI belum diuji |
+| Ekstensi PHP 8.4 | intl, mbstring, mysqli, mysqlnd 8.4.26, curl, openssl, json, fileinfo, dom, xml, xmlwriter dan sodium tersedia | Belum menguji CI4 atau koneksi terautentikasi |
+| Composer | 2.10.3 dijalankan melalui PHP 8.4.26 dengan plugin dan scripts dinonaktifkan | Belum ada resolusi dependency |
+| Web dan skrip | Node.js 26.13.1, npm 11.20.0, Python sistem 3.14.7 | Build, dev server, browser dan native dependency belum diuji |
+| Blender | `/opt/homebrew/bin/blender` 5.3.1 berjalan headless dan memuat bpy. Python internal 3.13.13, operator glTF terdeteksi, exit 0 | Ada peringatan USD `ARCH_CACHE_LINE_SIZE`. Belum menguji export atau render. Pantau pada Phase 04 |
+| Klien SQL | `/opt/homebrew/opt/mysql-client@8.0/bin/mysql` 8.0.46 arm64 dengan --no-defaults | Versi klien berbeda dari server |
+| Server DB | Sambungan TCP berhasil. Salam awal mengidentifikasi MariaDB 10.4.22 pada port 3306 | Tanpa login, kredensial atau SQL. Tidak memverifikasi grant, TLS, isi schema atau koneksi MySQLi end-to-end |
+
+**Dari brief PO.** Database awal tersedia, jumlah tabel awal 0, charset utf8mb4, collation utf8mb4_general_ci dan koneksi MySQLi sebelumnya berhasil. Tidak ada `.env` proyek pada pemeriksaan awal. Simpan detail akses secara lokal saat fase terkait diizinkan. Periksa metadata aktual sebelum merencanakan operasi skema.
+
+## Hasil rancangan
+
+- [Arsitektur](../architecture/TECHNICAL_ARCHITECTURE.md) mengusulkan SPA satu origin dengan API CI4 modular, cookie sesi server, data per profil dan keputusan progres di server. Gunakan React 19 dengan R3F 9 yang peer-nya sesuai, WebGL2, GLB dan Blender headless. Kunci versi setelah pengujian, tunda pustaka yang belum diperlukan.
+- [MVP internal](../architecture/PROJECT_BLUEPRINT.md) mengusulkan satu stage Color Kingdom, tiga level matching, avatar minimum, dua profil terisolasi, bantuan, satu bintang dan ringkasan faktual. Target pembuktian pada akhir Phase 10 sebelum perluasan.
+- [Indeks seluruh berkas](../../README.md) mencakup tiga berkas root dan 29 dokumen. Architecture 4, design 5, engine 6, game 5, standards 5, management 4. Laporan ini menjadi completion report tanpa salinan terpisah.
+- [Roadmap](ROADMAP.md) menetapkan lingkup, dependensi, keluaran, kriteria penerimaan, risiko dan DoD tiap fase. Satu gerbang persetujuan setiap fase.
+
+## Audit dokumentasi
+
+- Inventaris otomatis dibandingkan langsung dengan daftar brief. Ada 32 dari 32 berkas dan seluruh 31 Markdown dapat ditelusuri dari README. Tidak ada berkas implementasi atau keluaran tersembunyi yang diabaikan Git.
+- Resolusi 125 tautan lokal, pemeriksaan struktur 40 tabel Markdown, parsing dua contoh JSON, pemetaan 10 warna, enam dunia, 20 animasi karakter dan kecocokan nama serta urutan 16 fase lulus. Semua baris roadmap memiliki enam kolom terisi. Lima rasio kontras solid dihitung ulang. Referensi web dipakai untuk telaah teknologi dan regulasi. Audit tautan otomatis hanya mencakup tujuan lokal.
+- Uji `git check-ignore` pada 23 contoh berkas privat atau hasil build dan 13 contoh yang perlu dapat dilacak memberikan hasil sesuai harapan. Ini pemeriksaan pola, bukan jaminan seluruh rahasia akan terdeteksi.
+- Review lintas dokumen menyelaraskan pemisahan outcome dan bantuan, gerbang orang tua, hak akses, versi sesi, pemberian bintang pertama dan batas MVP. Validasi aplikasi, browser, DB terautentikasi, hasil pendidikan dan benchmark belum dilakukan.
+
+## Risiko, asumsi dan blocker
+
+| Temuan | Dampak | Tindak lanjut dan pemilik |
+|---|---|---|
+| MariaDB 10.4 telah habis dukungan dan akun development dilaporkan berhak tinggi | Risiko kerentanan tanpa patch dan perubahan data berlebihan | PO/DBA merencanakan akun terpisah, DB uji, TLS, backup dan jalur versi terdukung sebelum produksi |
+| CLI default PHP 7.4, Python host berbeda dari Blender | Salah runtime dapat menggagalkan build atau merusak kompatibilitas proyek lain | Tim teknis memeriksa path dan SAPI, menguji ekspor dalam runtime Blender |
+| Belum ada lockfile, data perangkat atau benchmark | Kompatibilitas paket, kualitas WebGL2, font, audio dan target muat/FPS belum terbukti | Verifikasi Phase 01–05 sesuai [strategi uji](../standards/TESTING_STRATEGY.md) |
+| Asumsi pasar Indonesia, narasi id-ID, pendamping orang tua dan koneksi online saat menyimpan | Kewajiban regulasi dan pengalaman berbeda menurut wilayah, kondisi akses dan perangkat | Konfirmasi PO, tinjauan hukum, aksesibilitas dan pengujian jaringan |
+| Penilaian kesiapan usia, profiling, persetujuan dan retensi belum disahkan | Tidak layak memakai data anak sungguhan atau mengklaim efektivitas pembelajaran | Pendidik dan reviewer privasi memvalidasi rubrik, fitur, bukti wali serta dasar pemrosesan sebelum pilot |
+
+Tidak ada blocker untuk menyusun blueprint. Validasi database terautentikasi dan stack terpasang berada di luar bukti fase ini. Approval PO tetap diperlukan sebelum Phase 01. Konfigurasi provider, akun minimum, perangkat nyata dan persetujuan uji anak menjadi dependensi pada fase terkait.
+
+## Keputusan yang diperlukan
+
+1. **Untuk membuka Phase 01** — setujui batas inisialisasi monorepo dan arah stack D04–D05. Izin tersebut tidak mencakup perubahan server database atau deployment.
+2. **Untuk prioritas produk** — konfirmasi MVP D06, identitas kerja, bahasa dan keluarga perangkat minimum D07–D08.
+3. **Sebelum memasuki fase terkait** — sepakati rencana database D09, perlindungan anak D10 serta peninjauan pendidikan D11 dalam [log keputusan](DECISION_LOG.md).
+
+Rekomendasi terdekat adalah review PO atas hasil Phase 00 dan keputusan pembukaan Phase 01. Sampai ada persetujuan eksplisit, pekerjaan berhenti pada dokumentasi ini.

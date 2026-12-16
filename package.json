@@ -1,0 +1,30 @@
+{
+  "name": "luminova",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:frontend": "node scripts/dev.mjs frontend",
+    "dev:backend": "node scripts/dev.mjs backend",
+    "stop": "node scripts/dev.mjs stop",
+    "build": "npm --prefix frontend run build",
+    "lint": "npm --prefix frontend run lint && node scripts/php.mjs lint",
+    "typecheck": "npm --prefix frontend run typecheck",
+    "format": "npm --prefix frontend run format",
+    "test:frontend": "npm --prefix frontend test",
+    "test:backend": "node scripts/php.mjs test",
+    "test:assets": "python3 asset-pipeline/tests/smoke.py",
+    "test:api": "node --test tests/api.test.mjs",
+    "test:production": "node --test tests/production.test.mjs",
+    "benchmark:studio": "node frontend/tests/studio-benchmark.mjs",
+    "benchmark": "node frontend/tests/benchmark.mjs",
+    "test:visual": "npm --prefix frontend run visual",
+    "test:e2e": "npm --prefix frontend run e2e",
+    "verify:env": "node scripts/verify.mjs",
+    "test": "npm run test:frontend && npm run test:backend && npm run test:api && npm run test:e2e"
+  }
+}

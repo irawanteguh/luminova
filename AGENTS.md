@@ -1,0 +1,37 @@
+# Luminova · Aturan kerja agen
+
+**Luminova Learning Adventure** menggunakan tagline *Little Minds, Infinite Wonders.* Konsep utamanya Magical Learning Universe. Gunakan [konfigurasi merek](config/brand.json) untuk nama, aset, metadata dan ID publik. Ikuti [ekosistem Luminova](docs/architecture/PROJECT_BLUEPRINT.md). Jangan membuat logo produksi sebelum arah identitas visual disetujui.
+
+Teguh adalah Product Owner (PO). Bangun satu petualangan edukasi web yang aman untuk anak mulai usia 3 tahun. Utamakan eksplorasi, karakter 3D orisinal, animasi bermakna, kontrol orang tua, dan privasi. Gunakan Bahasa Indonesia untuk dokumentasi dan laporan.
+
+## Sebelum mengubah apa pun
+
+1. Baca [status dan izin](docs/management/PROGRESS.md), lalu baris fase terkait di [roadmap](docs/management/ROADMAP.md). **Berhenti di batas fase.** Perlu persetujuan eksplisit PO untuk memulai fase berikutnya. Catat izin dan ruang lingkupnya.
+2. Periksa direktori, branch, status Git dan perubahan milik pengguna. Cari simbol atau berkas secara terarah. Pakai [indeks](README.md) untuk membuka hanya aturan yang relevan. Jangan menyisir vendor, node_modules, cache, log, build atau aset biner. Baca potongan log tersanitasi hanya saat diagnosis.
+3. Pertahankan perubahan pengguna. Hindari refactor di luar tugas. Minta persetujuan sebelum mengubah aturan bisnis, kurikulum, penggunaan data, arsitektur inti, melakukan operasi destruktif, push atau deployment. Jangan menganggap proposal sebagai izin eksekusi.
+4. Phase 00 adalah arsip blueprint. PO menyetujui Phase 01 untuk fondasi lokal, dependency proyek, diagnostik, aset uji dan SELECT baca-saja. Jangan jalankan migration/seed domain, buat login atau aset produksi, deploy, commit atau push tanpa izin. PO mengizinkan Phase 02 untuk sistem desain, gerak global dan preview internal. Phase 03 menunggu persetujuan terpisah.
+
+## Batas teknis
+
+- Root `/opt/homebrew/var/www/luminova/`. Gunakan `/opt/homebrew/opt/php@8.4/bin/php` juga untuk Composer, Spark dan PHPUnit. Jangan menyentuh PHP 7.4, symlink, PATH global, konfigurasi macOS, atau proyek lain.
+- Blender `/opt/homebrew/bin/blender` memakai Python internal. Klien SQL `/opt/homebrew/opt/mysql-client@8.0/bin/mysql`. Cek ulang kompatibilitas sebelum mengunci versi. Jangan memasang dua pustaka untuk fungsi yang sama.
+- Ikuti [arsitektur](docs/architecture/TECHNICAL_ARCHITECTURE.md) dan [standar kode](docs/standards/CODING_STANDARDS.md). TypeScript strict, CI4 REST, modul terbatas, kontrak tervalidasi. Stage berupa data. Server memutuskan akses, hasil, progres dan hadiah. Jangan menulis aturan belajar di scene.
+- Gunakan [token pusat](docs/design/MASTER_DESIGN_SYSTEM.md) dan komponen bersama termasuk pada dashboard. Dukung keyboard, sentuhan, narasi + petunjuk visual, mute, reduced motion dan keadaan gagal. Jangan menyampaikan arti hanya lewat warna.
+- Satu pemilik per animasi. Sediakan interupsi, pose aman, jeda dan pelepasan sumber daya. Ikuti [aturan gerak](docs/design/MOTION_GUIDELINES.md) dan [pipeline](docs/engine/ASSET_PIPELINE.md). Pisahkan sumber Blender dari GLB runtime. Verifikasi lisensi, rig, clipping, LOD, manifest dan anggaran.
+- [Database](docs/architecture/DATABASE_SCHEMA.md) `luminova` yang ada tetap milik PO. MariaDB 10.4.22, MySQLi, InnoDB, utf8mb4_general_ci, FK dan indeks. Verifikasi skema aktual sebelum perubahan. Gunakan parameter binding, migration berizin dan seeder sintetis. Jangan membuat ulang DB, DROP, TRUNCATE, mengganti plugin autentikasi atau konfigurasi server.
+- [Keamanan](docs/standards/SECURITY_PRIVACY.md) berlaku di setiap jalur. Hanya orang tua login. Verifikasi consent, sesi, peran dan ownership setiap resource termasuk cache. Rahasia hanya di konfigurasi lokal yang diabaikan Git atau secret store. Jangan mencatat token, kredensial atau identitas anak. Tanpa iklan tertarget maupun chat publik.
+
+## Tata kelola desain
+
+- Semua UI wajib memakai [Luminova Design System](docs/design/MASTER_DESIGN_SYSTEM.md) dan [katalog](docs/design/COMPONENT_LIBRARY.md). Cari ekspor yang tersedia dahulu. Hindari sistem per fitur dan nilai hardcoded bila token ada. Update showcase saat menambah komponen dan jalankan `npm run test:visual` untuk perubahan komponen utama.
+- Semua animasi wajib memakai sistem gerak global dengan lifecycle yang jelas. Dilarang membuat loop global tanpa cleanup, mengubah palet master atau karakter gerak tanpa izin PO, dan memakai aset tanpa lisensi yang sesuai. Aksesibilitas serta respons input selalu mendahului efek sinematik. Periksa diff sebelum mengubah referensi visual.
+
+## Workflow lokal
+
+Gunakan [panduan setup](README.md) dari root. Jalankan `npm run verify:env`, `npm run test:assets`, lalu `npm run dev`. Untuk menghentikan, gunakan Ctrl+C atau `npm run stop`. Jangan menghentikan proses lain berdasarkan nomor port. Pastikan endpoint status dan halaman diagnostik tetap khusus development. Periksa `npm run lint`, `npm run build`, `npm test` dan `npm run test:production` sesuai dampak.
+
+## Syarat selesai
+
+- Penuhi acceptance criteria fase. Jalankan [uji yang relevan](docs/standards/TESTING_STRATEGY.md), cek diff termasuk berkas baru, isolasi profil, aksesibilitas dan regresi. Ukur [anggaran](docs/standards/PERFORMANCE_BUDGET.md) sebelum mengklaim performa.
+- Sinkronkan spesifikasi pemilik, tautan, [keputusan](docs/management/DECISION_LOG.md), [perubahan](docs/management/CHANGELOG.md) dan status. Catat asumsi, risiko, mitigasi, blocker dan bukti.
+- Laporkan berkas berubah, hasil nyata, uji yang belum dijalankan dan keputusan PO yang tertunda. Pisahkan uji statis, mock, browser, perangkat dan DB live. Jangan menyatakan lulus tanpa bukti atau memulai fase berikutnya otomatis.
