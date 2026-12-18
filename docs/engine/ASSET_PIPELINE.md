@@ -34,3 +34,24 @@ Phase 01 menyediakan [pipeline smoke test yang dapat diulang](../../asset-pipeli
 | Audit internal | sourceRevision, generatorVersion, seed, toolVersions, licenseRef, reviewStatus |
 
 Bump major untuk rig atau schema inkompatibel, minor untuk tambahan kompatibel, patch untuk perbaikan setara. Hash membedakan setiap hasil. Validasi referensi, siklus, ukuran aktual dan ketersediaan fallback sebelum promosi. Reproduksibilitas dinilai dari parameter, struktur dan toleransi visual, jangan mengasumsikan berkas biner selalu identik. [Panduan glTF Blender](https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html) menjadi acuan, opsi aktual harus diuji pada 5.3.1.
+
+## Lumi · perintah dari root
+
+`npm run test:assets` membangun aset awal, kit The First Spark, seluruh paket Lumi dan studi proporsi. Jalankan sebelum tes pada checkout baru. Gunakan Blender 5.3.1 lokal lewat [peluncur terisolasi](../../asset-pipeline/tests/lumi.py). Semua sumber berada di [scripts/lumi](../../asset-pipeline/scripts/lumi). Tidak perlu mengubah preferensi Blender pengguna.
+
+| Perintah | Hasil |
+|---|---|
+| `npm run lumi -- all` | Gerak, 20 modul pada low/medium/high, thumbnail, katalog dan validasi |
+| `npm run lumi -- study` | Tiga GLB proporsi dan perbandingan Blender |
+| `npm run lumi -- proof` dan `npm run lumi -- review` | Uji IK, ekspresi terpisah dan lembar pose |
+| `npm run lumi -- export base hair outfit shoes trim` | Ekspor kategori terpilih |
+| `npm run lumi -- export hair-2` dan `npm run lumi -- thumbs hair-2` | Bangun ulang satu modul dan pratinjaunya |
+| `npm run lumi -- thumbs variants` | 18 variasi tubuh dan wajah serta 13 pose klip dari parameter bersama |
+| `npm run lumi -- motion` | Ekspor ulang klip bersama setelah perubahan gerak |
+| `npm run lumi -- catalog` lalu `npm run lumi -- validate` | Perbarui deskripsi sumber lalu validasi berkas aktual dan terbitkan manifest lokal |
+
+Sebanyak 51 PNG transparan berukuran 192 × 208 berasal dari model Blender. Galeri menggunakan 20 gambar modul dan 31 gambar dalam `variants`. Gerakan memakai pose dari fungsi yang sama dengan pembuat animasi. Setelah mengubah [preset](../../frontend/src/engine/character/presets.json) atau gerakan, buat ulang pratinjau varian. Validator memeriksa nama, tanda pengenal PNG dan ukuran.
+
+Sesudah ekspor parsial jalankan ulang `npm run lumi -- validate`. Jika kontrak atau geometri lintas kategori berubah, gunakan `all`. Source menghasilkan mesh di memori, melakukan penyederhanaan saat sampling, merender PNG di `asset-pipeline/previews/lumi` dan menyimpan GLB beserta JSON di `asset-pipeline/exports/lumi`. Jangan commit hasil antara. Simpan acuan visual yang sudah diperiksa secara terpisah.
+
+GLB 2.0 Y-up memakai skala meter, hierarki hero-v1, transform unit dan metadata assetId serta skeletonVersion. Berkas modul memakai nama `jenis-indeks-level.glb`. Klip bersama ada di `motion.glb`. Validasi membaca chunk BIN, accessor, sparse morph, UV, normal, luas segitiga, bobot, material, bounds, joint, inverse bind, durasi, socket, metadata dan konflik dua arah. Tidak ada gambar eksternal. Baca `validation.json` untuk errors/warnings, `manifest.json` untuk metrik serta hash. Validator khusus subset ekspor Lumi. Penilaian clipping dan ekspresi tetap melalui tinjauan visual.

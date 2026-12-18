@@ -1,5 +1,16 @@
 # Luminova · Riwayat perubahan
 
+## 18 Desember 2026 · Phase 04 · Lumi
+
+- Menambahkan generator Blender, rig, ekspresi, animasi, tiga LOD, validator dan [sistem karakter](../engine/CHARACTER_SYSTEM.md).
+- Menambahkan empat halaman DEV, studi proporsi, integrasi ke pulau, konfigurasi JSON sintetis dan tes lokal. Memperbaiki pijakan, penutupan mata, arah tongkat, bayangan kedua aktor dan ruang untuk melompat di panggung sinematik.
+- Melengkapi galeri dengan 51 gambar Blender, termasuk 13 pratinjau klip yang bisa dipilih.
+- [Laporan](PHASE_04_REPORT.md) memisahkan capaian teruji dari batas visual dan performa. Tidak ada migrasi, rilis atau pekerjaan Phase 05.
+
+## Phase 03 · Fondasi 3D yang diperiksa
+
+Playground, The First Spark, kamera, rig lampu, partikel, audio, fisika Rapier dan profil grafis tersedia dalam perubahan lokal sebelumnya. Jeda kamera sinematik diperbaiki ketika mengintegrasikan Lumi.
+
 ## 16 Desember 2026 · Phase 02 · Creative Studio
 
 - Menambahkan [sistem desain](../design/MASTER_DESIGN_SYSTEM.md), 86 komponen bersama, preferensi gerak dan grafis, cue suara, overlay dan HUD adaptif. Menyelaraskan dua aksen dunia dengan brief.

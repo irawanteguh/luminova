@@ -1,5 +1,13 @@
 # Status Luminova Learning Adventure
 
+## Phase 04 · Lumi · 18 Desember 2026
+
+**Pratinjau DEV tersedia. Penerimaan akhir masih terbuka.** Brief Teguh mengizinkan Phase 03 dan 04. Orbit dan Bloom dapat dirakit dari satu basis, rig 22 tulang, 20 modul, 28 morph dan 13 klip. Keempat layar dan integrasi The First Spark memakai data sintetis. [Rincian, batas pemeriksaan dan rekomendasi](PHASE_04_REPORT.md). Berhenti di Phase 04. Belum ada izin untuk Phase 05, persistensi profil atau rilis.
+
+## Phase 03 · Mesin 3D
+
+Playground dan sinematik sudah tersedia di workspace sebelum pekerjaan Lumi. Pemeriksaan dependensi, sampel pengukuran dan temuan yang tersisa dicatat di [laporan Phase 04](PHASE_04_REPORT.md). Status ini tidak menyatakan persetujuan final untuk seluruh keluaran Phase 03.
+
 ## Phase 02 · Unified UI/UX Design System & Global Motion Experience
 
 **16 Desember 2026 · Selesai untuk lingkup lokal yang diizinkan.** PO meminta implementasi Phase 02 melalui brief terpisah. [Laporan penerimaan dan screenshot](PHASE_02_REPORT.md) memuat hasil lengkap, keputusan dan batas. [Sistem Desain](http://127.0.0.1:5173/dev/design-system) · [Lab Gerak](http://127.0.0.1:5173/dev/motion) · [Komposisi](http://127.0.0.1:5173/dev/compositions).
@@ -7,7 +15,7 @@
 - 86 komponen, 25 bagian, 18 demo gerak dan 10 komposisi sintetis. Tidak ada fitur produksi, perubahan skema atau data, perubahan konfigurasi global, commit, push atau deployment.
 - Lulus environment, GLB, typecheck, lint, build, 15 Vitest, 5 PHPUnit, 6 API, 15 Playwright nonvisual, 2 isolasi produksi dan 21 skenario visual dengan 27 gambar. Koneksi MariaDB sempat gagal dengan 503 dan MySQLi 2002. Rangkaian lengkap lulus setelah koneksi kembali, tanpa perubahan konfigurasi.
 - [Pengukuran browser](../standards/PERFORMANCE_BUDGET.md) memakai Mac dengan viewport emulasi. Belum ada klaim produksi, aksesibilitas penuh atau perangkat fisik. Tes pendampingan, narasi dan aset final tetap terbuka.
-- **Berhenti. Phase 03 belum disetujui dan belum dimulai.** Bagian di bawah adalah arsip status ketika setiap fase ditutup.
+- Status pada penutupan Phase 02 diarsipkan. Izin lanjutan tercatat di atas.
 
 ## Phase 01 · Project Initialization & Technical Foundation
 

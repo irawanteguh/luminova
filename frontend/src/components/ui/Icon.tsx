@@ -66,8 +66,36 @@ import {
   Orbit,
   Music,
   Navigation,
+  Wind,
+  Footprints,
+  Eye,
+  ScanFace,
+  PersonStanding,
+  Glasses,
+  Dices,
+  ZoomIn,
+  ZoomOut,
+  Undo2,
+  Clapperboard,
+  Hand,
+  Braces,
 } from 'lucide-react'
 import { useId } from 'react'
+export const characterIcons = {
+  wind: Wind,
+  feet: Footprints,
+  iris: Eye,
+  face: ScanFace,
+  body: PersonStanding,
+  glasses: Glasses,
+  dice: Dices,
+  zoomIn: ZoomIn,
+  zoomOut: ZoomOut,
+  undo: Undo2,
+  film: Clapperboard,
+  wave: Hand,
+  json: Braces,
+}
 export const icons = {
   home: House,
   adventure: Compass,
@@ -136,6 +164,7 @@ export const icons = {
   orbit: Orbit,
   music: Music,
   navigation: Navigation,
+  ...characterIcons,
 }
 export type Glyph = keyof typeof icons
 export function Icon({ name, label, size = 24 }: { name: Glyph; label?: string; size?: number }) {

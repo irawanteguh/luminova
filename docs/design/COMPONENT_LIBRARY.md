@@ -157,3 +157,7 @@ Kontrak desain untuk implementasi Phase 02. Nama adalah usulan. Gunakan semantik
 | ActivityList, SummaryTable | baris, heading, rentang, cursor | Loading, kosong, error, next. Tabel berheader dan ringkasan teks saat grafik digunakan |
 
 Ikon satu keluarga berbasis grid, varian garis atau isi memiliki makna konsisten. Ikon dekoratif disembunyikan dari pembaca layar. Suara dan gerak dapat dipadamkan tanpa kehilangan status. Buat matriks visual untuk setiap varian pada compact/wide, teks panjang, keyboard, kontras tinggi dan reduced motion. Uji state yang paling mudah terlupakan seperti gagal setelah submit atau modal dibuka dari kartu yang kemudian hilang.
+
+## Integrasi Lumi
+
+CharacterPreviewContainer menerima anak opsional untuk memuat satu StageCanvas. Pemanggilan lama dengan sudut dan warna tetap menampilkan kristal. CharacterOption dan WardrobeItem menerima gambar katalog yang dimuat sesuai kebutuhan. CharacterCategoryTab mengendalikan panel Gerak, Wajah dan Rig. CharacterRotationControl memberi langkah 45°. AvatarFrame, SegmentedControl, GlassPanel, FloatingPanel, Drawer, Modal, Slider dan IconButton tetap mengikuti API Phase 02. [Contoh aktual](../../frontend/src/studio/CharacterStudio.tsx). Katalog memisahkan 13 ikon karakter dari ikon umum. Pencarian mencakup kedua kelompok.

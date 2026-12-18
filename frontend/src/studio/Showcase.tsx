@@ -181,6 +181,18 @@ function MaterialSamples() {
     </>
   )
 }
+function GlyphGrid({ names }: { names: UI.Glyph[] }) {
+  return (
+    <div className="studio-icons">
+      {names.map((k) => (
+        <div key={k}>
+          <UI.Icon name={k} />
+          <small>{k}</small>
+        </div>
+      ))}
+    </div>
+  )
+}
 function Components() {
   const { show, notice } = UI.useNotice()
   const [choice, set] = useState('Pagi')
@@ -237,16 +249,11 @@ function Components() {
         </UI.GlassPanel>
       </Section>
       <Section id="icons" icon="star" title="Ikon">
-        <div className="studio-icons">
-          {(Object.keys(UI.icons) as UI.Glyph[])
-            .filter((k) => k.includes(query.toLowerCase()))
-            .map((k) => (
-              <div key={k}>
-                <UI.Icon name={k} />
-                <small>{k}</small>
-              </div>
-            ))}
-        </div>
+        <GlyphGrid
+          names={(Object.keys(UI.icons) as UI.Glyph[]).filter((k) =>
+            query ? k.includes(query.toLowerCase()) : !Object.hasOwn(UI.characterIcons, k),
+          )}
+        />
         {!Object.keys(UI.icons).some((k) => k.includes(query.toLowerCase())) && (
           <UI.EmptyState>Ikon tidak ditemukan.</UI.EmptyState>
         )}
@@ -290,6 +297,11 @@ function Components() {
           <UI.TextInput label="Contoh kesalahan" error="Masukkan jumlah." />
         </div>
       </Section>
+      {!query && (
+        <Section id="character-icons" icon="face" title="Ikon karakter">
+          <GlyphGrid names={Object.keys(UI.characterIcons) as UI.Glyph[]} />
+        </Section>
+      )}
     </>
   )
 }

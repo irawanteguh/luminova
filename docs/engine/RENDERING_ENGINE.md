@@ -25,3 +25,7 @@ Sumber daya bersama dimiliki registry dengan hitungan referensi dan kunci versi.
 - Turunkan DPR, bayangan dan efek lebih dulu. Pertahankan siluet, label dan nilai warna tugas. WebGPU hanya jalur eksperimen terpisah setelah uji kesetaraan material, input, pemulihan dan biaya.
 
 Uji perpindahan antar-dunia berulang, tab latar, resize, rotasi, penggantian profil saat loading dan kehilangan context saat submit. Pastikan satu loop aktif dan tidak ada pertumbuhan geometri, tekstur atau listener tanpa batas.
+
+## Panggung karakter DEV
+
+LumiScene menggunakan satu StageCanvas dan Director. Kamera mencakup seluruh tubuh, wajah, rambut, mata, badan, punggung, busana, sepatu, potret, duo dan pulau. Panning sinematik berhenti ketika dijeda. Gerakan manual dan pilihan DOM tetap tersedia setelah lewati. The First Spark memasang Lumi ke node pulau bergerak. Collider Rapier memakai posisi batu pada jalur yang sama dengan mesh. Ray vertikal mengukur tinggi penopang, sementara lompatan berasal dari klip. Ini uji jalur terbatas, tanpa navigasi bebas. [Metrik karakter](../standards/PERFORMANCE_BUDGET.md).

@@ -1,0 +1,436 @@
+.spark-app.studio {
+  height: 100dvh;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+}
+.spark-app .studio-inner {
+  padding: max(0.62rem, env(safe-area-inset-top)) max(2.8vw, env(safe-area-inset-right)) 0.62rem
+    max(2.8vw, env(safe-area-inset-left));
+  min-height: 4.7rem;
+  gap: 0.5rem;
+}
+.spark-app .lv-nav {
+  box-shadow: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+.spark-app .lv-nav .lv-btn {
+  font-size: 1rem;
+}
+.spark-app .lv-nav [aria-current='page'] {
+  background: var(--tint);
+  color: var(--brand-ink);
+}
+.spark-main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.spark-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: linear-gradient(170deg, #aee2ff, #f3edff);
+  color: #2a3263;
+}
+.spark-view,
+.spark-fade {
+  position: absolute;
+  inset: 0;
+}
+.spark-view canvas {
+  display: block;
+  touch-action: none;
+}
+.spark-fade {
+  pointer-events: none;
+  background: #e8f6ff;
+}
+.spark-heading {
+  position: absolute;
+  top: clamp(1rem, 3.4vh, 2.5rem);
+  left: max(2.8vw, env(safe-area-inset-left));
+  pointer-events: none;
+  width: min(26rem, 41%);
+  text-shadow: 0 1px 2px #ffffff75;
+}
+.spark-heading > .lv-btn {
+  pointer-events: auto;
+  --button-height: 2.85rem;
+  font-size: 0.99rem;
+  gap: 0.5rem;
+}
+.spark-heading h1 {
+  font: 600 clamp(2rem, 3.25vw, 3.65rem)/1.08 var(--font-display);
+  color: #2c3268;
+  letter-spacing: -0.035em;
+  margin: 1rem 0 0.45rem;
+}
+.spark-heading p {
+  font-size: 1.03rem;
+  max-width: 20rem;
+  line-height: 1.37;
+  font-weight: 750;
+}
+.spark-tools,
+.spark-count,
+.spark-dock,
+.spark-lower,
+.spark-panel-head,
+.spark-live,
+.spark-error,
+.spark-load,
+.spark-meter {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.spark-tools {
+  position: absolute;
+  right: max(2.8vw, env(safe-area-inset-right));
+  top: clamp(1rem, 3.4vh, 2.5rem);
+}
+.spark-tools .lv-btn,
+.spark-count.lv-surface {
+  background: #fffffff0;
+  color: #433e87;
+}
+.spark-count.lv-surface {
+  padding: 0.37rem 1.14rem 0.37rem 0.62rem;
+  border-radius: var(--radius-pill);
+  font: 600 1.3rem var(--font-display);
+  gap: 0.4rem;
+}
+.spark-lower {
+  position: absolute;
+  bottom: max(3.2vh, env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  flex-direction: column;
+  pointer-events: none;
+}
+.spark-dock.lv-surface {
+  padding: 0.62rem 0.8rem;
+  border-radius: 2.2rem;
+  max-width: calc(100% - 1.5rem);
+  background: #ffffffed;
+  pointer-events: auto;
+  justify-content: center;
+  box-shadow:
+    0 8px 30px #45368030,
+    0 3px 0 #ffffff80;
+}
+.spark-dock .lv-btn {
+  --button-height: 3.15rem;
+}
+.spark-dock i {
+  height: 1.8rem;
+  width: 1px;
+  background: #ccc8e7;
+  margin: 0 0.1rem;
+}
+.spark-live span,
+.spark-state,
+.spark-load,
+.spark-error,
+.spark-warning,
+.spark-meter.lv-surface {
+  padding: 0.5rem 1rem;
+  background: #fffcf6f5;
+  color: #383668;
+  border-radius: 1.2rem;
+  font-weight: 800;
+}
+.spark-live:empty {
+  display: none;
+}
+.spark-load,
+.spark-error,
+.spark-warning {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+}
+.spark-warning.lv-btn {
+  top: 32%;
+}
+.spark-error.lv-surface {
+  padding: 1.6rem;
+  flex-direction: column;
+  width: min(25rem, 92%);
+  background: var(--surface);
+  text-align: center;
+}
+.spark-meter.lv-surface {
+  position: absolute;
+  top: 6rem;
+  right: 2.7vw;
+  font-size: 0.83rem;
+  gap: 0.22rem;
+  align-items: start;
+  flex-direction: column;
+  pointer-events: none;
+}
+.spark-panel {
+  width: clamp(17.5rem, 24vw, 22rem);
+  background: var(--surface);
+  padding: 0 1.3rem 2rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 0 18px #53478822;
+  z-index: 1;
+}
+.spark-panel-head {
+  position: sticky;
+  top: 0;
+  justify-content: space-between;
+  background: var(--surface);
+  padding: 0.9rem 0;
+  z-index: 1;
+}
+.spark-panel h2,
+.spark-error h2 {
+  font: 600 1.6rem/1.1 var(--font-display);
+}
+.spark-panel > .lv-btn {
+  margin-top: 1rem;
+}
+.spark-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+.spark-list > .lv-btn {
+  justify-content: flex-start;
+  padding-inline: 0.9rem;
+  line-height: 1.1;
+  font-size: 0.95rem;
+}
+@media (max-width: 1000px) {
+  .spark-app .studio-inner {
+    min-height: 4.2rem;
+  }
+  .spark-app .studio-brand {
+    font-size: 1.7rem;
+  }
+  .spark-app .studio-tools {
+    gap: 0.25rem;
+  }
+  .spark-app .lv-nav .lv-btn {
+    padding: 0.5rem;
+    font-size: 0.92rem;
+  }
+  .spark-heading p {
+    font-size: 0.93rem;
+  }
+  .spark-dock.lv-surface {
+    gap: 0.36rem;
+  }
+  .spark-dock .lv-btn {
+    padding-inline: 0.68rem;
+  }
+}
+@container (max-width:760px) {
+  .spark-dock.lv-surface {
+    gap: 0.31rem;
+    padding: 0.46rem;
+  }
+  .spark-dock .lv-btn:not([data-kind='play']) {
+    font-size: 0;
+    gap: 0;
+    min-width: 2.84rem;
+    padding: 0.54rem;
+    --button-height: 2.84rem;
+  }
+  .spark-dock .lv-btn[data-kind='ghost'] {
+    font-size: 0.95rem;
+  }
+  .spark-dock i {
+    display: none;
+  }
+  .spark-heading {
+    width: 60%;
+  }
+  .spark-heading h1 {
+    font-size: 1.94rem;
+  }
+  .spark-heading p {
+    font-size: 0.87rem;
+    max-width: 18rem;
+  }
+  .spark-tools {
+    gap: 0.35rem;
+  }
+  .spark-count.lv-surface {
+    font-size: 1.02rem;
+    padding: 0.32rem 0.6rem 0.32rem 0.37rem;
+  }
+  .spark-count svg {
+    width: 1.5rem;
+  }
+}
+.spark-stage {
+  container-type: inline-size;
+}
+@media (max-width: 800px) {
+  .spark-main {
+    flex-direction: column;
+  }
+  .spark-app .studio-inner {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .spark-app .lv-nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+  .spark-panel {
+    width: 100%;
+    height: 36%;
+    border-radius: 1.6rem 1.6rem 0 0;
+  }
+  .spark-panel .lv-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .spark-app .studio-tools .lv-btn {
+    --button-height: 2.8rem;
+  }
+  .spark-app .studio-brand svg {
+    width: 2.25rem;
+  }
+  .spark-app .lv-nav .lv-btn {
+    --button-height: 2.78rem;
+    padding: 0.5rem 0.84rem;
+  }
+  .spark-heading {
+    left: 1rem;
+    top: 1rem;
+  }
+  .spark-tools {
+    right: 0.8rem;
+    top: 1rem;
+  }
+  .spark-tools .lv-btn {
+    --button-height: 2.82rem;
+  }
+  .spark-heading > .lv-btn {
+    font-size: 0.87rem;
+    padding-inline: 0.72rem;
+  }
+  .spark-app[data-panel='true'] .spark-heading p {
+    display: none;
+  }
+}
+@media (max-width: 500px) {
+  .spark-heading h1 {
+    font-size: 1.76rem;
+    margin-top: 1.35rem;
+  }
+  .spark-heading p {
+    font-size: 0.87rem;
+  }
+  .spark-app .studio-inner {
+    padding-block: 0.38rem;
+    gap: 0.1rem;
+  }
+  .spark-app .studio-tools {
+    gap: 0.14rem;
+  }
+  .spark-list {
+    gap: 0.5rem;
+  }
+  .spark-list > .lv-btn {
+    padding-inline: 0.55rem;
+    font-size: 0.82rem;
+  }
+  .spark-list > .lv-btn svg {
+    width: 1.13rem;
+  }
+  .spark-meter.lv-surface {
+    top: 8.8rem;
+  }
+  .spark-panel .lv-stack {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 380px) {
+  .spark-tools .lv-anchor,
+  .spark-dock i {
+    display: none;
+  }
+  .spark-dock.lv-surface {
+    gap: 0.06rem;
+  }
+  .spark-heading > .lv-btn {
+    max-width: 11.8rem;
+  }
+  .spark-app .studio-brand {
+    font-size: 1.5rem;
+  }
+  .spark-list {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .spark-app .studio-inner {
+    flex-wrap: nowrap;
+    min-height: 3.4rem;
+    padding-block: 0.2rem;
+  }
+  .spark-app .studio-brand {
+    font-size: 1.2rem;
+  }
+  .spark-app .lv-nav {
+    order: 0;
+    width: auto;
+  }
+  .spark-app .lv-nav .lv-btn {
+    font-size: 0.83rem;
+  }
+  .spark-main {
+    flex-direction: row;
+  }
+  .spark-panel {
+    height: 100%;
+    max-width: 15rem;
+    border-radius: 0;
+  }
+  .spark-panel .lv-stack {
+    grid-template-columns: 1fr;
+  }
+  .spark-heading p,
+  .spark-heading h1,
+  .spark-count.lv-surface {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .spark-lower {
+    bottom: 0.48rem;
+  }
+  .spark-dock.lv-surface {
+    padding: 0.25rem;
+    gap: 0.2rem;
+  }
+  .spark-tools,
+  .spark-heading {
+    top: 0.5rem;
+  }
+  .spark-dock .lv-btn {
+    --button-height: 2.78rem;
+  }
+  .spark-meter.lv-surface {
+    top: 4rem;
+    font-size: 0.75rem;
+  }
+}

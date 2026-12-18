@@ -25,3 +25,9 @@ Acuan [dialog modal WAI](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
 [Suite studio](../../frontend/tests/studio.spec.ts) memeriksa axe pada enam kelompok, drawer, tiga latar bahan, lab, indeks dan sepuluh komposisi. Tidak ada pelanggaran terdeteksi pada aturan A dan AA yang dijalankan. Pengujian juga mengecek Tab, panah, Escape, tombol sentuh, 56 px untuk tombol anak utama pada HUD, tahap dan pilihan jawaban, zoom Chrome 200%, preferensi sistem, mode Minimal dan fallback grafis. Tujuh ukuran acuan serta pemeriksaan tambahan 320 CSS px tidak menunjukkan overflow pada kontrol dan bidang yang diukur. Kombinasi gerak, hover, screen reader, bahasa dan perangkat belum seluruhnya dicakup axe.
 
 Kristal 3D bersifat dekoratif. Figcaption menyampaikan mode, warna dan sudut. Tombol putar tetap tersedia tanpa WebGL. Untuk aktivitas produksi, sediakan representasi DOM dengan tujuan, urutan, pilihan, hasil dan bantuan setara. Ulangi dengan VoiceOver, TalkBack, pengguna keyboard, pendamping dan anak melalui prosedur berizin. Tidak ada klaim kesesuaian WCAG menyeluruh atau validasi untuk anak usia tiga tahun.
+
+## Lumi · pratinjau DEV
+
+Gunakan Tab dan Enter untuk tombol kategori. Tombol putar dan zoom menggantikan kebutuhan drag atau cubit. Pilihan aktif menyertakan label, centang dan aria-pressed. Figcaption memberi alternatif nama aset, klip dan sudut. Dialog mengunci interaksi panggung. Jika WebGL 2 atau GLB gagal tersedia, tampilkan pratinjau dasar, pesan dan Coba lagi. Tanpa WebGL, kontrol JSON tetap tersedia. Mode gerak sistem dihormati. Audio awal nonaktif dan membutuhkan gestur.
+
+Uji axe mencakup aturan WCAG 2 A/AA, 2.1 A/AA dan 2.2 AA pada layar utama empat rute. Lingkup uji tidak setara audit pembaca layar, audit seluruh kombinasi overlay atau uji perangkat fisik. [Bukti](../management/PHASE_04_REPORT.md).

@@ -61,3 +61,28 @@ Jalankan `npm run build` lalu `npm run benchmark:studio` saat server aktif. [Run
 UI dihitung dari navigation start ke frame setelah palet tersedia, font siap dan gambar selesai didekode. Median 895 dan 882 ms. Klik mengukur event sampai callback frame kedua untuk 20 perpindahan kategori per run, nearest-rank. Ini proksi respons lokal. Setiap rekaman ledakan hadiah memakai pemanasan 1,5 detik lalu ≥5 detik, 301 interval per run, 229–230 perubahan transform objek utama termasuk jeda antarulangan. Nol galat console. rAF mengukur penjadwalan callback, tidak memastikan setiap frame benar-benar ditampilkan GPU.
 
 Poster DEV WebP 185.470 byte. Build produksi terpisah tidak membawa poster atau lab. Estimasi gzip per berkas dengan WOFF2 asli 156.723 byte total, JS 82.184, CSS 4.660, font 68.860. Distribusi produksi hanya shell. Belum ada uji jaringan N1, 20 cold start, thermal, heap atau VRAM jangka panjang. Viewport 390 berasal dari browser desktop. Target perangkat dan dunia produksi tetap memerlukan pengukuran lain.
+
+## Lumi · 18 Desember 2026
+
+Pengukuran lokal `npm run benchmark:lumi` memakai Apple M1 8 inti, RAM 8 GiB, macOS 27.0.1, Chrome headless 159.0.8154.59, viewport 1440 × 900 dan DPR perangkat 1. Pemanasan 1,8 detik lalu sekitar 6 detik per kondisi. Otomatis memilih Tinggi. FPS dihitung dari interval yang dikumpulkan Meter pada jendela satu detik. P50/P95/P99 dan biaya pembaruan merupakan median statistik per jendela, bukan persentil global. Terdapat pembulatan dan jeda antarjendela. Tabel berlaku untuk studio lokal.
+
+| Mode | FPS sampel | P50 / P95 / P99 (ms) | Pembaruan CPU (ms) | Draw calls | Segitiga render | Tekstur / geometri |
+|---|---:|---|---:|---:|---:|---|
+| Otomatis | 60,72 | 16,7 / 17,6 / 18,2 | 0,235 | 65 | 54.526 | 17 / 34 |
+| Rendah · DPR 0,86 | 60,85 | 16,7 / 17,4 / 17,8 | 0,203 | 34 | 11.648 | 15 / 34 |
+| Sedang | 60,76 | 16,7 / 17,6 / 18,0 | 0,151 | 65 | 35.000 | 17 / 34 |
+| Tinggi | 60,98 | 16,7 / 17,4 / 17,9 | 0,176 | 65 | 54.526 | 17 / 34 |
+| Orbit + Bloom · Tinggi | 60,92 | 16,7 / 17,6 / 18,1 | 0,210 | 134 | 112.888 | 18 / 52 |
+
+Canvas Tinggi 808 × 741. Pembaruan CPU mencakup animasi, kamera dan lingkungan sebelum render. Segitiga render memasukkan panggung dan lintasan bayangan. Tidak ada tekstur bitmap pada GLB. Tekstur sendi, morph dan bayangan tetap memakai memori GPU. Estimasi satu tekstur tulang RGBA float 12 × 12 untuk 22 sendi sebesar 2.304 byte di luar overhead. Total VRAM belum diukur langsung.
+
+| Karakter | Rendah | Sedang | Tinggi |
+|---|---:|---:|---:|
+| Orbit dengan gelang · segitiga | 9.520 | 16.108 | 25.860 |
+| Modul Orbit · byte | 544.412 | 781.664 | 1.131.788 |
+| Bloom · segitiga | 11.274 | 18.298 | 29.180 |
+| Rentang 2.736 rakitan yang diizinkan | 8.576–12.940 | 13.922–22.258 | 21.976–36.740 |
+
+Rentang dihitung dari manifest untuk nol hingga tiga aksesori dengan konflik jubah–ransel dikecualikan. Rentang ini tidak membuktikan bebas clipping. Sebagian kombinasi melewati hipotesis 10.000 dan 20.000 segitiga. Pertahankan mata dan gestur ketika mengoptimalkan detail dekoratif.
+
+Muat awal basis di localhost 53,1 ms, perakitan 59,6 ms termasuk inisialisasi animasi 1,5 ms. Median 12 pergantian per kategori dari klik ke frame setelah pertukaran mencapai 106,35 ms untuk rambut, 106,50 ms untuk busana dan 96,85 ms untuk kacamata. Median perakitan saja 10,75 / 12,10 / 2,60 ms. Setelah 36 pergantian, jumlah geometri dan tekstur kembali ke nilai awal. Cache nol setelah unmount. Berkas pengukuran lokal `.local/phase04/benchmark.json`. Belum ada pengujian ketahanan berjam-jam atau perangkat seluler fisik.

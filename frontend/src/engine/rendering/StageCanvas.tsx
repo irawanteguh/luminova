@@ -34,12 +34,14 @@ export function StageCanvas({
   playing,
   report,
   state,
+  stage,
 }: {
   children: ReactNode
   level: Quality
   playing: boolean
   report: (s: RendererState) => void
   state: RendererState
+  stage?: { pixelRatio: number; antialias: boolean; transparent: boolean }
 }) {
   const [colors] = useState(() => [token('light-key'), token('light-rim')])
   const fallback = (
@@ -50,8 +52,11 @@ export function StageCanvas({
   return (
     <Boundary fallback={fallback} onError={() => report('error')}>
       <Canvas
-        gl={renderer}
-        dpr={[1, quality[level]]}
+        key={stage ? String(stage.antialias) + String(stage.transparent) : 'default'}
+        gl={
+          stage ? { ...renderer, antialias: stage.antialias, alpha: stage.transparent } : renderer
+        }
+        dpr={stage?.pixelRatio ?? [1, quality[level]]}
         camera={camera}
         flat
         fallback={fallback}
@@ -59,9 +64,13 @@ export function StageCanvas({
         frameloop={playing && state !== 'lost' ? 'always' : 'demand'}
       >
         <ContextMonitor report={report} />
-        <ambientLight intensity={light.ambient} />
-        <directionalLight position={[3, 5, 4]} color={colors[0]} intensity={light.key} />
-        <directionalLight position={[-3, 2, -3]} color={colors[1]} intensity={light.rim} />
+        {!stage && (
+          <>
+            <ambientLight intensity={light.ambient} />
+            <directionalLight position={[3, 5, 4]} color={colors[0]} intensity={light.key} />
+            <directionalLight position={[-3, 2, -3]} color={colors[1]} intensity={light.rim} />
+          </>
+        )}
         {children}
       </Canvas>
       {state === 'lost' && (

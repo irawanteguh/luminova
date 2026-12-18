@@ -2,6 +2,9 @@ import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { ParentRoute } from './session'
 import { brand } from './brand'
+const Characters = import.meta.env.DEV ? lazy(() => import('@/studio/CharacterStudio')) : null
+const Studies = import.meta.env.DEV ? lazy(() => import('@/studio/Studies')) : null
+const Playground = import.meta.env.DEV ? lazy(() => import('@/studio/Playground')) : null
 const Studio = import.meta.env.DEV ? lazy(() => import('@/studio/Studio')) : null
 const Diagnostics = import.meta.env.DEV
   ? lazy(() => import('@/features/diagnostics/Diagnostics'))
@@ -17,6 +20,14 @@ export function App() {
       }
     >
       <Routes>
+        {Characters &&
+          [
+            '/dev/character-studio',
+            '/dev/character-animation',
+            '/dev/asset-gallery',
+            '/dev/character-cinematic',
+          ].map((path) => <Route key={path} path={path} element={<Characters />} />)}
+        {Studies && <Route path="/dev/character-studies" element={<Studies />} />}
         <Route
           path="/"
           element={
@@ -31,6 +42,12 @@ export function App() {
             )
           }
         />
+        {Playground && (
+          <>
+            <Route path="/dev/3d-playground" element={<Playground />} />
+            <Route path="/dev/cinematic" element={<Playground />} />
+          </>
+        )}
         {Studio && <Route path="/dev/*" element={<Studio />} />}
         {Diagnostics && <Route path="/diagnostics" element={<Diagnostics />} />}
         <Route element={<ParentRoute />}>

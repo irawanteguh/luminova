@@ -1,0 +1,88 @@
+{
+  "body": [
+    {
+      "name": "Orbit",
+      "height": 1,
+      "width": 1,
+      "head": 1
+    },
+    {
+      "name": "Langkah",
+      "height": 1.055,
+      "width": 0.968,
+      "head": 0.94
+    },
+    {
+      "name": "Kuncup",
+      "height": 0.952,
+      "width": 1.025,
+      "head": 1.047
+    },
+    {
+      "name": "Pijar",
+      "height": 1.012,
+      "width": 1.052,
+      "head": 0.978
+    }
+  ],
+  "face": [
+    {},
+    {
+      "CheekPuff": 0.63
+    },
+    {
+      "ID_Chin": 0.85
+    },
+    {
+      "CheekPuff": 0.38,
+      "ID_Spacing": 0.86
+    },
+    {
+      "ID_Chin": 0.54,
+      "ID_Lips": 0.62
+    },
+    {
+      "ID_Nose": 0.91
+    }
+  ],
+  "eye": [
+    {
+      "ID_Eye": 0,
+      "Wide": 0,
+      "Squint": 0
+    },
+    {
+      "ID_Eye": 0.38,
+      "Wide": 0,
+      "Squint": 0.22
+    },
+    {
+      "ID_Eye": 0.65,
+      "Wide": 0.57,
+      "Squint": 0
+    },
+    {
+      "ID_Eye": 1,
+      "Wide": 0,
+      "Squint": 0.36
+    }
+  ],
+  "brow": [
+    {
+      "ID_Brow": 0,
+      "ID_Arch": 0
+    },
+    {
+      "ID_Brow": 0.88,
+      "ID_Arch": 0.16
+    },
+    {
+      "ID_Brow": 0.17,
+      "ID_Arch": 0.94
+    },
+    {
+      "ID_Brow": 0.09,
+      "ID_Arch": 0.54
+    }
+  ]
+}

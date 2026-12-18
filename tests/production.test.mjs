@@ -14,7 +14,7 @@ test('Build produksi tidak memuat diagnostik dan aset uji', () => {
     if (!/\.(html|css|js)$/.test(file)) continue
     const text = readFileSync('frontend/dist/' + file, 'utf8')
     assert.equal(
-      /Creative Studio|Pratinjau internal|gerbang\.webp|\/dev\/\*|\/dev\/design-system|\/dev\/motion|\/dev\/compositions|diagnostik sistem|__smoke|bintang\.glb|\/diagnostics|\/api\/v1\/status/i.test(text),
+      /__lumi|character-studio|character-studies|character-animation|asset-gallery|character-cinematic|hero-v1|The First Spark|__spark|3d-playground|\/dev\/cinematic|rapier3d|Creative Studio|Pratinjau internal|gerbang\.webp|\/dev\/\*|\/dev\/design-system|\/dev\/motion|\/dev\/compositions|diagnostik sistem|__smoke|bintang\.glb|\/diagnostics|\/api\/v1\/status/i.test(text),
       false,
       file,
     )

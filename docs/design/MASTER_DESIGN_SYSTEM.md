@@ -60,3 +60,7 @@ Material solid dan soft menopang teks. Glass 92%, frost 83%, elevated dengan hig
 | icon | 24, 32, 48 px, grid dasar 24, stroke bulat 2 | Hit area terpisah sesuai [aksesibilitas](../standards/ACCESSIBILITY.md) |
 
 Gunakan [katalog komponen](COMPONENT_LIBRARY.md) untuk state dan [panduan gerak](MOTION_GUIDELINES.md) untuk timing. Tabel arsip mempertahankan titik awal riset. Nilai runtime mengikuti token Phase 02 di atas.
+
+## Penerapan pada studio karakter
+
+Gunakan Experience, skala teks Fredoka/Nunito, tombol dan panel bersama. Rail kategori, panggung dan inspektur menjadi susunan vertikal di layar sempit. Kamera dan kategori tetap dapat dijangkau tanpa gestur. Warna pilihan mempunyai tanda centang dan nama. Gradien, garis orbit dan kilau dekoratif dibatasi ke panggung internal Lumi. [Katalog](COMPONENT_LIBRARY.md) dan [aturan akses](../standards/ACCESSIBILITY.md).

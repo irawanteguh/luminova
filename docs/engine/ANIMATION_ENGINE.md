@@ -29,3 +29,11 @@ Prioritas adalah keluar atau ganti profil → pause dan perubahan aksesibilitas 
 Pada `attempt.correct`, nyalakan lentera dan munculkan label hasil. Cue sentuh boleh mendahului hasil, tetapi gestur berhasil menunggu API. Gunakan marker kontak untuk bunyi ringan, rendahkan musik selama narasi. Setelah grant unik, tampilkan perayaan sekali. Bila anak sudah memilih lanjut, batalkan sisa cue tanpa menunda navigasi.
 
 Uji transisi ilegal, dua event berurutan, skip dan unmount pada frame yang sama, pergantian rig serta mode reduce di tengah lompatan. Lihat [koreografi](../design/MOTION_GUIDELINES.md) dan [kompatibilitas avatar](CHARACTER_SYSTEM.md).
+
+## Lumi · pustaka hero-v1
+
+[Motion Blender](../../asset-pipeline/scripts/lumi/motion.py) memakai 24 fps, interpolasi halus, tahapan ancang-ancang, gerak utama dan pemulihan. Durasi aktual berasal dari kanal GLB. Idle 4 dtk, Walk 1,167, Run 0,75, Jump 1, Land 0,583, Turn 1,833, Wave 2,5, Thinking 2,667, Clap 1,833, Cheer 2,292, Outfit 3, Crouch 1,75 dan Sit 2,333. Satu pustaka untuk seluruh preset dalam kontrak rig yang sama.
+
+PerformanceState mengarahkan Animator Phase 03. Interupsi menimpa perintah tertunda. Selesainya Jump satu kali memicu Land lalu Idle. Klip satu kali lain pulih ke Idle. Loop eksplisit tetap berulang sampai dipotong. Waktu simulasi dibatasi saat tab kembali aktif. Mode diam memilih sampel pose. Pada akhir sesi hentikan action, lepaskan listener dan uncacheRoot.
+
+[Wajah](../../frontend/src/engine/character/face.ts) menggabungkan identitas, ekspresi, kedipan bilateral dan arah tatapan. Viseme menguasai saluran mulut selama contoh bunyi sintetis. Diam mengembalikan ekspresi. Tersedia A, E, I, O, U, M/B/P, F/V, Tutup, Lebar dan Bulat. Tidak ada rekaman atau pengenalan suara. [Sinematik](../../frontend/src/engine/character/timeline.ts) menyusun sembilan bagian selama 18 detik dengan sapaan, wajah, rambut, busana, langkah, lompatan, perayaan dan kembali ke studio.

@@ -22,10 +22,16 @@ export const AvatarFrame = ({ icon = 'avatar', label }: { icon?: Glyph; label: s
 export function CharacterPreviewContainer({
   angle,
   tone,
+  children,
 }: {
+  children?: ReactNode
   angle: number
   tone: 'magic' | 'mint' | 'coral'
 }) {
+  if (children) return <figure className="lv-character-preview">{children}</figure>
+  return <CrystalPreview angle={angle} tone={tone} />
+}
+function CrystalPreview({ angle, tone }: { angle: number; tone: 'magic' | 'mint' | 'coral' }) {
   const [canRender] = useState(supportsWebGL2)
   return (
     <figure className="lv-stack">

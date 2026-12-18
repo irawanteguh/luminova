@@ -34,7 +34,9 @@ Resolusi lockfile dilakukan sebelum pemasangan paket. Pemeriksaan npm dan Compos
 
 **Tambahan Phase 02.** Motion 15.0.3 (MIT) menangani transisi React dan layout. GSAP 3.15.1 ([Standard License](https://gsap.com/standard-license/)) menangani urutan hadiah serta pemutaran terkontrol di lab. @axe-core/playwright 4.14.1 (MPL-2.0) hanya devDependency. Ketiganya terkunci di frontend. Verifikasi kembali syarat distribusi bila model penggunaan berubah. Instalasi lokal tanpa lifecycle scripts dan tanpa override peer melaporkan nol kerentanan npm pada waktu pemeriksaan.
 
-**Ditunda.** Rapier menunggu mekanik fisika, Blockly menunggu Coding City. PWA belum memasang service worker agar diagnostik dan API privat tidak tercache. Tidak ada paket global, override peer atau penonaktifan pemeriksaan keamanan.
+**Tambahan Phase 03.** `@dimforge/rapier3d-compat` 0.21.0 menangani lab fisika, dipakai ulang melalui impor dinamis untuk pijakan Lumi pada Phase 04.
+
+**Ditunda.** Blockly menunggu Coding City. PWA belum memasang service worker agar diagnostik dan API privat tidak tercache. Tidak ada paket global, override peer atau penonaktifan pemeriksaan keamanan.
 
 ## Studio Phase 02
 
@@ -79,7 +81,7 @@ Gerbang `import.meta.env.DEV` di [App](../../frontend/src/app/App.tsx) menjaga d
 | Three.js, R3F, Drei | [Fiber 9 berpasangan dengan React 19](https://r3f.docs.pmnd.rs/getting-started/introduction). Gunakan satu salinan Three dan helper Drei terpilih | Potong rentang peer [Fiber](https://github.com/pmndrs/react-three-fiber/blob/master/packages/fiber/package.json) dan [Drei](https://github.com/pmndrs/drei/blob/master/package.json) pada tag sebenarnya termasuk batas minor, types dan React DOM. Uji load, unmount dan remount |
 | WebGL2, WebGPU, shader | [WebGLRenderer](https://threejs.org/docs/pages/WebGLRenderer.html) sebagai baseline. GLSL hanya untuk efek terukur. WebGPU dan TSL eksperimen setelah paritas | Uji dukungan, kehilangan context dan fallback. Shader GLSL khusus tidak diasumsikan portabel ke WebGPU |
 | AnimationMixer, Motion, GSAP | Mixer untuk clip, CSS untuk UI sederhana. [Motion](https://motion.dev/docs/react) bila perlu gesture/layout. GSAP hanya untuk timeline terkoordinasi, tanpa menimpa properti yang dimiliki Motion | Satu penulis setiap properti, audit lisensi distribusi, biaya bundle dan cleanup. Jangan memasang keduanya secara default |
-| Rapier | Tunda. Matching tidak butuh simulasi rigid body | Bila perlu, cek [binding R3F](https://github.com/pmndrs/react-three-rapier), WASM, CSP, langkah tetap dan waktu muat mobile |
+| Rapier | Aktif di lab fisika dan jalur batu Lumi. Matching tidak memerlukan simulasi rigid body | Bila perlu, cek [binding R3F](https://github.com/pmndrs/react-three-rapier), WASM, CSP, langkah tetap dan waktu muat mobile |
 | Howler.js | Adapter audio tunggal. Coba Web Audio/HTMLAudio, gunakan [Howler](https://github.com/goldfire/howler.js) jika manfaat sprite, fallback dan pengaturan kanal terbukti | Uji gesture iOS, interupsi dan codec. Hindari dua pengelola audio |
 | Blockly | Hanya chunk Coding City setelah interaksi dasar lolos. Blok → instruksi domain terbatas | [Dokumentasi Blockly](https://docs.blockly.com/guides/app-integration/running-javascript/) membahas eksekusi. Proyek melarang eval dan JS bebas. Uji keyboard, sentuhan, langkah dan nesting terbatas |
 | Blender, bpy, GLB/glTF | Generator headless dengan Python bawaan Blender. Python sistem hanya orkestrator | Uji round-trip rig, morph dan warna pada versi aktual di [pipeline](../engine/ASSET_PIPELINE.md) |
@@ -92,3 +94,9 @@ Gerbang `import.meta.env.DEV` di [App](../../frontend/src/app/App.tsx) menjaga d
 ## Kebijakan pembaruan dependency
 
 Kunci versi persis melalui lockfile frontend dan backend setelah uji peer, keamanan dan lisensi. Simpan matriks terpilih di log keputusan. Hindari override paksa untuk konflik dependensi. Tambahkan fitur opsional hanya pada fase penggunaannya sesudah pembuktian manfaat dan biaya. Terapkan [pengujian](../standards/TESTING_STRATEGY.md) untuk setiap potongan vertikal.
+
+## Phase 03–04 · Perakitan karakter di browser
+
+Entrypoint DEV memuat Playground, studi proporsi dan empat layar Lumi secara malas. Satu StageCanvas memegang WebGL dan satu pemilik frame memperbarui waktu, pose, kamera, cahaya, partikel, interaksi serta statistik. Mode diam merender saat ada perubahan. Modifier kamera untuk target karakter bersifat opsional dan tidak mengubah preset dunia.
+
+Vite hanya melayani nama GLB, PNG dan JSON lokal yang cocok pola middleware. URL dari JSON pengguna tidak pernah dipakai. AssetShelf memverifikasi ukuran dan SHA-256 terhadap manifest lokal, menahan referensi yang masih dipakai lalu melepas resource setelah referensi terakhir. Integritas terhadap manifest lokal tidak menjamin keaslian bila keduanya diganti. Rig dan material mutable dibuat per aktor. Lihat [kontrak karakter](../engine/CHARACTER_SYSTEM.md) dan [bukti isolasi](../management/PHASE_04_REPORT.md).

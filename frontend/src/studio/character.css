@@ -1,0 +1,849 @@
+.lm {
+  --gap: clamp(12px, 1.45vw, 26px);
+  --lm-shadow: 0 12px 32px #5545ac1a, 0 4px 0 #6d59a315;
+  --button-height: 46px;
+  --lm-glass: rgb(255 255 255/0.89);
+  --lm-edge: #fff;
+  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  min-height: 345px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 39% 53%, #fff9e6 0, #f8ecfb 23%, transparent 49%),
+    radial-gradient(ellipse at 8% 18%, #c4efff, transparent 50%),
+    linear-gradient(128deg, #b7caff, #d0c1ff 71%, #ffd6e6);
+}
+.lm:fullscreen {
+  height: 100dvh;
+}
+.lm header,
+.lm-brand,
+.lm header nav,
+.lm header a,
+.lm-tools,
+.lm-dock,
+.lm-turn,
+.lm-edit,
+.lm-heading,
+.lm-world,
+.lm-film,
+.lm-caption,
+.lm-more summary {
+  display: flex;
+  align-items: center;
+}
+.lm header {
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px clamp(12px, 2.4vw, 52px);
+  background: var(--lm-glass);
+  border-bottom: 2px solid white;
+  box-shadow: 0 4px 24px #544b9e14;
+  z-index: 2;
+}
+.lm-brand {
+  font: 600 clamp(1.6rem, 2.35vw, 2.35rem)/1 var(--font-display);
+  letter-spacing: -0.035em;
+  gap: 0.38rem;
+  color: var(--accent);
+}
+.lm header nav,
+.lm-tools {
+  gap: 8px;
+}
+.lm header a {
+  font: 550 1.12rem var(--font-display);
+  padding: 10px clamp(9px, 1.3vw, 22px);
+  gap: 8px;
+  border-radius: 40px;
+  min-height: 46px;
+  color: var(--secondary-text);
+}
+.lm header a:hover {
+  background: var(--tint);
+}
+.lm header a.active,
+.lm .lm-rail button[aria-pressed='true'] {
+  color: white;
+  background: linear-gradient(150deg, #8054ec, #5d38ce);
+  box-shadow:
+    inset 0 2px 1px #ffffff57,
+    0 3px 0 #4b2fb0,
+    0 6px 12px #6b46da36;
+}
+.lm-layout {
+  position: relative;
+  display: flex;
+  flex: 1;
+  gap: var(--gap);
+  padding: var(--gap) clamp(13px, 2.2vw, 48px) calc(var(--gap) + 4px);
+  min-height: 0;
+}
+.lm .lm-rail,
+.lm .lm-turn,
+.lm .lm-inspector,
+.lm-film {
+  background: var(--lm-glass);
+  border: 2px solid var(--lm-edge);
+  border-radius: 30px;
+  box-shadow: var(--lm-shadow);
+}
+.lm .lm-rail {
+  align-self: center;
+  padding: 9px;
+  max-height: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+  flex-shrink: 0;
+}
+.lm-rail nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.lm .lm-rail .lv-btn {
+  flex-direction: column;
+  padding: 6px;
+  width: clamp(86px, 7vw, 110px);
+  height: clamp(52px, 8.25dvh, 90px);
+  gap: 3px;
+  border: 0;
+  border-radius: 20px;
+  font-size: 0.95rem;
+}
+.lm-rail .lv-icon {
+  width: 26px;
+  height: 26px;
+}
+.lm-rail button:not([aria-pressed='true']) .lv-icon {
+  color: #7351db;
+}
+.lm-rail button:nth-child(3n + 2):not([aria-pressed='true']) .lv-icon {
+  color: #cc4979;
+}
+.lm-rail button:nth-child(3n):not([aria-pressed='true']) .lv-icon {
+  color: #00857f;
+}
+.lm-stage {
+  flex: 1;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+}
+.lm .lv-character-preview {
+  position: absolute;
+  inset: 18px 0 23px;
+  z-index: 0;
+  margin: 0;
+}
+.lm canvas {
+  touch-action: none;
+  cursor: grab;
+}
+.lm canvas:active {
+  cursor: grabbing;
+}
+.lm-caption {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  justify-content: space-between;
+  pointer-events: none;
+  padding-inline: 0.4rem;
+}
+.lm-caption button {
+  pointer-events: auto;
+}
+.lm .lm-caption h1 {
+  font-size: clamp(1.4rem, 2.35vw, 2.4rem);
+  letter-spacing: -0.025em;
+}
+.lm .lm-caption .lv-btn {
+  background: var(--lm-glass);
+  box-shadow: 0 3px 0 #8266cf2b;
+  font-size: 1rem;
+  padding-inline: 14px;
+}
+.lm-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.lm-sky:before,
+.lm-sky:after {
+  position: absolute;
+  content: '';
+  width: 89%;
+  height: 46%;
+  left: 6%;
+  top: 26%;
+  border: 2px solid #fff9;
+  transform: rotate(-27deg);
+  border-radius: 50%;
+}
+.lm-sky:after {
+  transform: rotate(27deg);
+  border-color: #ffffff73;
+}
+.lm-sky i {
+  position: absolute;
+  left: 17%;
+  top: 27%;
+  display: block;
+  background: white;
+  width: 28px;
+  height: 36px;
+  clip-path: polygon(50% 0, 62% 35%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 35%);
+}
+.lm-sky i:nth-child(2) {
+  left: 76%;
+  top: 65%;
+  background: #ffbd4c;
+  scale: 1.23;
+}
+.lm-sky i:nth-child(3) {
+  left: 80%;
+  top: 19%;
+  scale: 0.74;
+  background: #fff;
+}
+.lm-sky i:nth-child(4) {
+  left: 12%;
+  top: 70%;
+  background: #ffbc54;
+  scale: 0.72;
+}
+.lm-sky i:nth-child(5) {
+  left: 88%;
+  top: 41%;
+  scale: 0.58;
+}
+.lm-sky i:nth-child(6) {
+  left: 23%;
+  top: 19%;
+  scale: 0.5;
+  background: #9570f4;
+}
+.lm-dock,
+.lm-film {
+  position: absolute;
+  bottom: 4px;
+  gap: 12px;
+  justify-content: center;
+  max-width: 100%;
+}
+.lm .lm-turn {
+  padding: 6px;
+  gap: 4px;
+  border-radius: 80px;
+}
+.lm-turn .lv-center {
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+.lm .lm-turn .lv-btn,
+.lm .lm-tools .lv-btn,
+.lm-film .lv-btn[data-kind='icon'] {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.lm .lm-turn .lv-btn:hover,
+.lm .lm-tools .lv-btn:hover {
+  background: var(--tint);
+}
+.lm-turn .lv-center,
+.lm-turn > .lv-btn:nth-child(4) {
+  position: relative;
+}
+.lm-turn .lv-center:after,
+.lm-turn > .lv-btn:nth-child(4):after {
+  content: '';
+  height: 22px;
+  width: 1px;
+  background: var(--border);
+  position: absolute;
+  right: -3px;
+}
+.lm .lm-inspector {
+  width: clamp(330px, 28vw, 456px);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  max-height: 100%;
+  margin-block: auto;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.lm-scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  padding: clamp(16px, 1.6vw, 28px);
+}
+.lm-stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.2dvh, 24px);
+}
+.lm-stack > .lv-field {
+  flex: none;
+}
+.lm-heading {
+  gap: 11px;
+}
+.lm-heading h2 {
+  font-size: clamp(1.45rem, 2vw, 2rem);
+}
+.lm-heading i {
+  background: #ece4ff;
+  color: var(--accent);
+  padding: 9px;
+  border-radius: 15px;
+}
+.lm-heading span {
+  margin-left: auto;
+  font-size: 0.88rem;
+  color: var(--secondary-text);
+  font-weight: 800;
+}
+.lm-items {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 10px;
+}
+.lm .lm-items .lv-choice {
+  background: linear-gradient(#e9e5ff 0%, #f4f1ff 65%, #fff);
+  padding: 3px 3px 9px;
+  border: 2px solid #ded9fc;
+  border-radius: 20px;
+  gap: 5px;
+  box-shadow: 0 3px 0 #ded9fc;
+  overflow: hidden;
+}
+.lm .lm-items .lv-choice[aria-pressed='true'] {
+  background: linear-gradient(#cebdff, #f5efff);
+  border-color: var(--accent);
+  box-shadow: 0 3px 0 var(--accent);
+  outline-width: 1px;
+}
+.lm .lm-items img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 16px 16px 10px 10px;
+}
+.lm .lm-items .lv-title {
+  font-size: clamp(0.91rem, 1.1vw, 1.05rem);
+  line-height: 1.1;
+  min-height: 2.2em;
+  display: grid;
+  align-items: center;
+  text-wrap: balance;
+}
+.lm-items .lv-badge {
+  right: 4px;
+  top: 4px;
+  padding: 3px;
+  box-shadow: 0 1px 4px #46348545;
+}
+.lm-preset {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lm .lm-preset .lv-choice {
+  padding: 15px 4px 6px;
+  color: var(--accent);
+}
+.lm-colors legend {
+  font: 550 1.25rem var(--font-display);
+  color: var(--title);
+  margin-bottom: 9px;
+}
+.lm-colors > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.lm-colors button {
+  width: clamp(43px, 3.15vw, 52px);
+  aspect-ratio: 1;
+  border: 3px solid white;
+  box-shadow:
+    inset 0 -4px 0 #20103129,
+    0 1px 4px #473f7066;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.lm-colors button[aria-pressed='true'] {
+  outline: 3px solid var(--accent);
+}
+.lm-colors .lv-icon {
+  background: white;
+  color: var(--accent);
+  padding: 2px;
+  border-radius: 50%;
+  stroke-width: 4;
+}
+.lm-more {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.lm-more summary {
+  cursor: pointer;
+  gap: 9px;
+  min-height: 44px;
+  font: 550 1.08rem var(--font-display);
+  color: var(--title);
+}
+.lm-more summary > :last-child {
+  margin-left: auto;
+}
+.lm-more[open] summary > :last-child {
+  transform: rotate(180deg);
+}
+.lm-edit {
+  flex-shrink: 0;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 16px clamp(14px, 1.5vw, 24px) 20px;
+  border-top: 1px solid var(--border);
+  background: #fff9;
+}
+.lm-edit .lv-btn:first-child {
+  flex: 1;
+  padding-inline: 8px;
+}
+.lm-spec,
+.lm-weights {
+  background: var(--tint);
+  padding: 14px;
+  border-radius: 20px;
+  font-size: 0.94rem;
+}
+.lm-spec dl {
+  margin-top: 10px;
+}
+.lm-spec dl div,
+.lm-weights div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lm-spec dd,
+.lm-weights dd {
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+.lm-stack textarea,
+.lm-stack input[type='file'] {
+  display: block;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 10px;
+  width: 100%;
+  background: var(--surface);
+  font: 500 0.9rem/1.4 monospace;
+  max-width: 100%;
+}
+.lm-loading,
+.lm-fallback,
+.lm-notice:not(:empty),
+.lm-world {
+  position: absolute;
+  background: var(--lm-glass);
+  padding: 9px 15px;
+  border-radius: 24px;
+  box-shadow: var(--lm-shadow);
+  z-index: 1;
+}
+.lm-loading,
+.lm-notice:not(:empty) {
+  top: 12%;
+  font-weight: 800;
+}
+.lm-fallback {
+  top: 18%;
+  text-align: center;
+  max-width: 320px;
+}
+.lm-fallback img {
+  max-height: 20dvh;
+  margin: auto;
+}
+.lm-world {
+  bottom: 80px;
+  gap: 5px;
+  padding: 6px;
+}
+.lm .lm-world button {
+  font-size: 0.95rem;
+  padding: 6px 12px;
+}
+.lm[data-world='true'] .lv-character-preview,
+.lm[data-film='true'] .lv-character-preview {
+  inset: 0;
+  border-radius: 28px;
+  overflow: hidden;
+}
+.lm[data-world='true'] .lm-caption {
+  padding: 12px;
+}
+.lm[data-world='true'] .lm-caption h1 {
+  background: var(--lm-glass);
+  border-radius: 40px;
+  padding: 8px 16px;
+  font-size: 1.2rem;
+}
+.lm[data-film='true'] :is(header, .lm-caption, .lm-sky) {
+  display: none;
+}
+.lm[data-film='true'] .lm-layout {
+  padding: 0;
+}
+.lm-film {
+  border-radius: 24px;
+  padding: 8px 18px;
+  bottom: 16px;
+  gap: 5px;
+}
+.lm-film progress {
+  display: block;
+  width: 100%;
+  accent-color: var(--accent);
+}
+.lm-film div {
+  width: 185px;
+}
+.lm-fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #fcf8ff;
+}
+.lm[data-page='Animasi'] .lm-inspector {
+  height: 100%;
+}
+.lm[data-page='Sinematik'] .lm-stage {
+  width: 100%;
+  max-width: 1500px;
+  margin: auto;
+  height: 100%;
+}
+@media (max-width: 1150px) {
+  .lm header a {
+    font-size: 1rem;
+    padding-inline: 10px;
+  }
+  .lm header nav,
+  .lm-tools {
+    gap: 1px;
+  }
+  .lm .lm-rail {
+    padding: 6px;
+  }
+  .lm .lm-rail .lv-btn {
+    width: 78px;
+    font-size: 0.89rem;
+  }
+  .lm .lm-inspector {
+    width: 310px;
+  }
+  .lm .lm-caption h1 {
+    font-size: 1.6rem;
+  }
+  .lm .lm-items {
+    gap: 10px 7px;
+  }
+  .lm .lm-items .lv-title {
+    font-size: 0.86rem;
+  }
+  .lm-edit {
+    gap: 6px;
+  }
+  .lm-dock {
+    gap: 6px;
+  }
+  .lm .lm-dock > .lv-btn {
+    padding-inline: 13px;
+  }
+  .lm-colors > div {
+    gap: 9px;
+  }
+}
+@media (max-width: 940px) {
+  .lm header {
+    padding: 7px 10px;
+  }
+  .lm-brand {
+    font-size: 1.42rem;
+  }
+  .lm-brand svg {
+    width: 33px;
+  }
+  .lm header a {
+    font-size: 0.94rem;
+    gap: 4px;
+    padding-inline: 7px;
+  }
+  .lm .lm-rail .lv-btn {
+    width: 69px;
+    font-size: 0.82rem;
+  }
+  .lm .lm-inspector {
+    width: 280px;
+  }
+  .lm-scroll {
+    padding: 13px;
+  }
+  .lm .lm-items .lv-title {
+    font-size: 0.78rem;
+  }
+  .lm .lm-turn,
+  .lm-turn .lv-center {
+    gap: 0;
+  }
+  .lm .lm-turn {
+    padding: 2px;
+  }
+  .lm .lm-dock > .lv-btn {
+    font-size: 0;
+    gap: 0;
+    padding: 8px;
+  }
+  .lm[data-page='Sinematik'] .lm-dock > .lv-btn {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 800px) and (orientation: portrait), (max-width: 715px) {
+  .lm {
+    --gap: 9px;
+    --button-height: 44px;
+  }
+  .lm header {
+    flex-wrap: wrap;
+    gap: 1px;
+    padding: 3px 12px 5px;
+  }
+  .lm header nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-around;
+    gap: 3px;
+  }
+  .lm header a {
+    flex: 1;
+    justify-content: center;
+    font-size: 0.95rem;
+    min-height: 44px;
+    padding: 5px;
+  }
+  .lm header a .lv-icon {
+    display: none;
+  }
+  .lm-layout {
+    flex-direction: column;
+    padding: 6px 10px 10px;
+  }
+  .lm-stage {
+    order: -1;
+    min-height: 0;
+  }
+  .lm .lv-character-preview {
+    inset: 10px 0 27px;
+  }
+  .lm .lm-caption h1 {
+    font-size: 1.22rem;
+  }
+  .lm .lm-caption .lv-btn,
+  .lm[data-world='true'] .lm-caption h1 {
+    font-size: 0.8rem;
+    padding: 4px 8px;
+    gap: 4px;
+  }
+  .lm .lm-rail {
+    width: 100%;
+    flex-shrink: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-radius: 20px;
+    padding: 3px;
+  }
+  .lm-rail nav {
+    flex-direction: row;
+    gap: 2px;
+  }
+  .lm .lm-rail .lv-btn {
+    flex-shrink: 0;
+    width: clamp(61px, 10.6vw, 86px);
+    height: 56px;
+    padding-inline: 2px;
+    white-space: nowrap;
+    gap: 1px;
+    font-size: 0.8rem;
+    border-radius: 15px;
+  }
+  .lm-rail .lv-icon {
+    width: 23px;
+    height: 23px;
+  }
+  .lm .lm-inspector,
+  .lm[data-page='Animasi'] .lm-inspector {
+    width: 100%;
+    height: clamp(245px, 38dvh, 410px);
+    max-height: 44%;
+    border-radius: 23px;
+  }
+  .lm[data-page='Animasi'] .lm-inspector {
+    max-height: 52%;
+    height: 48dvh;
+  }
+  .lm .lm-items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .lm .lm-items img {
+    height: clamp(54px, 9dvh, 88px);
+  }
+  .lm .lm-items .lv-title {
+    font-size: 0.88rem;
+    min-height: 1.14em;
+  }
+  .lm .lm-heading h2 {
+    font-size: 1.27rem;
+  }
+  .lm-heading i {
+    padding: 4px;
+    border-radius: 10px;
+  }
+  .lm-heading i svg {
+    width: 20px;
+    height: 20px;
+  }
+  .lm .lm-stack {
+    gap: 11px;
+  }
+  .lm-edit {
+    padding: 7px 14px 11px;
+  }
+  .lm .lm-dock {
+    bottom: 0;
+  }
+  .lm .lm-dock > .lv-btn {
+    min-width: 46px;
+  }
+  .lm-world {
+    bottom: 56px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .lm .lm-world button {
+    font-size: 0.8rem;
+    padding-inline: 5px;
+  }
+  .lm-film,
+  .lm[data-page='Sinematik'] .lm-dock {
+    flex-wrap: wrap;
+  }
+  .lm-film {
+    max-width: 94%;
+    padding: 5px 10px;
+  }
+  .lm-film div {
+    width: 100%;
+    text-align: center;
+  }
+  .lm-film .lv-btn {
+    padding: 5px;
+    font-size: 1rem;
+  }
+  .lm .lm-film .lv-btn {
+    min-width: 40px;
+  }
+  .lm-film .lv-btn[data-kind='icon'] {
+    padding: 2px;
+  }
+  .lm-film {
+    gap: 2px;
+  }
+}
+@media (min-width: 570px) and (max-width: 800px) and (orientation: portrait) {
+  .lm .lm-items {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .lm .lm-items img {
+    height: 84px;
+  }
+}
+@media (max-height: 545px) and (orientation: landscape) {
+  .lm {
+    --gap: 8px;
+    --button-height: 44px;
+  }
+  .lm header {
+    flex-wrap: nowrap;
+    padding: 3px 8px;
+    gap: 3px;
+  }
+  .lm header nav {
+    width: auto;
+    order: initial;
+  }
+  .lm header a {
+    padding: 4px 8px;
+    min-height: 44px;
+  }
+  .lm header a .lv-icon {
+    display: none;
+  }
+  .lm-layout {
+    padding: 7px 9px 10px;
+    flex-direction: row;
+  }
+  .lm .lm-rail .lv-btn {
+    height: 53px;
+  }
+  .lm .lm-inspector {
+    height: 100%;
+    max-height: 100%;
+  }
+  .lm-edit {
+    padding: 6px 9px 9px;
+  }
+  .lm .lm-caption h1 {
+    font-size: 1.1rem;
+  }
+  .lm .lm-caption .lv-btn {
+    font-size: 0.84rem;
+    padding-inline: 7px;
+  }
+  .lm .lv-character-preview {
+    inset: 0 0 36px;
+  }
+  .lm-dock {
+    bottom: 0;
+  }
+  .lm-world {
+    bottom: 55px;
+    padding: 2px;
+  }
+  .lm .lm-world button {
+    font-size: 0.79rem;
+    padding-inline: 4px;
+  }
+  .lm .lm-items {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .lm .lm-items img {
+    height: 63px;
+  }
+}

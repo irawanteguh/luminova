@@ -18,3 +18,7 @@ Untuk Color Kingdom, tempatkan stimulus pada bidang tersendiri dengan material t
 ## Pemeriksaan sebelum terbit
 
 Ambil sampel pixel pusat bidang referensi di kualitas low/high, cek komposit HUD pada latar terburuk dan tinjau pada perangkat fisik dengan pengaturan layar berbeda. Tetapkan toleransi bersama reviewer setelah kalibrasi. Fail review bila dua opsi tak lagi dapat dibedakan, wajah kehilangan detail, atau arah penting hanya terlihat melalui bayangan. [Aturan aksesibilitas](../standards/ACCESSIBILITY.md) tetap berlaku saat renderer turun kualitas.
+
+## Pencahayaan karakter
+
+Character Studio memakai key, hemisphere fill, rim, ambient dan aksen dari rig Phase 03. Pilih Magical Morning, Sunny Adventure, Golden Hour atau Dreamy Twilight dari kontrol kamera untuk memeriksa bahan. Bayangan kontak tetap tersedia saat shadow map dimatikan. Profil Sedang dan Tinggi menggunakan masing-masing 512 dan 1024. Bahan kulit berwarna sRGB, roughness 0,78, emisi kecil sesuai warna dasar. Rambut, mata dan kain memiliki kanal berbeda. Nilai warna swatch merupakan input material, bukan pengukuran akhir piksel di bawah setiap lampu.

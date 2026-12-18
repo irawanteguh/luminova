@@ -12,7 +12,7 @@ async function scan(page: Page) {
 }
 test.describe('Studio statis', () => {
   test.use({ reducedMotion: 'reduce' })
-  test('25 bagian pada tujuh viewport, ukuran target dan axe', async ({ page }) => {
+  test('26 bagian pada tujuh viewport, ukuran target dan axe', async ({ page }) => {
     test.setTimeout(120000)
     await ready(page)
     const ids = new Set<string>()
@@ -25,7 +25,8 @@ test.describe('Studio statis', () => {
       await fit(page)
       await scan(page)
     }
-    expect(ids.size).toBe(25)
+    expect(ids.size).toBe(26)
+    expect(ids.has('character-icons')).toBe(true)
     await button(page, 'Pengaturan studio').click()
     await fit(page)
     await scan(page)
@@ -50,6 +51,7 @@ test.describe('Studio statis', () => {
     await first.focus()
     await page.keyboard.press('ArrowRight')
     await expect(button(page, 'Komponen')).toBeFocused()
+    await expect(page.locator('#character-icons .studio-icons > div')).toHaveCount(13)
     await page.getByLabel('Cari ikon').fill('spark')
     await expect(page.locator('.studio-icons > div')).toHaveCount(1)
     await button(page, 'Navigasi').click()
