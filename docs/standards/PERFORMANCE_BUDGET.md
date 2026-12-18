@@ -86,3 +86,55 @@ Canvas Tinggi 808 × 741. Pembaruan CPU mencakup animasi, kamera dan lingkungan 
 Rentang dihitung dari manifest untuk nol hingga tiga aksesori dengan konflik jubah–ransel dikecualikan. Rentang ini tidak membuktikan bebas clipping. Sebagian kombinasi melewati hipotesis 10.000 dan 20.000 segitiga. Pertahankan mata dan gestur ketika mengoptimalkan detail dekoratif.
 
 Muat awal basis di localhost 53,1 ms, perakitan 59,6 ms termasuk inisialisasi animasi 1,5 ms. Median 12 pergantian per kategori dari klik ke frame setelah pertukaran mencapai 106,35 ms untuk rambut, 106,50 ms untuk busana dan 96,85 ms untuk kacamata. Median perakitan saja 10,75 / 12,10 / 2,60 ms. Setelah 36 pergantian, jumlah geometri dan tekstur kembali ke nilai awal. Cache nol setelah unmount. Berkas pengukuran lokal `.local/phase04/benchmark.json`. Belum ada pengujian ketahanan berjam-jam atau perangkat seluler fisik.
+
+## Beranda Phase 05 · 18 Desember 2026
+
+Jalankan `npm run build` lalu `npm run benchmark:landing`. [Runner](../../frontend/tests/landing-benchmark.mjs) menjalankan preview lokal terpisah dan menyimpan [data mentah lokal](../../.local/phase05/benchmark.json). Mesin Apple M1 delapan inti, 8 GiB, macOS 27.0.1, Chrome headless 159.0.8154.112, ANGLE Metal. Satu konteks baru per kondisi, tanpa ekstensi pengguna. Perubahan viewport dan input sentuh disimulasikan pada Mac yang sama. N1 dan CPU 4× dijalankan terpisah lewat Chrome DevTools. N1 membatasi unduhan 10 Mbit/s, unggahan 2 Mbit/s dan menambahkan latensi 100 ms.
+
+### Navigasi dan beban awal
+
+Waktu dalam milidetik sejak navigasi. TTFB diambil dari responseStart. UI menandai saat tombol utama terpasang di DOM. FCP mengukur kemunculan konten pertama. Panggung menandai frame pertama yang selesai digambar atau tersedianya gambar pengganti pada baris tanpa WebGL. PerformanceObserver memantau kemunculan elemen konten terbesar sampai interaksi pertama serta pergeseran tata letak di luar input. Kolom klik adalah durasi terlama di Event Timing untuk empat pergantian bahasa dengan ambang 16 ms. Transfer memakai transferSize HTML + sumber daya satu origin sebelum klik pertama, termasuk materi yang dipilih browser untuk dimuat lebih awal.
+
+| Skenario | Viewport · DPR | TTFB | UI | FCP | LCP | Panggung | CLS | Klik | Transfer byte |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Desktop otomatis | 1440 × 900 · 1 | 10 | 99 | 232 | 232 | 834 | 0,0022 | 104 | 2.118.232 |
+| Tablet sentuh | 768 × 1024 · 2 | 3 | 77 | 128 | 128 | 697 | 0,0055 | 64 | 1.502.178 |
+| Ponsel sentuh | 390 × 844 · 3 | 2 | 78 | 132 | 132 | 1049 | 0,0037 | 80 | 1.530.856 |
+| Rendah | 390 × 844 · 2 | 2 | 75 | 120 | 120 | 990 | 0,0037 | 80 | 1.497.326 |
+| Sedang | 1440 × 900 · 1 | 2 | 78 | 136 | 136 | 671 | 0,0022 | 72 | 1.768.108 |
+| Tinggi | 1440 × 900 · 1 | 2 | 72 | 124 | 124 | 677 | 0,0022 | 88 | 2.118.232 |
+| Gerak terbatas | 1440 × 900 · 1 | 3 | 74 | 136 | 136 | 678 | 0,0000 | 80 | 2.118.232 |
+| WebGL mati | 390 × 844 · 2 | 2 | 74 | 132 | 132 | 108 | 0,0000 | 80 | 529.278 |
+| N1 | 390 × 844 · 2 | 102 | 533 | 584 | 584 | 2296 | 0,0037 | 80 | 1.497.326 |
+| CPU 4× | 390 × 844 · 2 | 3 | 184 | 264 | 264 | 1222 | 0,0037 | 112 | 1.497.326 |
+
+### Frame dan sumber daya
+
+Jendela observasi 7,4 detik setelah tampil, atau 1,05 detik pada mode diam. Abaikan laporan yang berakhir sebelum 1,5 detik pertama. Setiap baris bergerak merangkum enam jendela Meter sekitar satu detik. FPS dihitung dari jumlah interval dibagi durasi gabungan. Kolom P50/P95/P99 dan waktu CPU pembaruan sebelum render memakai median bawah statistik tiap jendela. Panggilan, segitiga, geometri dan tekstur berasal dari jendela terakhir serta mencakup bayangan. Mode diam tidak memiliki FPS kontinu.
+
+| Skenario | Profil | Buffer piksel | FPS | P50 / P95 / P99 ms | CPU ms | Panggilan | Segitiga | Geometri / tekstur |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| Desktop otomatis | Tinggi | 851 × 783 | 60,01 | 16,70 / 17,50 / 18,50 | 0,24 | 147 | 228.888 | 62 / 22 |
+| Tablet sentuh | Rendah | 661 × 405 | 60,00 | 16,70 / 17,00 / 17,20 | 0,18 | 80 | 65.282 | 60 / 20 |
+| Ponsel sentuh | Rendah | 335 × 333 | 59,98 | 16,70 / 17,50 / 17,80 | 0,27 | 80 | 65.282 | 60 / 20 |
+| Rendah | Rendah | 335 × 333 | 60,02 | 16,70 / 17,20 / 17,70 | 0,21 | 80 | 65.282 | 60 / 20 |
+| Sedang | Sedang | 851 × 783 | 59,98 | 16,70 / 17,30 / 17,70 | 0,31 | 147 | 162.734 | 62 / 22 |
+| Tinggi | Tinggi | 851 × 783 | 60,01 | 16,60 / 17,60 / 18,00 | 0,33 | 147 | 228.888 | 62 / 22 |
+| Gerak terbatas | Tinggi | 851 × 783 | — | — | — | 143 | 228.626 | 58 / 18 |
+| N1 | Rendah | 335 × 333 | 60,00 | 16,60 / 17,60 / 18,10 | 0,21 | 80 | 65.282 | 60 / 20 |
+| CPU 4× | Rendah | 335 × 333 | 60,00 | 16,70 / 17,40 / 17,60 | 0,48 | 80 | 65.282 | 60 / 20 |
+
+Profil otomatis memilih Tinggi pada desktop dan Rendah pada perangkat sentuh ber-DPR tinggi. Pemilihan manual Sedang menggantikan nilai sementara Tinggi sebelum frame pertama. Tidak terjadi penurunan karena frame lambat pada sampel ini. Pada uji awal desktop, panggung memerlukan 164 panggilan dan 371.516 segitiga. Penyatuan garis balon, penyederhanaan tanaman dan ornamen serta pengurangan bayangan dekoratif menurunkan beban. Sepuluh siklus kehilangan konteks dan pemulihan mencatat 58 geometri dan 18 tekstur sebelum setiap pelepasan dalam mode diam, nol canvas terpasang dan nol referensi AssetShelf tersisa sesudahnya. Ini belum merupakan pengukuran VRAM atau heap jangka panjang.
+
+### Berkas dan interpretasi
+
+| Kelompok | Byte asli | Byte gzip simulasi |
+|---|---:|---:|
+| JS awal sesuai HTML | 546.178 | 184.794 |
+| JS terpisah, termasuk audio opsional | 1.071.849 | 294.729 |
+| CSS | 63.878 | 14.598 |
+| Dua font WOFF2 tanpa kompresi tambahan | 68.860 | 68.860 |
+
+Paket rig di disk 4.639.801 byte termasuk katalog 17.717 byte. Orbit memakai lima modul senilai 544.412 / 781.664 / 1.131.788 byte untuk Rendah / Sedang / Tinggi. Tambahkan 102.672 byte gerak dan 38.292 byte bentuk bintang. Lingkungan lain dibuat secara prosedural. GLB tidak membawa tekstur bitmap eksternal. Gambar utama WebP 59.830 atau 93.360 byte, gerbang 58.584, enam miniatur masing-masing 17.332–19.658 dan gambar karakter 12.426–31.538 byte. Dua potongan JS mentah melampaui peringatan 500 kB dari Vite. JS kritis terkompresi tetap di bawah 250 KiB.
+
+Angka lokal ini tidak mewakili p75 pengguna, INP lapangan, konsistensi 20 navigasi dingin, pengujian termal 15 menit atau sesi tiga kali 60 detik. Pengukuran Lighthouse menggunakan kondisi berbeda. Lihat [laporan](../management/PHASE_05_REPORT.md) untuk variasi, risiko dan keputusan sebelum rilis.

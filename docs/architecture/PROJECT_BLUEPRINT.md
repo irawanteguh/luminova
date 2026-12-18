@@ -55,3 +55,7 @@ Fondasi kontrol orang tua, persetujuan, hapus data, dan pemulihan sesi hadir seb
 ## Ukuran manfaat untuk tinjauan
 
 Amati apakah anak memahami aksi pertama, dapat menjelaskan atau menunjukkan pasangan berikutnya dan mau mencoba lagi setelah dibantu. Pisahkan percobaan mandiri dari demonstrasi. Tanyakan apakah orang tua dapat menemukan ringkasan dan kontrol hapus. Jangan memakai lamanya bermain sebagai proksi keberhasilan. Sasaran pendidikan ditetapkan bersama pendidik dalam [kurikulum](../game/LEARNING_CURRICULUM.md).
+
+## Perkenalan publik
+
+[Gerbang Luminova](../design/LANDING_PAGE_DESIGN.md) mendahului perjalanan keluarga. Pengunjung bebas mengamati enam konsep dunia dan mencoba tampilan pendamping tanpa identitas. Tahap, hadiah, tantangan dan profil keluarga digambarkan sebagai rancangan. Eksplorasi publik berakhir pada informasi masuk.

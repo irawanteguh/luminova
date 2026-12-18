@@ -40,3 +40,7 @@ Pasang [Experience](../../frontend/src/engine/animation/experience.tsx) sekali. 
 ## Gerak Lumi
 
 Dalam mode penuh, ganti aset setelah paket berikutnya siap. Jeda saat tab tersembunyi, panggung di luar layar atau dialog terbuka. Gunakan rotasi manual, tombol fokus dan tombol lewati. Mode Dikurangi dan Minimal menampilkan pose kunci, tanpa kamera otomatis, partikel aktif atau kedip periodik. Timeline sinematik memakai waktu simulasi dan dapat dijeda serta diulang. Lihat [urutan klip](../engine/ANIMATION_ENGINE.md).
+
+## Gerakan penyambutan
+
+Ikuti [urutan gerak beranda](LANDING_PAGE_DESIGN.md). Pengantar hanya sekali per sesi tab dan dapat dipotong. Terapkan transisi panel bersama serta jeda singkat antaritem menu. Saat mode gerak terbatas aktif, ganti aksi dengan pose tunggal dan keterangan teks. Jeda menghentikan panggung. Jangan menyandarkan akses ke tombol pada waktu animasi.

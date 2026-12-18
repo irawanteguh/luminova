@@ -138,9 +138,9 @@ def sample(name,t):
     return p,(x,y,z)
 
 
-def bake(arm):
+def bake(arm, clips=DURATIONS):
     data=arm.animation_data_create()
-    for name,frames in DURATIONS.items():
+    for name,frames in clips.items():
         action=bpy.data.actions.new(name)
         action.use_fake_user=True
         data.action=action

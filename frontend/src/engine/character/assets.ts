@@ -16,8 +16,12 @@ export function free(gltf: GLTF) {
   for (const skeleton of skeletons) skeleton.dispose()
   release(gltf)
 }
-async function load(d: Detail, signal: AbortSignal) {
-  const response = await fetch('/__lumi/' + d.file, { signal })
+export async function loadPart(
+  d: Pick<Detail, 'file' | 'bytes' | 'sha256'>,
+  signal: AbortSignal,
+  folder: string,
+) {
+  const response = await fetch(folder + d.file, { signal })
   if (!response.ok) throw Error('GLB')
   const raw = await response.arrayBuffer()
   if (raw.byteLength !== d.bytes) throw Error('Ukuran GLB')
@@ -33,7 +37,10 @@ export class AssetShelf {
   get size() {
     return this.cache.size
   }
-  constructor(private fetchGLB = load) {}
+  constructor(
+    private fetchGLB = (d: Detail, signal: AbortSignal) =>
+      loadPart(d, signal, import.meta.env.DEV ? '/__lumi/' : '/adventure/rig/'),
+  ) {}
   acquire(d: Detail) {
     let entry = this.cache.get(d.file)
     if (!entry) {

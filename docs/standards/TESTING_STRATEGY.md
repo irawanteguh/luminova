@@ -67,3 +67,9 @@ Catat ID skenario, commit/build, seed, OS, perangkat, prasyarat, langkah, ekspek
 ## Suite karakter
 
 Jalankan `npm run test:assets` sebelum menguji checkout bersih. Tes integrasi membaca GLB aktual dari disk, menguji pembatalan, rekonstruksi, kepemilikan bersama, morph, pemulihan klip, 414 kombinasi, 624 sampel sol dan 1.248 sampel posisi tongkat di empat bentuk tubuh. `npm --prefix frontend run e2e -- lumi.spec.ts` membutuhkan server DEV lokal. Cakupan mencakup tujuh ukuran, kontrol sentuh, keyboard, kegagalan GLB, tanpa WebGL, kualitas, dua aktor, pemuatan pratinjau varian, pelepasan cache, pulau dan film. Gunakan `npm run test:visual` untuk pembandingan tanpa memperbarui acuan. Uji gambar memakai gerak dikurangi. Tinjau waktu nyata secara terpisah. Ukur `npm run benchmark:lumi` tanpa menjalankan beban lain. Lihat [laporan](../management/PHASE_04_REPORT.md).
+
+## Beranda Phase 05
+
+Jalankan `npm run test:frontend` dan, saat server aktif, `npm --prefix frontend run e2e -- landing.spec.ts` serta `npm --prefix frontend run visual -- landing.visual.ts`. Bandingkan referensi PNG pada DPR 1, gerak terbatas dan kualitas tetap. Pastikan font dan gambar sudah selesai didekode. Periksa perubahan sebelum mengganti acuan. Ulangi seluruh suite setelah mengubah engine bersama.
+
+Uji mencakup penundaan katalog, GLB rusak, WebGL mati, hilang konteks, penyimpanan terblokir, bahasa, sentuhan, fokus, mode diam dan navigasi kembali. Gunakan `npm run build`, `npm run test:production` dan `npm run benchmark:landing` dengan port lokal 4197 kosong. Simpan hasil pengukuran lokal di `.local/phase05`. Lihat [laporan penerimaan](../management/PHASE_05_REPORT.md).

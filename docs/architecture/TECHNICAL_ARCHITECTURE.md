@@ -100,3 +100,9 @@ Kunci versi persis melalui lockfile frontend dan backend setelah uji peer, keama
 Entrypoint DEV memuat Playground, studi proporsi dan empat layar Lumi secara malas. Satu StageCanvas memegang WebGL dan satu pemilik frame memperbarui waktu, pose, kamera, cahaya, partikel, interaksi serta statistik. Mode diam merender saat ada perubahan. Modifier kamera untuk target karakter bersifat opsional dan tidak mengubah preset dunia.
 
 Vite hanya melayani nama GLB, PNG dan JSON lokal yang cocok pola middleware. URL dari JSON pengguna tidak pernah dipakai. AssetShelf memverifikasi ukuran dan SHA-256 terhadap manifest lokal, menahan referensi yang masih dipakai lalu melepas resource setelah referensi terakhir. Integritas terhadap manifest lokal tidak menjamin keaslian bila keduanya diganti. Rig dan material mutable dibuat per aktor. Lihat [kontrak karakter](../engine/CHARACTER_SYSTEM.md) dan [bukti isolasi](../management/PHASE_04_REPORT.md).
+
+## Beranda Phase 05
+
+React Router menampilkan [LandingPage](../../frontend/src/features/landing/LandingPage.tsx) di `/` dan `/masuk`. Navigasi bab menggunakan fragmen URL dan gulir asli. Experience menaungi kontrol, terjemahan dan modal yang sama. Theatre menghubungkan satu StageCanvas melalui portal React ke tempat yang terlihat. Pemuatan Scene dan audio dipisah dari berkas awal. Tidak ada panggilan API dari beranda.
+
+Vite menyertakan metadata, ikon, manifest dan gambar sosial lokal. Development memakai noindex, build menerbitkan robots.txt. Hosting SPA kelak harus meneruskan kedua jalur publik, memberi 404 untuk rute internal serta mengatur URL absolut sesuai domain yang disetujui. HTML semantik dapat digunakan tanpa WebGL setelah JavaScript aktif. Prerender dipertimbangkan kembali bila diperlukan perayap tanpa JavaScript.

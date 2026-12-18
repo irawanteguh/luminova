@@ -9,7 +9,7 @@ Teguh adalah Product Owner (PO). Bangun satu petualangan edukasi web yang aman u
 1. Baca [status dan izin](docs/management/PROGRESS.md), lalu baris fase terkait di [roadmap](docs/management/ROADMAP.md). **Berhenti di batas fase.** Perlu persetujuan eksplisit PO untuk memulai fase berikutnya. Catat izin dan ruang lingkupnya.
 2. Periksa direktori, branch, status Git dan perubahan milik pengguna. Cari simbol atau berkas secara terarah. Pakai [indeks](README.md) untuk membuka hanya aturan yang relevan. Jangan menyisir vendor, node_modules, cache, log, build atau aset biner. Baca potongan log tersanitasi hanya saat diagnosis.
 3. Pertahankan perubahan pengguna. Hindari refactor di luar tugas. Minta persetujuan sebelum mengubah aturan bisnis, kurikulum, penggunaan data, arsitektur inti, melakukan operasi destruktif, push atau deployment. Jangan menganggap proposal sebagai izin eksekusi.
-4. Phase 00 adalah arsip blueprint. PO menyetujui Phase 01 untuk fondasi lokal, dependency proyek, diagnostik, aset uji dan SELECT baca-saja. Jangan jalankan migration/seed domain, buat login atau aset produksi, deploy, commit atau push tanpa izin. PO mengizinkan Phase 02 untuk sistem desain, gerak global dan preview internal. Brief PO membuka Phase 03 untuk mesin 3D dan Phase 04 untuk Lumi, aset serta pratinjau DEV. Berhenti sebelum Phase 05 sampai ada persetujuan baru.
+4. Phase 00 adalah arsip blueprint. PO menyetujui Phase 01 untuk fondasi lokal, dependency proyek, diagnostik, aset uji dan SELECT baca-saja. Jangan jalankan migration/seed domain, buat login atau aset produksi, deploy, commit atau push tanpa izin. PO mengizinkan Phase 02 untuk sistem desain, gerak global dan preview internal. Brief PO membuka Phase 03 untuk mesin 3D dan Phase 04 untuk Lumi, aset serta pratinjau DEV. PO membuka Phase 05 untuk beranda, aset publik dan pengujian lokal. Berhenti sebelum Phase 06.
 
 ## Batas teknis
 
@@ -25,6 +25,8 @@ Teguh adalah Product Owner (PO). Bangun satu petualangan edukasi web yang aman u
 
 - Semua UI wajib memakai [Luminova Design System](docs/design/MASTER_DESIGN_SYSTEM.md) dan [katalog](docs/design/COMPONENT_LIBRARY.md). Cari ekspor yang tersedia dahulu. Hindari sistem per fitur dan nilai hardcoded bila token ada. Update showcase saat menambah komponen dan jalankan `npm run test:visual` untuk perubahan komponen utama.
 - Semua animasi wajib memakai sistem gerak global dengan lifecycle yang jelas. Dilarang membuat loop global tanpa cleanup, mengubah palet master atau karakter gerak tanpa izin PO, dan memakai aset tanpa lisensi yang sesuai. Aksesibilitas serta respons input selalu mendahului efek sinematik. Periksa diff sebelum mengubah referensi visual.
+
+- Halaman publik wajib mengikuti [panduan beranda](docs/design/LANDING_PAGE_DESIGN.md), sistem desain, Luminova Engine, sistem karakter, pengelola grafis, runtime dan token gerak bersama. Jangan menduplikasi renderer. Wajib sediakan alternatif yang aksesibel, dukungan gerak terbatas dan perlindungan anak. Dilarang memalsukan autentikasi, statistik atau ketersediaan fitur. Periksa tampilan langsung dan ukur performa setiap perubahan visual besar.
 
 ## Karakter
 

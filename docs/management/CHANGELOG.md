@@ -1,5 +1,11 @@
 # Luminova · Riwayat perubahan
 
+## 18 Desember 2026 · Phase 05 · Beranda
+
+- Membuka `/` untuk pengunjung dan menjaga diagnostik di `/diagnostics` selama development. `/masuk` menjelaskan batas fitur.
+- Menambahkan pembuka yang bisa dilewati, Lumi interaktif, peta enam dunia, jejak dan perayaan ilustratif, informasi keluarga serta gerbang senja. Mendukung ID/EN, suara opsional, keyboard, sentuhan, gambar cadangan dan pengaturan gerak.
+- Memisahkan aset publik dari studio, menguji integritas paket, menambah [acuan visual, bukti pemulihan dan benchmark](PHASE_05_REPORT.md).
+
 ## 18 Desember 2026 · Phase 04 · Lumi
 
 - Menambahkan generator Blender, rig, ekspresi, animasi, tiga LOD, validator dan [sistem karakter](../engine/CHARACTER_SYSTEM.md).

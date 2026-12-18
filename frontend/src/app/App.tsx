@@ -2,6 +2,8 @@ import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { ParentRoute } from './session'
 import { brand } from './brand'
+import LandingPage from '@/features/landing/LandingPage'
+import { entrance } from '@/features/landing/story'
 const Characters = import.meta.env.DEV ? lazy(() => import('@/studio/CharacterStudio')) : null
 const Studies = import.meta.env.DEV ? lazy(() => import('@/studio/Studies')) : null
 const Playground = import.meta.env.DEV ? lazy(() => import('@/studio/Playground')) : null
@@ -28,20 +30,8 @@ export function App() {
             '/dev/character-cinematic',
           ].map((path) => <Route key={path} path={path} element={<Characters />} />)}
         {Studies && <Route path="/dev/character-studies" element={<Studies />} />}
-        <Route
-          path="/"
-          element={
-            Diagnostics ? (
-              <Navigate to="/diagnostics" replace />
-            ) : (
-              <main className="p-8">
-                <h1 className="text-2xl">{brand.applicationName}</h1>
-                <p>{brand.tagline}</p>
-                <p>Aplikasi belum tersedia.</p>
-              </main>
-            )
-          }
-        />
+        <Route path="/" element={<LandingPage />} />
+        <Route path={entrance} element={<LandingPage />} />
         {Playground && (
           <>
             <Route path="/dev/3d-playground" element={<Playground />} />

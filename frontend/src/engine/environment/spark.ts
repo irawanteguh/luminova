@@ -12,14 +12,20 @@ import type { Profile } from '../rendering/profiles'
 import type { Resources } from '../scene/resources'
 import type { Shaders } from '../shaders/magic'
 
-function balloon(parent: T.Object3D) {
+function balloon(parent: T.Object3D, welcome: boolean) {
   const air = group(parent, [-6.5, 2.27, -3])
-  const silk = surface('Kain', '#ff6874'),
-    ivory = surface('Kain', '#ffe7b4')
   const stripe = new T.SphereGeometry(0.69, 6, 18, 0, Math.PI / 6)
-  for (let i = 0; i < 12; i++)
-    mesh(air, stripe, i % 2 ? silk : ivory, [0, 0, 0], [1, 1.16, 1], false).rotation.y =
-      (i * Math.PI) / 6
+  if (welcome) {
+    const band = batch(air, stripe, surface('Kain', '#ffffff'), 12, false)
+    for (let i = 0; i < 12; i++)
+      band([0, 0, 0], [1, 1.16, 1], i % 2 ? '#ff6874' : '#ffe7b4', [0, (i * Math.PI) / 6, 0])
+  } else {
+    const silk = surface('Kain', '#ff6874'),
+      ivory = surface('Kain', '#ffe7b4')
+    for (let i = 0; i < 12; i++)
+      mesh(air, stripe, i % 2 ? silk : ivory, [0, 0, 0], [1, 1.16, 1], false).rotation.y =
+        (i * Math.PI) / 6
+  }
   const wood = surface('Kayu')
   mesh(air, new T.CylinderGeometry(0.22, 0.16, 0.26, 16), wood, [0, -1.14, 0])
   mesh(air, new T.CylinderGeometry(0.24, 0.18, 0.17, 16), surface('Emas'), [0, -0.76, 0])
@@ -33,11 +39,12 @@ export function spark(
   bank: Shaders,
   profile: Profile,
   fx: boolean,
-  kit?: Kit,
+  kit?: Pick<Kit, 'clone'>,
+  welcome = false,
 ): Content {
   const island = group(scope.root),
-    wind = garden(scope, island, bank, profile, o.seed),
-    air = balloon(scope.root)
+    wind = garden(scope, island, bank, profile, o.seed, !welcome),
+    air = balloon(scope.root, welcome)
   const shade = contacts(scope, profile.texture),
     gold = surface('Emas'),
     mint = surface('Daun'),
@@ -61,7 +68,7 @@ export function spark(
   )
   const brick = batch(
     portal,
-    new RoundedBoxGeometry(1, 1, 1, 3, 0.15),
+    new RoundedBoxGeometry(1, 1, 1, welcome ? 1 : 3, 0.15),
     new T.MeshStandardMaterial(),
     24,
   )
@@ -121,16 +128,18 @@ export function spark(
   const geode = new T.OctahedronGeometry(1, 0),
     glow = bank.create('Kristal', '#3fffff'),
     lilac = bank.create('Kristal', '#bd6cff')
+  const compact = welcome && profile.detail === 0
   const main = mesh(crystal, geode, glow, [0, 0, 0], [0.43, 0.86, 0.4])
   for (const dir of [-1, 1]) {
     mesh(crystal, geode, lilac, [dir * 0.34, -0.36, 0.01], [0.22, 0.48, 0.23]).rotation.z =
       -dir * 0.37
+    if (compact) continue
     const x = dir * 1.48 + 0.33
     mesh(island, geode, glow, [x, 0.69, -0.44], [0.26, 0.57, 0.26])
     mesh(island, new T.CylinderGeometry(0.22, 0.31, 0.42, 8), gold, [x, 0.23, -0.44])
   }
-  shade(island, [-2.26, 0.01, 1.82], 1.85, 1.05)
-  for (let i = 0; i < 6; i++) {
+  if (!compact) shade(island, [-2.26, 0.01, 1.82], 1.85, 1.05)
+  for (let i = 0; i < (compact ? 0 : 6); i++) {
     const a = i * 0.54 + 0.12
     mesh(
       island,
@@ -138,6 +147,7 @@ export function spark(
       i % 2 ? glow : lilac,
       [2.82 + 0.52 * Math.cos(a * 2), 0.29, 1.48 + 0.47 * Math.sin(a * 2)],
       [0.19, 0.41 + 0.11 * Math.sin(i), 0.21],
+      !welcome,
     ).rotation.z = 0.41 * Math.cos(a * 2)
   }
   const halo = mesh(
@@ -243,8 +253,9 @@ export function spark(
       const effect = effectAt(options.effect, still ? 2 : t)
       island.position.y = Math.sin(time * 0.74) * 0.078
       wind(time)
-      air.position.y = 1.53 + Math.sin(time * 0.57) * 0.17
-      air.position.x = 6.25 + Math.sin(time * 0.12) * 0.73
+      air.position.y = (welcome ? 3.98 : 1.53) + Math.sin(time * 0.57) * 0.17
+      air.position.x = (welcome ? 3.16 : 6.25) + Math.sin(time * 0.12) * (welcome ? 0.26 : 0.73)
+      if (welcome) air.scale.setScalar(0.71)
       const gate = film
         ? T.MathUtils.smoothstep(t, 6, 8.3)
         : fx

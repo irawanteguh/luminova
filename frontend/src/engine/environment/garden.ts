@@ -43,12 +43,15 @@ export function garden(
   bank: Shaders,
   profile: Profile,
   seed: number,
+  distant = true,
 ) {
   const rand = seeded(seed),
     d = profile.detail,
     depth = 3.66
-  const ball = new T.SphereGeometry(1, 14 + 4 * d, 10 + 2 * d),
-    small = new T.SphereGeometry(1, 8, 6)
+  const ball = distant
+      ? new T.SphereGeometry(1, 14 + 4 * d, 10 + 2 * d)
+      : new T.SphereGeometry(1, 10 + 3 * d, 7 + 2 * d),
+    small = distant ? new T.SphereGeometry(1, 8, 6) : new T.SphereGeometry(1, 6, 4)
   const clay = new T.MeshStandardMaterial({ roughness: 0.78 })
   const oval = batch(parent, ball, clay, 246),
     detail = batch(parent, small, clay, 640, false)
@@ -151,7 +154,7 @@ export function garden(
     )
   const bridge = group(parent, [brook(0.97), 0.08, 0.97])
   bridge.rotation.y = 0.22
-  const slat = batch(bridge, new RoundedBoxGeometry(1, 1, 1, 2, 0.12), clay, 26)
+  const slat = batch(bridge, new RoundedBoxGeometry(1, 1, 1, distant ? 2 : 1, 0.12), clay, 26)
   for (let i = -4; i <= 4; i++)
     slat(
       [i * 0.245, 0.18 - 0.01 * i * i, 0],
@@ -244,7 +247,7 @@ export function garden(
       detail([x, 0.255, z + 0.035], [0.065, 0.06, 0.067], '#ffbe2f')
     }
   }
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < (distant ? 6 : 0); i++) {
     const x = i % 2 ? 6.8 + rand() * 3 : -7 - rand() * 3,
       z = -2 - rand() * 8,
       y = rand() * 3 - 2.25,

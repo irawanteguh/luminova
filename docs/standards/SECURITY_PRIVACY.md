@@ -57,3 +57,9 @@ Asumsi pasar pertama Indonesia perlu dikonfirmasi. Ini daftar kerja untuk penela
 - Periksa kewajiban klasifikasi, penerbitan serta informasi pendampingan menurut [Permenkominfo 2/2024 tentang Klasifikasi Gim](https://jdih.komdigi.go.id/produk_hukum/view/id/890/t/peraturan%20menteri%20komunikasi%20dan%20informatika%20nomor%202%20tahun%202024), regulasi PSE dan aturan terkini di setiap wilayah rilis. Usia sasaran produk bukan hasil rating formal.
 
 Catat reviewer, versi kebijakan, bukti verifikasi, yurisdiksi, risiko sisa dan keputusan go/no-go. Tanpa dasar yang cukup gunakan hanya data sintetis. Lihat [kontrak API](../architecture/API_SPECIFICATION.md) dan [pengujian](TESTING_STRATEGY.md).
+
+## Batas publik Phase 05
+
+`/masuk` menampilkan keterangan dan tombol kembali. Tidak membuat sesi, memanggil API, mengirim token atau mengizinkan akses orang tua. Integrasi mendatang tetap mengikuti kontrak server `POST /api/v1/auth/google/start` dan memerlukan izin terpisah. robots.txt bukan kontrol akses.
+
+Kunci lokal `luminova:language`, `luminova:graphics` dan `luminova:motion` berisi pilihan terbatas. `luminova:welcome` hanya di penyimpanan sesi. Kegagalan penyimpanan tidak menghambat halaman. Suara memerlukan tindakan aktif. Koordinat penunjuk hanya memengaruhi tampilan. Tanpa analitik eksternal, identitas, kamera atau mikrofon. Teks privasi di halaman menjelaskan perilaku lokal. Dokumen hukum tetap menunggu persetujuan.

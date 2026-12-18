@@ -39,7 +39,7 @@ test('identitas HTML, manifest PWA dan header berasal dari konfigurasi bersama',
   expect((await page.request.get(brand.assets.icon)).ok()).toBe(true)
 })
 async function ready(page: Page) {
-  await page.goto('/')
+  await page.goto('/diagnostics')
   await expect(page).toHaveURL(/\/diagnostics$/)
   await expect(page.getByRole('heading', { name: 'Diagnostik sistem' })).toBeVisible()
   await expect(page.locator('[data-renderer]')).toHaveAttribute('data-renderer', 'ready')
@@ -113,7 +113,8 @@ test('preferensi sistem, sakelar manual, routing dan layout responsif', async ({
     await expect(page.getByRole('button', { name: 'Muat ulang aset' })).toBeVisible()
   }
   await page.goto('/parents')
-  await expect(page).toHaveURL(/\/diagnostics$/)
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator('#welcome')).toBeVisible()
   await page.goto('/unknown')
   await expect(page.getByText('Halaman tidak ditemukan')).toBeVisible()
 })

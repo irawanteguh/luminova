@@ -37,3 +37,7 @@ Compact menempatkan aksi utama dalam jangkauan ibu jari, satu kolom, panel bawah
 Gunakan lv-wrap untuk lebar maksimum, lv-screen untuk safe area dan 100dvh, lv-grid atau lv-row untuk reflow, lv-frame untuk canvas. Pada layar sempit letakkan poster di atas teks, menu di baris sendiri, enam kategori menjadi dua baris dan meter HUD berada setelah kontrol. Lanskap pendek memadatkan header. Dialog membatasi tinggi pada area aman dan menggulir isinya. Tampilan layar penuh menunggu gestur dan izin browser. Rute baru mengambil fokus tanpa menunggu animasi. Jangan menyembunyikan dibalik hover informasi yang diperlukan untuk memilih.
 
 Pratinjau memakai data benda dan nama sintetis. Login nonaktif. Tombol gerbang menjelaskan kebutuhan verifikasi tanpa akses ke akun. Satu contoh bentuk menjelaskan feedback dan bantuan, tanpa pencatatan attempt atau penilaian. HUD menerima callback dari pemilik layar. Pemilik scene produksi kelak harus benar-benar menghentikan simulasi saat jeda.
+
+## Eksplorasi tanpa akun
+
+Sediakan tautan lewati navigasi, ajakan mulai dan jelajah sejak tampilan pertama. Jangan menahan gulir selama pembuka. Tombol menu pada layar ringkas membuka dialog bersama. Escape dan kembali mengembalikan akses halaman. Pertahankan pilihan dunia, contoh gaya dan pertanyaan keluarga ketika pengguna mengganti bahasa. Jangan memberi kesan ada nilai atau kemajuan yang sudah disimpan.

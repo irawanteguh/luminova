@@ -30,9 +30,45 @@ export function brandPlugin(): Plugin {
   )
   return {
     name: 'application-brand',
-    transformIndexHtml() {
+    transformIndexHtml(_, ctx) {
       return [
-        { tag: 'title', children: brand.browserTitle, injectTo: 'head' },
+        { tag: 'title', children: brand.browserTitle },
+        ...Object.keys(ctx.bundle ?? {})
+          .filter((name) => /\/(fredoka|nunito)-latin-wght-normal-.*\.woff2$/.test(name))
+          .map((name) => ({
+            tag: 'link',
+            attrs: {
+              rel: 'preload',
+              as: 'font',
+              type: 'font/woff2',
+              href: '/' + name,
+              crossorigin: 'anonymous',
+            },
+          })),
+        ...(!ctx.server
+          ? [
+              {
+                tag: 'link',
+                attrs: {
+                  rel: 'preload',
+                  as: 'image',
+                  fetchpriority: 'high',
+                  href: '/adventure/arrival.webp',
+                  imagesrcset: '/adventure/arrival-sm.webp 800w, /adventure/arrival.webp 1125w',
+                  imagesizes: '(max-width: 52rem) 100vw, 60vw',
+                },
+              },
+            ]
+          : []),
+        {
+          tag: 'meta',
+          attrs: { name: 'robots', content: ctx.server ? 'noindex, nofollow' : 'index, follow' },
+        },
+        { tag: 'meta', attrs: { property: 'og:type', content: 'website' } },
+        { tag: 'meta', attrs: { property: 'og:locale', content: 'id_ID' } },
+        { tag: 'meta', attrs: { property: 'og:site_name', content: brand.shortName } },
+        { tag: 'meta', attrs: { property: 'og:image', content: '/adventure/social.jpg' } },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: brand.fullName } },
         { tag: 'meta', attrs: { name: 'application-name', content: brand.applicationName } },
         { tag: 'meta', attrs: { name: 'description', content: brand.description } },
         { tag: 'meta', attrs: { name: 'theme-color', content: theme } },
@@ -40,7 +76,7 @@ export function brandPlugin(): Plugin {
         { tag: 'meta', attrs: { property: 'og:description', content: brand.tagline } },
         { tag: 'link', attrs: { rel: 'icon', href: brand.assets.icon, type: 'image/svg+xml' } },
         { tag: 'link', attrs: { rel: 'manifest', href: '/' + manifestPath } },
-      ]
+      ].map((tag) => ({ ...tag, injectTo: 'head' as const }))
     },
     configureServer(server) {
       server.middlewares.use('/' + manifestPath, (_req, res) => {
@@ -50,6 +86,12 @@ export function brandPlugin(): Plugin {
     },
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: manifestPath, source: manifest })
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source:
+          'User-agent: *\nAllow: /$\nDisallow: /dev/\nDisallow: /api/\nDisallow: /diagnostics\nDisallow: /parents/\nDisallow: /masuk\n',
+      })
     },
   }
 }

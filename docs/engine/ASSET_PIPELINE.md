@@ -55,3 +55,12 @@ Sebanyak 51 PNG transparan berukuran 192 × 208 berasal dari model Blender. Gale
 Sesudah ekspor parsial jalankan ulang `npm run lumi -- validate`. Jika kontrak atau geometri lintas kategori berubah, gunakan `all`. Source menghasilkan mesh di memori, melakukan penyederhanaan saat sampling, merender PNG di `asset-pipeline/previews/lumi` dan menyimpan GLB beserta JSON di `asset-pipeline/exports/lumi`. Jangan commit hasil antara. Simpan acuan visual yang sudah diperiksa secara terpisah.
 
 GLB 2.0 Y-up memakai skala meter, hierarki hero-v1, transform unit dan metadata assetId serta skeletonVersion. Berkas modul memakai nama `jenis-indeks-level.glb`. Klip bersama ada di `motion.glb`. Validasi membaca chunk BIN, accessor, sparse morph, UV, normal, luas segitiga, bobot, material, bounds, joint, inverse bind, durasi, socket, metadata dan konflik dua arah. Tidak ada gambar eksternal. Baca `validation.json` untuk errors/warnings, `manifest.json` untuk metrik serta hash. Validator khusus subset ekspor Lumi. Penilaian clipping dan ekspresi tetap melalui tinjauan visual.
+
+## Paket beranda
+
+Berkas runtime publik di `frontend/public/adventure` disertakan dalam proyek. Untuk reproduksi, bangun dahulu sumber Phase 04 dan pastikan `npm run lumi -- validate` lulus.
+
+1. `npm run landing:assets` memeriksa hash dan menyalin 12 modul × tiga LOD, mengekspor bintang dan lima klip dari Blender, lalu menulis `rig/cast.json`.
+2. `npm run landing:worlds` membuat enam diorama dengan Blender dan WebP melalui cwebp lokal.
+3. Dengan server lokal aktif, `npm run landing:posters` memotret kanvas Chrome dalam mode gerak terbatas, mengonversi gambar transparan dan merekam gambar sosial JPEG 1200 × 630. Periksa visual sebelum memperbarui referensi.
+4. `npm run build` lalu `npm run test:production` memeriksa daftar izin, ukuran, SHA-256, klip dan isolasi alat DEV. Jangan menyalin direktori ekspor studio ke public.

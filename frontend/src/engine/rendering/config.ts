@@ -8,9 +8,11 @@ export const camera = {
 }
 export const renderer = { alpha: true, antialias: true, powerPreference: 'default' as const }
 export const light = { ambient: 1.55, key: 2.35, rim: 2 }
-export function supportsWebGL2() {
+export function supportsWebGL2(failIfMajorPerformanceCaveat = false) {
   try {
-    const ctx = document.createElement('canvas').getContext('webgl2')
+    const ctx = document
+      .createElement('canvas')
+      .getContext('webgl2', { failIfMajorPerformanceCaveat })
     ctx?.getExtension('WEBGL_lose_context')?.loseContext()
     return Boolean(ctx)
   } catch {

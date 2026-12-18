@@ -21,14 +21,14 @@ export class PerformanceState {
   private animator: Animator
   private queued?: Clip
   current: Clip = 'Idle'
-  constructor(root: T.Object3D, library: T.AnimationClip[]) {
+  constructor(root: T.Object3D, library: T.AnimationClip[], required: readonly Clip[] = clips) {
     this.animator = new Animator(root, () => {
       this.next = this.current === 'Jump' ? 'Land' : (this.queued ?? 'Idle')
       this.queued = undefined
     })
     for (const clip of library) this.animator.register(clip)
     if (
-      !clips.every((name) =>
+      !required.every((name) =>
         library.some((c) => c.name === name && c.tracks.length && c.duration > 0),
       )
     )
@@ -82,10 +82,11 @@ function wandPose(skeleton: T.Skeleton, socket: T.Group, prop: T.Object3D) {
 export type Actor = Awaited<ReturnType<typeof assemble>>
 export async function assemble(
   shelf: AssetShelf,
-  catalog: Catalog,
+  catalog: Pick<Catalog, 'bones' | 'sockets' | 'motion' | 'assets'>,
   c: Lumi,
   level: Quality,
   signal: AbortSignal,
+  required?: readonly Clip[],
 ) {
   signal.throwIfAborted()
   const start = performance.now(),
@@ -190,7 +191,7 @@ export async function assemble(
     })
     const prep = performance.now()
     const face = new FacialRig(meshes)
-    const animation = new PerformanceState(base, packs.at(-1)!.animations)
+    const animation = new PerformanceState(base, packs.at(-1)!.animations, required)
     const helper = new T.SkeletonHelper(base)
     helper.visible = false
     pivot.add(helper)

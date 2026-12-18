@@ -64,3 +64,7 @@ Gunakan [katalog komponen](COMPONENT_LIBRARY.md) untuk state dan [panduan gerak]
 ## Penerapan pada studio karakter
 
 Gunakan Experience, skala teks Fredoka/Nunito, tombol dan panel bersama. Rail kategori, panggung dan inspektur menjadi susunan vertikal di layar sempit. Kamera dan kategori tetap dapat dijangkau tanpa gestur. Warna pilihan mempunyai tanda centang dan nama. Gradien, garis orbit dan kilau dekoratif dibatasi ke panggung internal Lumi. [Katalog](COMPONENT_LIBRARY.md) dan [aturan akses](../standards/ACCESSIBILITY.md).
+
+## Permukaan publik
+
+[Beranda](LANDING_PAGE_DESIGN.md) memakai tipografi, target sentuh, permukaan kaca, ikon dan tombol bersama. Penanda aktif memakai garis, ikon centang atau keadaan tombol yang bisa dibaca pembaca layar. Warna pulau berasal dari token yang sama. Pilihan bahasa tidak mengganti hierarki dan warna tindakan.

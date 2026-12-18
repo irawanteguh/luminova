@@ -161,3 +161,7 @@ Ikon satu keluarga berbasis grid, varian garis atau isi memiliki makna konsisten
 ## Integrasi Lumi
 
 CharacterPreviewContainer menerima anak opsional untuk memuat satu StageCanvas. Pemanggilan lama dengan sudut dan warna tetap menampilkan kristal. CharacterOption dan WardrobeItem menerima gambar katalog yang dimuat sesuai kebutuhan. CharacterCategoryTab mengendalikan panel Gerak, Wajah dan Rig. CharacterRotationControl memberi langkah 45°. AvatarFrame, SegmentedControl, GlassPanel, FloatingPanel, Drawer, Modal, Slider dan IconButton tetap mengikuti API Phase 02. [Contoh aktual](../../frontend/src/studio/CharacterStudio.tsx). Katalog memisahkan 13 ikon karakter dari ikon umum. Pencarian mencakup kedua kelompok.
+
+## Komposisi beranda
+
+[Navigation](../../frontend/src/features/landing/Navigation.tsx) merangkai Jewel, IconButton, Select, Switch dan Modal. Parameter `closeLabel` opsional memberi nama tombol tutup sesuai bahasa, dengan default lama. [Chapters](../../frontend/src/features/landing/Chapters.tsx) memakai PlayButton, SecondaryButton, RewardReveal serta elemen details native. Peta dan pakaian memakai tombol pilihan dengan `aria-pressed`.

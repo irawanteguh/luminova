@@ -6,7 +6,9 @@ Konsep **Magical Learning Universe** memadukan eksplorasi dan permainan dalam sa
 
 Petualangan belajar 3D di browser untuk anak mulai usia 3 tahun bersama orang tua. Di satu peta, anak memilih dunia, mencoba tantangan dan melihat dampak tindakannya. Orang tua mengelola beberapa profil secara terpisah. Product Owner proyek ini adalah Teguh.
 
-**Phase 04 · Lumi, khusus development.** Buka [Studio](http://127.0.0.1:5173/dev/character-studio), [Lab Animasi](http://127.0.0.1:5173/dev/character-animation), [Galeri](http://127.0.0.1:5173/dev/asset-gallery), [Sinematik](http://127.0.0.1:5173/dev/character-cinematic) dan [studi proporsi](http://127.0.0.1:5173/dev/character-studies). Jalankan `npm run test:assets` sebelum tes pertama, karena GLB dan gambar Blender dibuat lokal. Gunakan `npm run lumi -- validate` untuk memeriksa katalog dan `npm run benchmark:lumi` untuk pengukuran. [Cara membuat aset](docs/engine/ASSET_PIPELINE.md) dan [laporan, bukti serta batas](docs/management/PHASE_04_REPORT.md). Konfigurasi demo hanya di memori atau JSON lokal. Phase 05 belum dibuka.
+**Phase 05 · [Beranda Luminova](http://127.0.0.1:5173/).** Jalankan `npm run dev` dari root lalu buka halaman utama. Coba enam pulau, sapa Lumi, ubah gaya atau baca bagian orang tua. Tombol mulai dan masuk membuka informasi ketersediaan di `/masuk`. Halaman tidak memerlukan koneksi database. Lihat [storyboard](docs/design/LANDING_PAGE_DESIGN.md) dan [laporan pengujian](docs/management/PHASE_05_REPORT.md).
+
+**Phase 04 · Lumi, khusus development.** Buka [Studio](http://127.0.0.1:5173/dev/character-studio), [Lab Animasi](http://127.0.0.1:5173/dev/character-animation), [Galeri](http://127.0.0.1:5173/dev/asset-gallery), [Sinematik](http://127.0.0.1:5173/dev/character-cinematic) dan [studi proporsi](http://127.0.0.1:5173/dev/character-studies). Jalankan `npm run test:assets` sebelum tes pertama, karena GLB dan gambar Blender dibuat lokal. Gunakan `npm run lumi -- validate` untuk memeriksa katalog dan `npm run benchmark:lumi` untuk pengukuran. [Cara membuat aset](docs/engine/ASSET_PIPELINE.md) dan [laporan, bukti serta batas](docs/management/PHASE_04_REPORT.md). Konfigurasi demo hanya di memori atau JSON lokal.
 
 **Phase 03 · Mesin 3D.** [Playground 3D](http://127.0.0.1:5173/dev/3d-playground) dan [The First Spark](http://127.0.0.1:5173/dev/cinematic) menyediakan panggung, kamera, cahaya, audio, fisika dan animasi untuk integrasi.
 
@@ -51,6 +53,8 @@ Vite memakai sumber merek yang sama untuk UI, HTML dan `/manifest.webmanifest`. 
 | `npm run verify:env` | Periksa runtime dan konfigurasi lokal tanpa mencetak rahasia |
 | `npm run test:assets` | Buat dan validasi GLB uji secara headless |
 | `npm run typecheck` / `npm run lint` / `npm run format` | TypeScript strict, ESLint + Prettier + PHP lint, atau format frontend |
+| `npm run landing:assets` / `npm run landing:worlds` / `npm run landing:posters` | Buat ulang [aset beranda](docs/engine/ASSET_PIPELINE.md) hanya bila sumber visual berubah |
+| `npm run benchmark:landing` | Ukur build produksi di Chrome lokal setelah `npm run build` |
 | `npm run build` | Typecheck dan build frontend produksi tanpa diagnostik |
 | `npm run test:frontend` / `npm run test:backend` | Vitest dan PHPUnit terisolasi tanpa koneksi ke database development |
 | `npm run test:api` / `npm run test:e2e` | Uji HTTP nyata dan Playwright Chrome, perlu kedua server serta GLB |

@@ -5,12 +5,13 @@ import { CloseButton, PrimaryButton, SecondaryButton, IconButton, type Choices }
 import './overlay.css'
 export type OverlayProps = {
   title: string
+  closeLabel?: string
   open: boolean
   onClose: () => void
   children: ReactNode
   variant?: 'modal' | 'drawer' | 'full' | 'dialog'
 }
-function Layer({ title, children, onClose, variant = 'modal' }: OverlayProps) {
+function Layer({ title, children, onClose, closeLabel, variant = 'modal' }: OverlayProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const heading = useId()
   const present = useIsPresent()
@@ -94,7 +95,11 @@ function Layer({ title, children, onClose, variant = 'modal' }: OverlayProps) {
       >
         <div className="lv-row lv-spread">
           <h2 id={heading}>{title}</h2>
-          <CloseButton onClick={onClose} />
+          {closeLabel ? (
+            <IconButton icon="close" label={closeLabel} onClick={onClose} />
+          ) : (
+            <CloseButton onClick={onClose} />
+          )}
         </div>
         {children}
       </motion.div>

@@ -29,3 +29,7 @@ Uji perpindahan antar-dunia berulang, tab latar, resize, rotasi, penggantian pro
 ## Panggung karakter DEV
 
 LumiScene menggunakan satu StageCanvas dan Director. Kamera mencakup seluruh tubuh, wajah, rambut, mata, badan, punggung, busana, sepatu, potret, duo dan pulau. Panning sinematik berhenti ketika dijeda. Gerakan manual dan pilihan DOM tetap tersedia setelah lewati. The First Spark memasang Lumi ke node pulau bergerak. Collider Rapier memakai posisi batu pada jalur yang sama dengan mesh. Ray vertikal mengukur tinggi penopang, sementara lompatan berasal dari klip. Ini uji jalur terbatas, tanpa navigasi bebas. [Metrik karakter](../standards/PERFORMANCE_BUDGET.md).
+
+## Siklus panggung publik
+
+[Theatre](../../frontend/src/features/landing/Theatre.tsx) menghitung tinggi bagian yang terlihat melalui scroll pasif, resize dan ResizeObserver. Pemilik frame di [Scene](../../frontend/src/features/landing/Scene.tsx) menggambar sesuai permintaan saat tidak aktif, memanaskan shader secara asinkron dan menangani kehilangan konteks. Batas tunggu pemuatan pertama 18 detik. Gagal inisialisasi, shader atau aset memicu gambar cadangan dan opsi mencoba lagi. Profil otomatis melihat kemampuan, jenis penunjuk, DPR dan sampel Meter. Panggung lain tidak menerima pemotongan detail beranda.

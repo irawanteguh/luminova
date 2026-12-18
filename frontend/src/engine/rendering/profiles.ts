@@ -32,6 +32,10 @@ export const profiles = {
   },
 }
 export type Profile = (typeof profiles)[Quality]
+export function initialQuality(level: Quality, coarse: boolean, ratio: number): Quality {
+  if (!coarse || level === 'Rendah') return level
+  return ratio > 1 ? 'Rendah' : 'Sedang'
+}
 export function dpr(level: Quality, device: number, scale: number) {
   return Math.max(0.5, Math.min(device, quality[level]) * scale * profiles[level].scale)
 }

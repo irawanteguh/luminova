@@ -37,3 +37,7 @@ Uji transisi ilegal, dua event berurutan, skip dan unmount pada frame yang sama,
 PerformanceState mengarahkan Animator Phase 03. Interupsi menimpa perintah tertunda. Selesainya Jump satu kali memicu Land lalu Idle. Klip satu kali lain pulih ke Idle. Loop eksplisit tetap berulang sampai dipotong. Waktu simulasi dibatasi saat tab kembali aktif. Mode diam memilih sampel pose. Pada akhir sesi hentikan action, lepaskan listener dan uncacheRoot.
 
 [Wajah](../../frontend/src/engine/character/face.ts) menggabungkan identitas, ekspresi, kedipan bilateral dan arah tatapan. Viseme menguasai saluran mulut selama contoh bunyi sintetis. Diam mengembalikan ekspresi. Tersedia A, E, I, O, U, M/B/P, F/V, Tutup, Lebar dan Bulat. Tidak ada rekaman atau pengenalan suara. [Sinematik](../../frontend/src/engine/character/timeline.ts) menyusun sembilan bagian selama 18 detik dengan sapaan, wajah, rambut, busana, langkah, lompatan, perayaan dan kembali ke studio.
+
+## Lima klip publik
+
+Animator tetap menjadi pemilik tulang. PerformanceState menerima daftar klip wajib per paket. Nilai bawaan tetap seluruh pustaka studio. Panggung mengirim satu isyarat bernomor, membatasi perubahan tatapan dan hanya menambah waktu ketika aktif. Hentikan mixer lama saat pertukaran aktor berhasil. Lihat [koreografi](../design/LANDING_PAGE_DESIGN.md).

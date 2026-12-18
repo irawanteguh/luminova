@@ -1,8 +1,12 @@
 # Status Luminova Learning Adventure
 
+## Phase 05 · Gerbang Luminova · 18 Desember 2026
+
+Brief dan instruksi lanjutan Teguh membuka Phase 05. [Beranda lokal](http://127.0.0.1:5173/) tersedia dengan tiga panggung, tujuh bagian, ID/EN dan jalur tanpa WebGL. [Laporan penerimaan](PHASE_05_REPORT.md) memuat bukti, hasil performa dan batas pengujian. Penerimaan rilis tetap terbuka. Tidak ada persetujuan untuk Phase 06, persistensi, perubahan database atau deployment.
+
 ## Phase 04 · Lumi · 18 Desember 2026
 
-**Pratinjau DEV tersedia. Penerimaan akhir masih terbuka.** Brief Teguh mengizinkan Phase 03 dan 04. Orbit dan Bloom dapat dirakit dari satu basis, rig 22 tulang, 20 modul, 28 morph dan 13 klip. Keempat layar dan integrasi The First Spark memakai data sintetis. [Rincian, batas pemeriksaan dan rekomendasi](PHASE_04_REPORT.md). Berhenti di Phase 04. Belum ada izin untuk Phase 05, persistensi profil atau rilis.
+**Pratinjau DEV tersedia. Penerimaan akhir masih terbuka.** Brief Teguh mengizinkan Phase 03 dan 04. Orbit dan Bloom dapat dirakit dari satu basis, rig 22 tulang, 20 modul, 28 morph dan 13 klip. Keempat layar dan integrasi The First Spark memakai data sintetis. [Rincian, batas pemeriksaan dan rekomendasi](PHASE_04_REPORT.md). Izin lanjutan tercatat di atas.
 
 ## Phase 03 · Mesin 3D
 

@@ -47,3 +47,7 @@ Tinjauan sumber produk dan panduan resmi menghasilkan keputusan internal berikut
 ## Lumi · eksplorasi 17–18 Desember 2026
 
 Tiga siluet diperiksa dalam Blender dan [studi lokal](http://127.0.0.1:5173/dev/character-studies). Langkah memanjangkan kaki dan mengecilkan kepala, sedangkan Kuncup memperbesar ruang ekspresi dengan bentang lengan lebih pendek. Orbit dipilih untuk keseimbangan wajah dan ruang gestur. Wajah berpipi bulat, jambul melengkung, kilau ganda mata, bintik pipi, kerah keemasan, tanda bintang dan sol membulat menjadi penanda visual. Periksa garis luar dari depan, sisi dan belakang. Pertahankan mata serta mulut terbaca ketika detail dikurangi. Proporsi dan warna tidak membawa nilai kemampuan atau gender. [Bukti visual dan batas pemeriksaan](../management/PHASE_04_REPORT.md).
+
+## Pulau penyambutan
+
+Beri ruang kosong untuk judul. Arahkan mata dari bintang ke Lumi, jembatan dan portal. Cahaya pagi berganti cahaya studio netral lalu senja. Siluet enam pulau memakai pelangi, blok angka, pohon huruf, gunung, robot dan susunan pola. Adegan cadangan berasal dari kamera yang sama. Tinjau [gambar aktual](../management/PHASE_05_REPORT.md) sebelum mengubah sudut kamera.

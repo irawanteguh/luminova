@@ -61,3 +61,7 @@ Atasan dan bawahan berada dalam satu paket outfit. Ransel `trim-1` tidak kompati
 ### Pengelolaan runtime
 
 Resolver memuat aset yang dipilih pada satu LOD dan memverifikasi fingerprint bind, hierarki serta SHA-256. Dua aktor berbagi data GLB, tanpa berbagi mixer, pose atau material aktif. Pertahankan aktor sampai penggantinya siap. Pelepasan pemakai terakhir membatalkan fetch tersisa dan melepas sumber. [Pipeline](ASSET_PIPELINE.md), [gerak](ANIMATION_ENGINE.md), [pengukuran](../standards/PERFORMANCE_BUDGET.md) dan [bukti](../management/PHASE_04_REPORT.md) memuat hasil dan batas uji.
+
+## Pratinjau publik
+
+Orbit, Komet dan Bloom memakai basis dan rig bersama. Enam kelompok perubahan tersedia dalam memori. Opsi terbatas pada bagian yang masuk paket publik. Tidak ada impor, ekspor, unggahan atau simpan akun. Jika WebGL gagal, tiga gambar preset tetap dapat dipilih. Pemilihan gambar tidak mengklaim dapat menampilkan setiap kombinasi aksesori.

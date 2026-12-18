@@ -31,3 +31,7 @@ Kristal 3D bersifat dekoratif. Figcaption menyampaikan mode, warna dan sudut. To
 Gunakan Tab dan Enter untuk tombol kategori. Tombol putar dan zoom menggantikan kebutuhan drag atau cubit. Pilihan aktif menyertakan label, centang dan aria-pressed. Figcaption memberi alternatif nama aset, klip dan sudut. Dialog mengunci interaksi panggung. Jika WebGL 2 atau GLB gagal tersedia, tampilkan pratinjau dasar, pesan dan Coba lagi. Tanpa WebGL, kontrol JSON tetap tersedia. Mode gerak sistem dihormati. Audio awal nonaktif dan membutuhkan gestur.
 
 Uji axe mencakup aturan WCAG 2 A/AA, 2.1 A/AA dan 2.2 AA pada layar utama empat rute. Lingkup uji tidak setara audit pembaca layar, audit seluruh kombinasi overlay atau uji perangkat fisik. [Bukti](../management/PHASE_04_REPORT.md).
+
+## Beranda
+
+Gunakan Tab lalu Enter untuk menuju bagian utama. Navigasi fragmen, peta, pengubah gaya dan dialog bisa dioperasikan lewat keyboard. Teks hidup menjelaskan pilihan dan perayaan. Status suara, tombol jeda dan pengurangan gerak tersedia tanpa interaksi dengan kanvas. Sediakan poster, alternatif teks dan kontrol coba lagi. Verifikasi kontras, fokus, bahasa dan [batas audit otomatis](../management/PHASE_05_REPORT.md) bersama uji pembaca layar manual sebelum rilis.
