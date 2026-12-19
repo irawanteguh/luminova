@@ -2,6 +2,8 @@
 
 Tujuan pertama adalah menunjukkan akibat usaha. Umpan balik spesifik seperti “Dua cahaya ini sama” mendahului perayaan. Hindari leaderboard, perbandingan saudara, paid loot boxes, taruhan, pembelian acak, penalti streak, kelangkaan palsu dan dorongan bermain melewati batas orang tua.
 
+Phase 10 hanya menerapkan bintang MVP pada data sintetis. Kunci `first-completion:kebun-lentera` stabil lintas versi. Ledger dan penyelesaian satu transaksi. Main ulang menampilkan bintang yang telah dimiliki tanpa perayaan hibah baru.
+
 ## Kebijakan usulan
 
 | Mekanik | Sumber dan tujuan | Batas |

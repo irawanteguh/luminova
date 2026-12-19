@@ -1,6 +1,6 @@
 # Luminova · Serah terima proyek
 
-**Phase 09 · IN REVIEW · READY WITH LIMITATIONS**
+**Phase 10 · IN REVIEW · READY WITH LIMITATIONS**
 
 19 Desember 2026 · [Progres 16 fase](PROGRESS.md#progres-pengembangan-per-fase) · [Laporan 06](PHASE_06_REPORT.md) · [Panduan autentikasi](../architecture/AUTHENTICATION_SYSTEM.md) · [Aturan](../../AGENTS.md). Lanjutkan dari bagian 29–30 setelah izin PO.
 
@@ -16,7 +16,7 @@ Beranda publik tetap tersedia tanpa akun. Pendaftaran email, login, pengelolaan 
 
 ## 3. Visi produk
 
-Anak menjelajah satu peta, memilih aktivitas, mendapat bantuan dan melihat hasil usahanya. Orang tua mengelola profil dan privasi setiap anak. [Blueprint](../architecture/PROJECT_BLUEPRINT.md) mengusulkan pembuktian pertama di Kebun Lentera, Color Kingdom, pada akhir Phase 10. Ruang lingkup tersebut masih usulan D06.
+Anak menjelajah satu peta, memilih aktivitas, mendapat bantuan dan melihat hasil usahanya. Orang tua mengelola profil dan privasi setiap anak. [Blueprint](../architecture/PROJECT_BLUEPRINT.md) mengusulkan pembuktian pertama di Kebun Lentera, Color Kingdom, pada akhir Phase 10. Teguh menyetujui uji lokal satu permainan sintetis melalui D38.
 
 Aturan rujukan meliputi [alur bermain](../game/GAME_DESIGN.md), [enam dunia](../game/WORLD_DESIGN.md), [kurikulum](../game/LEARNING_CURRICULUM.md), [progres](../game/STAGE_PROGRESSION.md) dan [hadiah](../game/GAMIFICATION.md). Stage dirancang sebagai data. Server kelak memvalidasi akses, hasil, progres dan hadiah. Animasi keberhasilan di demo belum mencatat hasil belajar.
 
@@ -50,6 +50,8 @@ Baca tabel ini bersama [roadmap dan kriteria penerimaan](ROADMAP.md). Ketersedia
 **Phase 02**, 16 Desember 2026, adalah fase terakhir yang secara eksplisit dicatat selesai untuk lingkup lokal di [PROGRESS](PROGRESS.md). Implementasi Phase 03–05 sudah ada. Jangan membangunnya ulang atau menganggap persetujuan memulai fase sebagai penerimaan seluruh hasilnya.
 
 ## 7. Fase aktif
+
+**Phase 10 · Kebun Lentera.** [Permainan sintetis](http://127.0.0.1:5173/dev/adventure?world=color-kingdom&stage=kebun-lentera&play=color) memakai API lokal dan berkas SQLite terpisah. Lihat [laporan dan batas bukti](PHASE_10_REPORT.md) untuk status terkini. Catatan sebelumnya bersifat historis.
 
 **Phase 09 · Adventure World.** Teguh membuka peta lokal dan pengujian sintetis. D10 tetap mengunci akses nyata. [Laporan](PHASE_09_REPORT.md).
 
@@ -232,11 +234,11 @@ Tidak ada hambatan untuk uji akun email lokal. Kredensial OAuth dan SMTP belum d
 
 - **Teguh** meninjau visual, naskah ID/EN, logo final, perangkat minimum, kompromi grafis dan lingkup MVP. Konfirmasikan status penerimaan Phase 03–05 serta bukti QA 01 bila ada di luar repositori.
 - **PO bersama penanggung jawab terkait** meninjau D06–D11, termasuk lingkungan uji dan hak minimum, peningkatan MariaDB, persetujuan wali, retensi data, kurikulum dan validasi pendidikan. Sepakati domain, kebijakan privasi dan syarat penggunaan sebelum publikasi.
-- **Izin terpisah** diperlukan untuk perubahan database aktif, penggunaan data nyata, pembukaan Phase 10, commit, push dan deployment. Persetujuan satu tindakan tidak membuka tindakan lainnya.
+- **Izin terpisah** diperlukan untuk perubahan database aktif, penggunaan data nyata, pembukaan Phase 11, commit, push dan deployment. Persetujuan satu tindakan tidak membuka tindakan lainnya.
 
 ## 29. Rekomendasi langkah berikutnya
 
-**Tetap di Phase 09.** Tinjau [hasil](PHASE_09_REPORT.md), keputusan D10 dan prasyarat stage Phase 10. Phase 10 memerlukan izin terpisah.
+**Berhenti setelah Phase 10.** Tinjau [MVP](PHASE_10_REPORT.md). Periksa kembali akses MariaDB, skema dan izin migrasi terpisah 08 dan 10. Jangan menjalankan migrasi massal. Pertahankan D10 dan D11. Phase 11 memerlukan keputusan PO setelah tinjauan.
 
 ## 30. Petunjuk bagi kontributor berikutnya
 
@@ -248,4 +250,4 @@ Tidak ada hambatan untuk uji akun email lokal. Kredensial OAuth dan SMTP belum d
 
 ## 31. Pembaruan terakhir
 
-19 Desember 2026 WIB · Dasar `main@6a2f2fc` · **READY WITH LIMITATIONS**. Bukti dan perubahan masih di workspace. Kesiapan serah terima terpisah dari penerimaan rilis.
+19 Desember 2026 WIB · Dasar Phase 10 `main@cf0d52b` · **READY WITH LIMITATIONS**. Bukti dan perubahan masih di workspace. Kesiapan serah terima terpisah dari penerimaan rilis.

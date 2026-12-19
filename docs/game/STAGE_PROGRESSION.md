@@ -2,7 +2,7 @@
 
 ## Contoh konfigurasi usulan
 
-Satu stage `color.lantern` revisi 1 di Color Kingdom, template `matching` revisi 1, skill `color.match`. Contoh tugas persis satu pasangan per level. Konfigurasi berikut untuk mendemonstrasikan alur, belum menjadi kurikulum final.
+Implementasi sintetis Phase 10 memakai satu stage `kebun-lentera` versi `lantern-1` di Color Kingdom, template `matching` revisi 1, skill `color.match`. Contoh tugas persis satu pasangan per level. Konfigurasi berikut untuk mendemonstrasikan alur, belum menjadi kurikulum final.
 
 | Level | Variasi | Selesai saat |
 |---|---|---|

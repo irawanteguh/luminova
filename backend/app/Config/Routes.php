@@ -21,6 +21,13 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         'resend-verification', 'reauthenticate', 'add-password'] as $action) {
         $routes->post('auth/' . $action, [IdentityController::class, 'local'], ['filter' => 'identityRequest']);
     }
+    $learning = 'children/([a-f0-9]{32})/learning-sessions';
+    $routes->get($learning . '/(current|[a-f0-9]{32})', 'Api\V1\FamilyController::handle/learn-read/$1/$2');
+    $routes->post($learning, 'Api\V1\FamilyController::handle/learn-start/$1', ['filter'=>'identityRequest']);
+    foreach (['attempts','hints','events'] as $operation) {
+        $routes->post($learning . '/([a-f0-9]{32})/' . $operation,
+            'Api\V1\FamilyController::handle/learn-' . $operation . '/$1/$2', ['filter'=>'identityRequest']);
+    }
     $profile = 'children/([a-f0-9]{32})';
     foreach ([
         ['get', 'children', 'list'], ['post', 'children', 'create'],
@@ -38,6 +45,11 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
             $verb === 'get' ? [] : ['filter' => 'identityRequest']);
     }
     if (ENVIRONMENT === 'development') {
+        $demo = 'dev/children/preview/learning-sessions';
+        $routes->get($demo . '/(current|[a-f0-9]{32})', 'Api\V1\PracticeController::handle/read/$1');
+        $routes->post($demo, 'Api\V1\PracticeController::handle/start', ['filter'=>'identityRequest']);
+        $routes->post($demo . '/([a-f0-9]{32})/(attempts|events|hints)',
+            'Api\V1\PracticeController::handle/$2/$1', ['filter'=>'identityRequest']);
         $routes->get('status', [SystemController::class, 'status']);
     }
 });

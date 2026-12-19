@@ -2,6 +2,8 @@
 
 Status draf untuk ditinjau pendidik anak usia dini, ahli materi, pendamping aksesibilitas dan PO. Usia mulai 3 tahun menentukan kehati-hatian desain. Perkalian, logika bersyarat dan membaca mandiri adalah jalur lanjutan yang memerlukan kesiapan tersendiri. Tidak ada klasifikasi usia atau ambang mastery yang telah disahkan.
 
+Phase 10 menguji [matching](../engine/GAME_TEMPLATE.md) secara sintetis. Mode simbol dicatat terpisah. Usia adalah panduan. D11 tetap menahan interpretasi mastery dan adaptasi lintas sesi.
+
 ## Struktur dan contoh observasi
 
 Kurikulum memiliki versi, locale dan status persetujuan. Tiap skill memiliki tujuan yang bisa diamati, contoh dan noncontoh, prasyarat, strategi bantuan, kondisi pengamatan, rubrik berversi serta padanan aksesibel. Stage mengurutkan level yang mengacu pada skill. Sebuah level menetapkan satu tujuan primer agar hasil dapat ditafsirkan.

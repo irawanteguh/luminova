@@ -13,6 +13,7 @@ type Child = {
     language: Language
     sound: boolean
     effects: boolean
+    narration?: boolean
     reducedMotion: boolean
     contrast: boolean
     reminder: boolean
@@ -40,8 +41,9 @@ const fixture: Context = {
     avatar: 0,
     settings: {
       language: 'id',
-      sound: false,
-      effects: false,
+      sound: true,
+      effects: true,
+      narration: true,
       reducedMotion: false,
       contrast: false,
       reminder: false,

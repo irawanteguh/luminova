@@ -57,6 +57,11 @@ final readonly class DeletionProcessor
     {
         $this->db->table('family_sessions')->where('parent_id',$parent)->where('active_child_id',$child)
             ->update(['active_child_id'=>null,'revoked_at'=>gmdate('Y-m-d H:i:s')]);
+        if ($this->db->tableExists($this->db->getPrefix().'learning_sessions',false)) {
+            foreach (['learning_requests','reward_ledger','attempts','challenges','stage_progress','learning_sessions'] as $table) {
+                $this->db->table($table)->where('child_id',$child)->delete();
+            }
+        }
         if ($this->db->tableExists($this->db->getPrefix() . 'avatars', false)) {
             $this->db->table('avatars')->where('child_id',$child)->delete();
         }

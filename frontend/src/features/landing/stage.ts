@@ -144,7 +144,7 @@ export async function stage(
       const anchor = portrait ? stand : hero
       anchor.getWorldPosition(look)
       const turn = Math.atan2(camera.position.x - look.x, camera.position.z - look.z)
-      return { camera, anchor, turn }
+      return { camera, anchor, turn, portal }
     }
     return {
       scope,

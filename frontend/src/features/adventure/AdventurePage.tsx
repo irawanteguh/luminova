@@ -3,6 +3,7 @@ import { useLocation, useSearchParams } from 'react-router'
 import { Experience, configure, useExperience, useScene } from '@/engine/animation/experience'
 import {
   GlassPanel,
+  IconButton,
   Icon,
   Modal,
   PrimaryButton,
@@ -15,6 +16,8 @@ import { worlds as designWorlds } from '@/design/system'
 import { catalog, readStages, type Stage, type StageList, type World } from './catalog'
 import './adventure.css'
 
+import type { GardenPlay } from './learning'
+const LanternGame = lazy(() => import('./LanternGame'))
 const Scene = lazy(() => import('./AdventureScene'))
 
 export default function AdventurePage() {
@@ -29,6 +32,9 @@ export default function AdventurePage() {
 
 function Adventure({ demo }: { demo: boolean }) {
   const [params, route] = useSearchParams()
+  const playing = params.has('play') && params.has('stage')
+  const [game, setGame] = useState<GardenPlay | null>(null)
+  const [gamePaused, setGamePaused] = useState(false)
   const [focus, setFocus] = useState(-1)
   const [zoom, setZoom] = useState(1)
   const [yaw, setYaw] = useState(0)
@@ -42,7 +48,7 @@ function Adventure({ demo }: { demo: boolean }) {
   const [stageError, stageFailed] = useState('')
   const [revision, reload] = useState(0)
   const { full, play } = useScene()
-  const { state, problem, suspended, retry } = useAdventure(demo, paused)
+  const { state, problem, suspended, retry } = useAdventure(demo, paused || gamePaused || !!modal)
   const lang = language ?? state?.child.settings.language ?? 'id'
   const text = (id: string, en: string) => (lang === 'en' ? en : id)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -55,7 +61,11 @@ function Adventure({ demo }: { demo: boolean }) {
     world && stages?.find((item) => item.id === params.get('stage') && item.status === 'preview')
   const quiet = reduced || !full || !!state?.child.settings.reducedMotion
   const sound =
-    !!state?.child.settings.sound && !!state?.child.settings.effects && !mute && !paused
+    !!state?.child.settings.sound &&
+    !!state?.child.settings.effects &&
+    !mute &&
+    !paused &&
+    !gamePaused
   const id = state?.child.id
   const worldId = world?.id
   const returnFocus = useRef(false)
@@ -152,7 +162,11 @@ function Adventure({ demo }: { demo: boolean }) {
       unavailable: text('Tidak tersedia', 'Unavailable'),
     })[item.status]
   return (
-    <main className="aw" lang={lang} data-contrast={state?.child.settings.contrast}>
+    <main
+      className={playing ? 'aw aw-playing' : 'aw'}
+      lang={lang}
+      data-contrast={state?.child.settings.contrast}
+    >
       <div className="aw-shell">
         <header className="aw-hud">
           {state ? (
@@ -176,30 +190,57 @@ function Adventure({ demo }: { demo: boolean }) {
           <nav aria-label={text('Kontrol petualangan', 'Adventure controls')} className="aw-row">
             {state && (
               <>
-                {world && (
+                {world && !playing && (
                   <SecondaryButton icon="back" onClick={stage ? () => go(world) : leaveWorld}>
                     {stage
                       ? text('Kembali ke Color Kingdom', 'Back to Color Kingdom')
                       : text('Kembali ke peta', 'Back to map')}
                   </SecondaryButton>
                 )}
-                <SecondaryButton
-                  icon={sound ? 'audio' : 'mute'}
-                  selected={sound}
-                  disabled={!state.child.settings.sound || !state.child.settings.effects}
-                  onClick={() => setMute(!mute)}
-                >
-                  {text('Suara', 'Sound')}
-                </SecondaryButton>
-                <SecondaryButton icon={paused ? 'play' : 'pause'} onClick={() => pause(!paused)}>
-                  {paused ? text('Lanjut', 'Resume') : text('Jeda', 'Pause')}
-                </SecondaryButton>
-                <SecondaryButton icon="settings" onClick={() => show('settings')}>
-                  {text('Pengaturan', 'Settings')}
-                </SecondaryButton>
-                <SecondaryButton icon="lock" onClick={() => show('parents')}>
-                  {text('Orang tua', 'Parent gate')}
-                </SecondaryButton>
+                {playing ? (
+                  <>
+                    <IconButton
+                      icon={sound ? 'audio' : 'mute'}
+                      label={text('Suara', 'Sound')}
+                      selected={sound}
+                      disabled={!state.child.settings.sound || !state.child.settings.effects}
+                      onClick={() => setMute(!mute)}
+                    />
+                    <IconButton
+                      label={text('Pengaturan', 'Settings')}
+                      icon="settings"
+                      onClick={() => show('settings')}
+                    />
+                    <IconButton
+                      label={text('Orang tua', 'Parent gate')}
+                      icon="lock"
+                      onClick={() => show('parents')}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <SecondaryButton
+                      icon={sound ? 'audio' : 'mute'}
+                      selected={sound}
+                      disabled={!state.child.settings.sound || !state.child.settings.effects}
+                      onClick={() => setMute(!mute)}
+                    >
+                      {text('Suara', 'Sound')}
+                    </SecondaryButton>
+                    <SecondaryButton
+                      icon={paused ? 'play' : 'pause'}
+                      onClick={() => pause(!paused)}
+                    >
+                      {paused ? text('Lanjut', 'Resume') : text('Jeda', 'Pause')}
+                    </SecondaryButton>
+                    <SecondaryButton icon="settings" onClick={() => show('settings')}>
+                      {text('Pengaturan', 'Settings')}
+                    </SecondaryButton>
+                    <SecondaryButton icon="lock" onClick={() => show('parents')}>
+                      {text('Orang tua', 'Parent gate')}
+                    </SecondaryButton>
+                  </>
+                )}
               </>
             )}
           </nav>
@@ -207,7 +248,7 @@ function Adventure({ demo }: { demo: boolean }) {
         <h1 ref={heading} tabIndex={-1} className="aw-heading">
           {stage?.title[lang] ?? world?.title ?? text('Peta Petualangan', 'Adventure World')}
         </h1>
-        {demo && (
+        {demo && !playing && (
           <p>
             {text(
               'Pratinjau lokal dengan profil sintetis.',
@@ -255,7 +296,8 @@ function Adventure({ demo }: { demo: boolean }) {
                     zoom={zoom}
                     yaw={yaw}
                     intro={intro && !quiet}
-                    paused={paused || !!modal}
+                    game={playing ? game : null}
+                    paused={paused || gamePaused || !!modal}
                     reduced={quiet}
                     lang={lang}
                     select={pick}
@@ -362,7 +404,26 @@ function Adventure({ demo }: { demo: boolean }) {
                 </GlassPanel>
               ) : (
                 <GlassPanel className="aw-panel lv-stack" material="solid">
-                  {stage ? (
+                  {stage && playing ? (
+                    <Suspense fallback={<Skeleton label="Lumi" />}>
+                      <LanternGame
+                        key={state.child.id}
+                        child={state.child.id}
+                        demo={demo}
+                        lang={lang}
+                        stage={stage}
+                        mode={params.get('play') === 'symbol' ? 'symbol' : 'color'}
+                        resultId={params.get('result')}
+                        sound={sound}
+                        narration={!!state.child.settings.narration}
+                        reduced={quiet}
+                        modal={!!modal}
+                        scene={setGame}
+                        pauseScene={setGamePaused}
+                        leave={leaveWorld}
+                      />
+                    </Suspense>
+                  ) : stage ? (
                     <>
                       <h2>{text('Pratinjau aktivitas', 'Activity preview')}</h2>
                       <img
@@ -374,9 +435,23 @@ function Adventure({ demo }: { demo: boolean }) {
                       />
                       <p>{stage.description[lang]}</p>
                       <p>{stage.accessibility[lang]}</p>
-                      <PrimaryButton icon="play" disabled>
-                        {text('Permainan belum tersedia', 'Gameplay unavailable')}
-                      </PrimaryButton>
+                      {(['color', 'symbol'] as const).map((mode) => {
+                        const Button = mode === 'color' ? PrimaryButton : SecondaryButton
+                        return (
+                          <Button
+                            key={mode}
+                            icon="play"
+                            disabled={paused}
+                            onClick={() =>
+                              route({ world: world.id, stage: stage.id, play: mode })
+                            }
+                          >
+                            {mode === 'color'
+                              ? text('Main sekarang', 'Play now')
+                              : text('Main dengan simbol', 'Play with symbols')}
+                          </Button>
+                        )
+                      })}
                     </>
                   ) : (
                     <>

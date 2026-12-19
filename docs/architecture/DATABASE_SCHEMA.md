@@ -1,5 +1,20 @@
 # Luminova · Model data MariaDB dan rancangan logis
 
+## Implementasi Phase 10
+
+[Migrasi 000004](../../backend/app/Database/Migrations/2026-12-19-000004_CreateLearning.php) diuji di SQLite. Tidak diterapkan pada MariaDB. Katalog dunia dan stage tetap di konfigurasi bersama. Registri versi, template dan aturan hadiah berada di kode server, sehingga tabel master usulan di bawah belum diperlukan.
+
+| Tabel | Batas integritas dan isi |
+|---|---|
+| learning_sessions | FK child, ID unik, U(child_id,open_slot) dengan slot 1 untuk active/paused dan NULL untuk terminal. Seed privat, versi, checkpoint, mode dan jam UTC |
+| challenges | FK gabungan profil dan sesi, satu ordinal per sesi, penghitung bantuan dan percobaan |
+| attempts | FK gabungan profil dan tantangan, PK tantangan dan urutan, hasil dan assisted tanpa jawaban mentah |
+| stage_progress | PK profil dan versi rilis, checkpoint maksimum, penyelesaian pertama, mastery_code NULL |
+| reward_ledger | PK profil dan source_key, FK gabungan profil dan sesi, satu baris per bintang, rule_version dan waktu |
+| learning_requests | PK profil dan hash kunci, sidik SHA-256 muatan, sesi, revisi dan hasil untuk rekonsiliasi |
+
+Periksa metadata aktual, izin, backup dan pemulihan sebelum migrasi development. Setelah timeout awal, pemeriksaan baca-saja 19 Desember 2026 mengonfirmasi 12 tabel pada luminova di 10.12.120.58. Hanya migrasi 000001 dan 000002 yang sudah diterapkan. Migrasi avatar 000003 memiliki izin terpisah yang belum diberikan. Jangan menjalankan semua migrasi sekaligus.
+
 Phase 08 memakai desain `avatars`, dengan `child_id` sebagai PK/FK dan waktu UTC. [Status penerapan](../management/PHASE_08_REPORT.md#penyimpanan).
 
 Phase 07 menambah `children`, `child_settings`, `deletion_jobs` dan FK gabungan untuk `family_sessions.active_child_id`. [Skema aktual dan status penerapan](../management/PHASE_07_REPORT.md#database).

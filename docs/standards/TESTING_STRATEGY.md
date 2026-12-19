@@ -1,5 +1,7 @@
 # Strategi verifikasi
 
+[Phase 10](../management/PHASE_10_REPORT.md) memakai FamilyTest dengan dua keluarga sintetis dan dua anak per keluarga, serta [Chrome](../../frontend/tests/lantern.spec.ts) dengan SQLite loopback terpisah. Uji perangkat fisik, MariaDB dan verifikasi wali nyata memerlukan bukti tersendiri.
+
 [Bukti Phase 07](../management/PHASE_07_REPORT.md) mencakup E02, E03 dan E07 pada SQLite terisolasi serta pemeriksaan tampilan Chrome.
 
 Pakai data sintetis, lingkungan terisolasi dan bukti yang dapat diulang. Status yang diizinkan adalah lulus, gagal, terblokir dan belum diuji. Bedakan dokumentasi, unit/mock, integrasi, browser simulasi, perangkat nyata dan layanan eksternal. Uji dilakukan sejak setiap fase, tidak ditunda seluruhnya ke fase akhir.

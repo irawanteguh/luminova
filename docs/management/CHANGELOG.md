@@ -1,5 +1,9 @@
 # Luminova · Riwayat perubahan
 
+## 19 Desember 2026 · Phase 10 · Kebun Lentera
+
+- Menghubungkan peta dengan tiga level matching, evaluasi server, bantuan, jeda, pemulihan, ringkasan dan satu bintang. Menambahkan migrasi aditif teruji di SQLite serta [pemeriksaan karakter dan efek](PHASE_10_VISUAL_QA.md). [Batas penggunaan](PHASE_10_REPORT.md).
+
 ## 19 Desember 2026 · Phase 09 · Peta petualangan
 
 - Menambahkan peta 3D dan kartu dunia, HUD, portal Color Kingdom dan pratinjau Kebun Lentera dengan pemeriksaan konteks profil. [Laporan](PHASE_09_REPORT.md).

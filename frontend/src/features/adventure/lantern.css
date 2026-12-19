@@ -1,0 +1,146 @@
+.aw-playing .lantern-target:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.aw-playing .lantern-target:disabled span {
+  pointer-events: none;
+}
+.aw-playing .lantern-orbs span {
+  pointer-events: none;
+}
+.lantern-play progress {
+  width: 5rem;
+  accent-color: var(--color-midnight);
+}
+.lantern-orbs,
+.lantern-target,
+.lantern-orbs button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+}
+.lantern-target,
+.lantern-orbs button {
+  font: inherit;
+  font-weight: 800;
+  color: inherit;
+  background: var(--color-white);
+  border: 3px solid transparent;
+  border-radius: var(--radius-card);
+  padding: 0.55rem;
+  cursor: pointer;
+}
+.lantern-target {
+  border-color: var(--color-lilac);
+}
+.lantern-orbs button {
+  flex: 1;
+  flex-direction: column;
+  touch-action: none;
+  min-width: 0;
+}
+.lantern-orbs button[aria-pressed='true'],
+.lantern-target[data-hint='compare'],
+.lantern-target:enabled {
+  border-color: var(--color-midnight);
+}
+.lantern-orbs span,
+.lantern-target span {
+  display: grid;
+  place-items: center;
+  font-size: 1.65rem;
+  color: white;
+  text-shadow: 0 1px 4px #232149;
+  width: clamp(3rem, 5vw, 4.4rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-image: radial-gradient(circle at 32% 24%, #ffffffbd, transparent 31%, #27165224);
+  box-shadow:
+    inset 0 -4px 6px #29106430,
+    0 5px 9px #35287224;
+}
+.lantern-target span {
+  border-radius: 35%;
+  border-block: 6px solid var(--color-midnight);
+}
+.lantern-summary,
+.lantern-example {
+  text-align: center;
+}
+.lantern-example {
+  font-size: 3rem;
+  color: #078052;
+}
+.lantern-example.violet {
+  color: #793fbb;
+}
+.lantern-level {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+}
+.lantern-level span {
+  width: 1.3rem;
+  height: 1.55rem;
+  display: inline-block;
+  background: radial-gradient(circle, #fff9d4, #ffc438 72%);
+  border-radius: 35%;
+  border-block: 0.27rem solid var(--color-midnight);
+  box-shadow: 0 0 0.65rem #ffc43880;
+}
+.lantern-star {
+  font-size: 7rem;
+  line-height: 1;
+  color: #ffc628;
+  filter: drop-shadow(0 4px 0 #a85e13);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shine,
+  .lantern-example[data-still='false'] {
+    animation: lantern-light 0.8s ease-out;
+  }
+  .lantern-orbs[data-retry='true'] {
+    animation: lantern-return 0.38s ease-out;
+  }
+}
+@keyframes lantern-light {
+  from {
+    transform: scale(0.52) rotate(-12deg);
+  }
+  75% {
+    transform: scale(1.08);
+  }
+}
+@keyframes lantern-return {
+  from {
+    transform: translateY(-1rem);
+  }
+}
+@media (max-width: 55rem) {
+  .aw-playing .aw-canvas {
+    height: clamp(10rem, 28svh, 16rem);
+  }
+  .aw-playing .aw-grid {
+    gap: 0.45rem;
+  }
+  .aw-playing .aw-heading {
+    font-size: 1.45rem;
+    margin-block: 0.35rem;
+  }
+  .aw-playing .aw-panel,
+  .aw-playing .aw-shell {
+    padding: 0.65rem;
+  }
+  .aw-playing .lv-stack {
+    gap: 0.55rem;
+  }
+  .aw-playing .aw-row {
+    gap: 0.3rem;
+  }
+  .lantern-orbs button {
+    padding: 0.3rem;
+    font-size: 0.9rem;
+  }
+}

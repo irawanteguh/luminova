@@ -41,5 +41,6 @@ Tanggal dasar 15 Desember 2026. **Mandat** berasal dari brief PO. **Usulan** dap
 | D35 | Mandat Teguh · 19 Desember 2026 | Phase 07 lokal dan sintetis. Skema keluarga dan migrasi aditif development disetujui | D10 tetap berlaku. [Laporan 07](PHASE_07_REPORT.md). |
 | D36 | Mandat Teguh · 19 Desember 2026 | Phase 08 lokal dan sintetis, menggunakan aset yang tersedia | Akses nyata mengikuti D10. [Laporan](PHASE_08_REPORT.md). |
 | D37 | Mandat Teguh · 19 Desember 2026 | Phase 09 lokal dan sintetis. Katalog navigasi berversi dan pratinjau satu stage | D10 tetap berlaku. [Laporan](PHASE_09_REPORT.md). |
+| D38 | Mandat Teguh · 19 Desember 2026 | [Phase 10](PHASE_10_REPORT.md) lokal dan sintetis. Kebun Lentera memakai rubrik contoh tiga level dan satu bintang per profil per stage logis | SQLite terpisah untuk DEV. D10 dan D11 tetap berlaku. Perubahan DB aktif, penggunaan data nyata dan Phase 11 memerlukan persetujuan tersendiri |
 
 Untuk setiap keputusan baru catat tanggal, pengusul, opsi relevan, alasan, status, konsekuensi, pemilik persetujuan, bukti dan dokumen terdampak. Hindari menyalin spesifikasi lengkap ke log.

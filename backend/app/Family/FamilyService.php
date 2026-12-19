@@ -95,6 +95,10 @@ final class FamilyService
 
     private function changeMode(string $mode, ?int $child = null): void
     {
+        if ($this->session['active_child_id'] && $this->db->tableExists($this->db->getPrefix().'learning_sessions',false)) {
+            $this->db->table('learning_sessions')->where('child_id',$this->session['active_child_id'])
+                ->where('status','active')->set('version','version+1',false)->update(['status'=>'paused']);
+        }
         $this->rotate = bin2hex(random_bytes(32));
         $this->db->table('family_sessions')->where('id', $this->session['id'])->where('revoked_at', null)
             ->update(['mode' => $mode, 'active_child_id' => $child, 'last_seen_at' => $this->date(),
@@ -146,11 +150,26 @@ final class FamilyService
         $this->require($this->session['guardian_verified_at'] && in_array($mode, ['parent','child'], true));
         if ($mode === 'child') {
             $this->require($this->consent && $this->session['active_child_id'] !== null);
-            $this->require(in_array($action, ['context','pulse','settings','avatar','saveAvatar','worlds','stages'], true));
+            $learning = str_starts_with($action, 'learn-');
+            $this->require($learning || in_array($action, ['context','pulse','settings','avatar','saveAvatar','worlds','stages'], true));
             $row = $this->profiles()->where('c.id', $this->session['active_child_id'])->get()->getRowArray();
             $this->require($row !== null && (in_array($action, ['context','pulse'], true) || $row['public_id'] === $id), 404);
-            $this->require($action === 'saveAvatar' || $input === [], 422);
+            $this->require($learning || $action === 'saveAvatar' || $input === [], 422);
             $clock = $this->clock($row, $action === 'pulse');
+            if ($learning) {
+                $this->require(!$clock['ended']);
+                $result = (new \App\Learning\Engine($this->db, (int) $row['id'], $this->now))
+                    ->run(substr($action,6), $world, $input, $key, $etag);
+                if (($result['status'] ?? '') === 'active' && $action !== 'learn-read') {
+                    $clock = $this->clock($row,true);
+                }
+                if (($result['status'] ?? '') === 'paused' && empty($result['replayed']) && $action === 'learn-events') {
+                    $unused = max(0,(int) $row['lease_until']-$this->now);
+                    $this->db->table('children')->where(['parent_id'=>$this->parent,'id'=>$row['id']])
+                        ->update(['used_seconds'=>max(0,(int) $row['used_seconds']-$unused),'lease_until'=>null]);
+                }
+                return $result + ['remaining'=>$clock['remaining']];
+            }
             if ($action === 'worlds' || $action === 'stages') {
                 $this->require(!$clock['ended']);
                 return \App\Adventure\WorldCatalog::read($action, $world);

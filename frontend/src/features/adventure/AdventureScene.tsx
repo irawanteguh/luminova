@@ -27,6 +27,8 @@ import type { Lumi } from '@/engine/character/config'
 import { Meter } from '@/engine/performance/Meter'
 import { cast, folder, motions, stage } from '@/features/landing/stage'
 import { SecondaryButton } from '@/components/ui'
+import { lanternScene } from './lanternScene'
+import type { GardenPlay } from './learning'
 import { catalog } from './catalog'
 
 const positions = [
@@ -38,6 +40,7 @@ const positions = [
   [4, -0.1, -3.2],
 ] as const
 type SceneProps = {
+  game: GardenPlay | null
   avatar: Lumi
   focus: number
   garden: boolean
@@ -122,10 +125,24 @@ function View(
   const [target] = useState(() => new Vector3())
   const mapCameraRef = useRef(director.camera)
   const map = useRef<ReturnType<typeof buildMap> | null>(null)
+  const activity = useRef<ReturnType<typeof lanternScene> | null>(null)
+  const gameCamera = useRef(director.camera)
+  const playing = !!props.game
+  useEffect(() => {
+    if (!playing) return
+    const board = lanternScene(props.level === 'Rendah')
+    activity.current = board
+    scene.add(board.root)
+    invalidate()
+    return () => {
+      activity.current = null
+      board.dispose()
+    }
+  }, [playing, scene, invalidate, props.level])
   const actor = useRef<Actor | null>(null)
   const garden = useRef<Garden | null>(null)
   const [book, setBook] = useState<Pack>()
-  const clock = useRef({ time: 0, focus: -2, garden: false })
+  const clock = useRef({ result: '', time: 0, focus: -2, garden: false })
   const { avatar, level, garden: inside } = props
 
   useEffect(() => {
@@ -218,7 +235,7 @@ function View(
 
   useEffect(() => {
     invalidate()
-  }, [props.focus, props.zoom, props.yaw, props.paused, invalidate])
+  }, [props.focus, props.zoom, props.yaw, props.game, props.paused, invalidate])
 
   useEffect(() => {
     const canvas = gl.domElement
@@ -231,7 +248,7 @@ function View(
     }
     function up(event: PointerEvent) {
       if (
-        local.current.garden ||
+        (local.current.garden && !local.current.game) ||
         Math.hypot(event.clientX - start, event.clientY - vertical) > 12 ||
         !map.current
       )
@@ -242,8 +259,20 @@ function View(
           ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
           (-(event.clientY - bounds.top) / bounds.height) * 2 + 1,
         ),
-        mapCameraRef.current,
+        local.current.game ? gameCamera.current : mapCameraRef.current,
       )
+      const board = activity.current,
+        game = local.current.game
+      if (board && game) {
+        if (ray.intersectObject(board.lamp, true).length) game.submit()
+        else
+          board.bulbs.forEach(({ bulb }, i) => {
+            const option = game.options[i]
+            if (option && bulb.visible && ray.intersectObject(bulb, true).length)
+              game.choose(option.id)
+          })
+        return
+      }
       const items = map.current.islands.map((item) => item.node)
       let hit = ray.intersectObjects(items, true)[0]?.object
       while (hit && hit.parent !== items[0]?.parent) hit = hit.parent ?? undefined
@@ -295,7 +324,21 @@ function View(
     })
     const mapRoot = map.current.islands[0]?.node.parent
     if (mapRoot) mapRoot.visible = !room
+    if (room) room.portal.visible = !current.game
+    if (activity.current) {
+      activity.current.root.visible = !!room && !!current.game
+      if (room && current.game) {
+        gameCamera.current = room.camera
+        activity.current.update(room.camera, current.game, t, active)
+      }
+    }
     if (hero) {
+      const result = current.game?.result ?? ''
+      if (result !== clock.current.result) {
+        if (active && result)
+          hero.animation.play(result === 'retry' ? 'Thinking' : 'Cheer', false, 0.22)
+        clock.current.result = result
+      }
       const parent = room?.anchor ?? anchor
       if (hero.root.parent !== parent) parent.add(hero.root)
       hero.root.scale.setScalar(room ? 1 : 0.53)
@@ -313,7 +356,12 @@ function View(
         dt,
         current.avatar,
         {
-          expression: room ? 'Merayakan' : 'Senang',
+          expression:
+            current.game && !['correct', 'completed'].includes(result)
+              ? 'Senang'
+              : room
+                ? 'Merayakan'
+                : 'Senang',
           intensity: 0.72,
           viseme: 'Diam',
           gaze: 'Kamera',
@@ -415,9 +463,13 @@ export default function AdventureScene(props: SceneProps) {
       {bad && (
         <div className="aw-row">
           <p role="status">
-            {en
-              ? '3D preview unavailable. Continue with the world cards.'
-              : 'Pratinjau 3D tidak tersedia. Lanjutkan melalui kartu dunia.'}
+            {props.game
+              ? en
+                ? '3D unavailable. Use the lights below.'
+                : '3D tidak tersedia. Gunakan pilihan cahaya di bawah.'
+              : en
+                ? '3D preview unavailable. Continue with the world cards.'
+                : 'Pratinjau 3D tidak tersedia. Lanjutkan melalui kartu dunia.'}
           </p>
           <SecondaryButton
             onClick={() => {

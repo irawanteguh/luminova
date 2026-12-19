@@ -79,6 +79,12 @@ Semua path berikut relatif ke `/children/{child}`, mode A. GET katalog dan kolek
 | GET `/progress`, `/rewards`, `/inventory`, `/achievements` | Snapshot per profil dan riwayat berhalaman |
 | GET, PUT `/home` dan `/pets` | Fase lanjutan. Penempatan dan pilihan pose hanya atas item yang dimiliki |
 
+## Implementasi lokal Phase 10
+
+Enam operasi learning-sessions pada tabel tersedia di balik FamilyService. Jalur DEV khusus loopback memakai `/api/v1/dev/children/preview/learning-sessions` dengan operasi identik dan csrf pada respons. Tidak mengubah consent atau profil keluarga. Gunakan `stageVersionId=lantern-1`, taskMode color atau symbol dan restart boolean opsional. GET current tanpa sesi mengembalikan `data.session=null`. Setiap POST membutuhkan kunci idempoten, setiap transisi sesi yang ada juga membutuhkan If-Match.
+
+Snapshot aktual memakai `status`, `challenge`, `checkpoint`, `best`, `outcome`, `star` dan `newStar`. [Ringkasan faktual](../engine/LEARNING_ENGINE.md) tersedia melalui GET sesi. Satu star menunjukkan kepemilikan. newStar hanya true pada respons pemberian pertama. Replay membawa replayed dan snapshot terbaru. Bila operasi telah disusul revisi baru, outcome lama tidak diulang. Versi ditarik ditolak 410 saat mulai. Contoh desain berikut menunjukkan bentuk domain yang lebih luas.
+
 ## Contoh alur sintetik · Kebun Lentera
 
 Challenge yang diberikan memuat ID instance, template, mode tugas, instruksi, referensi target, daftar ID opsi beserta aset dan tindakan yang diizinkan. Server mengembalikan `outcome` berupa `correct` atau `retry` dan menentukan `feedback.assisted` dari bantuan yang diberikan. Contoh submit ke `POST /api/v1/children/c1/learning-sessions/s1/attempts` dengan kunci baru dan ETag sesi saat ini, misalnya `"7"`. ID pendek hanya untuk ilustrasi.

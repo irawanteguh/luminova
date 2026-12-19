@@ -23,6 +23,8 @@ Setiap kontributor wajib mengikuti [panduan kontribusi](CONTRIBUTING.md), [tata 
 
 **Izin Phase 09.** Teguh membuka peta dan portal lokal dengan pengujian sintetis. D10 tetap berlaku. Katalog fase ini tidak memerlukan migrasi. Phase 10 memerlukan izin terpisah. [Laporan](docs/management/PHASE_09_REPORT.md).
 
+**Izin Phase 10.** Teguh membuka satu permainan lokal, rubrik contoh dan pengujian sintetis. D10 dan D11 tetap berlaku. Tidak ada izin migrasi aktif maupun Phase 11. [Laporan](docs/management/PHASE_10_REPORT.md).
+
 ## Batas teknis
 
 - Root `/opt/homebrew/var/www/luminova/`. Gunakan `/opt/homebrew/opt/php@8.4/bin/php` juga untuk Composer, Spark dan PHPUnit. Jangan menyentuh PHP 7.4, symlink, PATH global, konfigurasi macOS, atau proyek lain.

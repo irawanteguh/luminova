@@ -1,14 +1,14 @@
 # Status Luminova Learning Adventure
 
-**Phase 09 · IN REVIEW · READY WITH LIMITATIONS**
+**Phase 10 · IN REVIEW · READY WITH LIMITATIONS**
 
 ## Progres pengembangan per fase
 
-**19 Desember 2026 · Phase 09 dalam tinjauan.** Peta enam pulau dan pratinjau Kebun Lentera memakai katalog dan sesi profil aktif. [Laporan](PHASE_09_REPORT.md).
+**19 Desember 2026 · Phase 10 dalam tinjauan.** Kebun Lentera dapat dimainkan dengan profil sintetis. [Laporan](PHASE_10_REPORT.md) · [Mesin pembelajaran](../engine/LEARNING_ENGINE.md).
 
 | Selesai sesuai lingkup | Menunggu penerimaan fase awal | Dalam tinjauan aktif | Belum dibuka |
 |---|---|---|---|
-| **3** · 00–02 | **3** · 03–05 | **4** · 06–09 | **6** · 10–15 |
+| **3** · 00–02 | **3** · 03–05 | **5** · 06–10 | **5** · 11–15 |
 
 Hitungan mencakup 16 fase pada [roadmap](ROADMAP.md). Setiap fase dihitung satu kali tanpa pembobotan waktu atau biaya. QA 01 merupakan pemeriksaan lintas fase. Hasilnya tercatat di [serah terima](HANDOVER.md), di luar hitungan 16 fase.
 
@@ -24,12 +24,16 @@ Hitungan mencakup 16 fase pada [roadmap](ROADMAP.md). Setiap fase dihitung satu 
 | 07 | Profil beberapa anak | Dalam tinjauan | Profil, consent, sesi, isolasi dan penghapusan dalam skenario sintetis. Akses nyata terkunci. [Laporan](PHASE_07_REPORT.md). |
 | 08 | Pembuat karakter 3D | Dalam tinjauan | Editor Lumi, katalog terbatas dan avatar per profil. [Hasil dan batas](PHASE_08_REPORT.md). |
 | 09 | Peta petualangan | Dalam tinjauan | Peta 3D dan kartu, Color Kingdom, pratinjau Kebun Lentera dan batas sesi. [Hasil](PHASE_09_REPORT.md). |
-| 10 | Mesin belajar dan tahapan | Belum dibuka | Buktikan satu alur utuh di Kebun Lentera, dari tiga level mencocokkan hingga ringkasan dan bintang pertama. |
+| 10 | Mesin belajar dan tahapan | Dalam tinjauan | Tiga level, bantuan, checkpoint, bintang dan ringkasan lokal. MariaDB serta validasi nyata belum selesai. [Hasil](PHASE_10_REPORT.md). |
 | 11 | Enam dunia edukasi | Belum dibuka | Setelah tinjauan demo Phase 10, sediakan minimal satu aktivitas terverifikasi di tiap dunia. |
 | 12 | Hadiah dan gamifikasi | Belum dibuka | Validasi pemberian, pencatatan, dan penukaran hadiah tanpa duplikasi. |
 | 13 | Rumah virtual dan peliharaan | Belum dibuka | Simpan rumah, koleksi, dan interaksi peliharaan sesuai kepemilikan profil. |
 | 14 | Dasbor orang tua | Belum dibuka | Cocokkan ringkasan aktivitas, durasi, dan progres per anak dengan data uji. |
 | 15 | Uji akhir dan rilis | Belum dibuka | Selesaikan regresi, pemulihan, keamanan, privasi, dan persetujuan rilis. |
+
+### Bukti Phase 10 pada 19 Desember 2026
+
+Sepuluh putaran permainan lokal selesai. Data pembelajaran sintetis berada di SQLite terpisah. Koneksi MariaDB pulih dan API lulus 8/8. Migrasi 000003 serta 000004 masih menunggu izin terpisah. [Bukti pengujian](PHASE_10_REPORT.md).
 
 ### Bukti Phase 09 pada 19 Desember 2026
 
