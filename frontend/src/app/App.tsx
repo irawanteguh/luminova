@@ -4,6 +4,8 @@ import { ParentRoute } from './session'
 import { brand } from './brand'
 import LandingPage from '@/features/landing/LandingPage'
 import { entrance } from '@/features/landing/story'
+const Creator = lazy(() => import('@/features/avatar/AvatarPage'))
+const Family = lazy(() => import('@/features/family/FamilyPage'))
 const Characters = import.meta.env.DEV ? lazy(() => import('@/studio/CharacterStudio')) : null
 const Studies = import.meta.env.DEV ? lazy(() => import('@/studio/Studies')) : null
 const Playground = import.meta.env.DEV ? lazy(() => import('@/studio/Playground')) : null
@@ -30,6 +32,9 @@ export function App() {
             '/dev/character-cinematic',
           ].map((path) => <Route key={path} path={path} element={<Characters />} />)}
         {Studies && <Route path="/dev/character-studies" element={<Studies />} />}
+        {import.meta.env.DEV && <Route path="/dev/avatar" element={<Creator />} />}
+        <Route path="/keluarga/karakter/:child" element={<Creator />} />
+        <Route path="/keluarga" element={<Family />} />
         <Route path="/" element={<LandingPage />} />
         <Route path={entrance} element={<LandingPage />} />
         {Playground && (

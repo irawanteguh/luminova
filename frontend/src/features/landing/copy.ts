@@ -37,6 +37,20 @@ const id = {
   fallback: 'Pratinjau gambar aktif',
   audioError: 'Suara tidak tersedia di peramban ini.',
   auth: 'Pintu masuk orang tua',
+  checkSession: 'Memeriksa sesi…',
+  checkAgain: 'Periksa lagi',
+  authError: 'Status sesi belum dapat dipastikan. Periksa lagi sebelum melanjutkan.',
+  rateLimited: 'Terlalu banyak percobaan. Tunggu sebentar, lalu periksa lagi.',
+  parentOnly: 'Gunakan akun orang tua atau wali milik Anda.',
+  googleSignIn: 'Masuk dengan Google',
+  pendingGuardian:
+    'Anda sudah masuk. Akses keluarga masih terkunci sampai verifikasi wali tersedia. Belum ada izin untuk memproses data anak.',
+  reauth: 'Verifikasi ulang akun Google',
+  logout: 'Keluar',
+  denied: 'Proses masuk dibatalkan. Anda bisa mencoba lagi.',
+  failed:
+    'Google belum terhubung. Jika sudah memiliki akun, masuk dengan email lalu tautkan Google dari akun Anda.',
+  expired: 'Sesi telah berakhir. Silakan masuk kembali.',
   notice:
     'Fitur masuk belum tersedia. Sambil menunggu, jelajahi enam dunia dan coba tampilan Lumi tanpa membuat akun.',
   back: 'Kembali ke petualangan',
@@ -155,6 +169,20 @@ export const copy: Record<Language, Words> = {
     fallback: 'Picture preview active',
     audioError: 'Sound is unavailable in this browser.',
     auth: 'Parent sign-in',
+    checkSession: 'Checking your session…',
+    checkAgain: 'Check again',
+    authError: 'We couldn’t confirm your session. Check again before continuing.',
+    rateLimited: 'Too many attempts. Wait a moment, then check again.',
+    parentOnly: 'Use your own parent or guardian account.',
+    googleSignIn: 'Sign in with Google',
+    pendingGuardian:
+      'You are signed in. Family access stays locked until guardian verification is available. No consent has been given to process children’s data.',
+    reauth: 'Verify Google account again',
+    logout: 'Sign out',
+    denied: 'Sign-in was cancelled. You can try again.',
+    failed:
+      'Google sign-in failed. If you already have an account, sign in by email and link Google from your account.',
+    expired: 'Your session has ended. Please sign in again.',
     notice:
       'Sign-in is not available yet. You can explore all six worlds and try out a look for Lumi without an account.',
     back: 'Back to the adventure',

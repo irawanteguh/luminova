@@ -1,15 +1,25 @@
-# Luminova · Aturan kerja agen
+# Luminova · Aturan kerja kontributor dan agen
 
 **Luminova Learning Adventure** menggunakan tagline *Little Minds, Infinite Wonders.* Konsep utamanya Magical Learning Universe. Gunakan [konfigurasi merek](config/brand.json) untuk nama, aset, metadata dan ID publik. Ikuti [ekosistem Luminova](docs/architecture/PROJECT_BLUEPRINT.md). Jangan membuat logo produksi sebelum arah identitas visual disetujui.
 
 Teguh adalah Product Owner (PO). Bangun satu petualangan edukasi web yang aman untuk anak mulai usia 3 tahun. Utamakan eksplorasi, karakter 3D orisinal, animasi bermakna, kontrol orang tua, dan privasi. Gunakan Bahasa Indonesia untuk dokumentasi dan laporan.
 
+## Collaborative Development & Project Continuity
+
+Luminova adalah proyek kolaboratif yang independen dari individu, akun, sesi, model AI dan alat pengembangan tertentu. Repositori beserta dokumentasinya adalah sumber kebenaran bersama. Jangan mengandalkan riwayat percakapan. Pertahankan satu sistem desain, satu mesin rendering, satu mesin animasi dan satu sistem karakter. Keputusan fundamental hanya boleh berubah dengan persetujuan Teguh.
+
+Setiap kontributor wajib mengikuti [panduan kontribusi](CONTRIBUTING.md), [tata kelola](docs/standards/DEVELOPMENT_GOVERNANCE.md) dan [SOP kontinuitas](docs/standards/PROJECT_CONTINUITY.md). Pulihkan konteks, verifikasi kondisi, rencanakan tugas, implementasikan, uji, perbarui dokumen, periksa checkpoint dan serahkan hasil. Gunakan [templat](docs/templates/) serta [instruksi siap pakai](docs/prompts/) sesuai kebutuhan. Untuk tugas kecil cukup perbarui bagian yang terdampak.
+
 ## Sebelum mengubah apa pun
 
-1. Baca [status dan izin](docs/management/PROGRESS.md), lalu baris fase terkait di [roadmap](docs/management/ROADMAP.md). **Berhenti di batas fase.** Perlu persetujuan eksplisit PO untuk memulai fase berikutnya. Catat izin dan ruang lingkupnya.
+1. Setiap kontributor wajib membaca aturan ini, [HANDOVER](docs/management/HANDOVER.md), [status dan izin](docs/management/PROGRESS.md), [roadmap](docs/management/ROADMAP.md) dan [keputusan relevan](docs/management/DECISION_LOG.md) sebelum bekerja. **Berhenti di batas fase.** Perlu persetujuan eksplisit PO untuk memulai fase berikutnya. Catat izin dan ruang lingkupnya.
 2. Periksa direktori, branch, status Git dan perubahan milik pengguna. Cari simbol atau berkas secara terarah. Pakai [indeks](README.md) untuk membuka hanya aturan yang relevan. Jangan menyisir vendor, node_modules, cache, log, build atau aset biner. Baca potongan log tersanitasi hanya saat diagnosis.
-3. Pertahankan perubahan pengguna. Hindari refactor di luar tugas. Minta persetujuan sebelum mengubah aturan bisnis, kurikulum, penggunaan data, arsitektur inti, melakukan operasi destruktif, push atau deployment. Jangan menganggap proposal sebagai izin eksekusi.
-4. Phase 00 adalah arsip blueprint. PO menyetujui Phase 01 untuk fondasi lokal, dependency proyek, diagnostik, aset uji dan SELECT baca-saja. Jangan jalankan migration/seed domain, buat login atau aset produksi, deploy, commit atau push tanpa izin. PO mengizinkan Phase 02 untuk sistem desain, gerak global dan preview internal. Brief PO membuka Phase 03 untuk mesin 3D dan Phase 04 untuk Lumi, aset serta pratinjau DEV. PO membuka Phase 05 untuk beranda, aset publik dan pengujian lokal. Berhenti sebelum Phase 06.
+3. Cocokkan catatan dengan implementasi, pengujian dan perubahan pengguna. Pahami selisihnya sebelum melanjutkan dari tugas terbuka. Jangan mengulang pekerjaan yang sudah terverifikasi. Jaga perubahan semua kontributor, termasuk berkas baru dan pekerjaan yang belum masuk Git. Catat ketidaksesuaian dan buktinya. Hindari refactor di luar tugas. Minta persetujuan sebelum mengubah aturan bisnis, kurikulum, penggunaan data, arsitektur inti, melakukan operasi destruktif, push atau deployment. Jangan menganggap proposal sebagai izin eksekusi.
+4. Phase 00 adalah arsip blueprint. PO menyetujui Phase 01 untuk fondasi lokal, dependency proyek, diagnostik, aset uji dan SELECT baca-saja. Jangan jalankan migration/seed domain, buat login atau aset produksi, deploy, commit atau push tanpa izin. PO mengizinkan Phase 02 untuk sistem desain, gerak global dan preview internal. Brief PO membuka Phase 03 untuk mesin 3D dan Phase 04 untuk Lumi, aset serta pratinjau DEV. PO membuka Phase 05 untuk beranda, aset publik dan pengujian lokal. Teguh membuka Phase 06 pada 19 Desember 2026 untuk akun orang tua melalui Google atau email dan kata sandi. Izin aditif terbatas pada [migrasi identitas](docs/architecture/DATABASE_SCHEMA.md) di `luminova` development setelah pemeriksaan skema, FK dan pemulihan. Migrasi sudah diterapkan. Jangan mengulangnya. Tetap gunakan `pending_guardian` dan data uji sintetis. Izin ini tidak mencakup data anak, Phase 07 atau rilis. Lihat [keputusan D31–D34](docs/management/DECISION_LOG.md).
+
+**Izin Phase 07.** Teguh membuka pengembangan lokal dan pengujian sintetis, serta menyetujui migrasi keluarga aditif development yang sudah diterapkan. Ikuti [laporan](docs/management/PHASE_07_REPORT.md). D10 tetap mengunci data anak nyata. Phase 08 memerlukan izin terpisah.
+
+**Izin Phase 08.** Teguh membuka editor karakter lokal dan pengujian sintetis. Akses nyata mengikuti D10 dan Phase 09 memerlukan izin tersendiri. [Laporan Phase 08](docs/management/PHASE_08_REPORT.md).
 
 ## Batas teknis
 
@@ -35,10 +45,11 @@ Teguh adalah Product Owner (PO). Bangun satu petualangan edukasi web yang aman u
 
 ## Workflow lokal
 
-Gunakan [panduan setup](README.md) dari root. Jalankan `npm run verify:env`, `npm run test:assets`, lalu `npm run dev`. Untuk menghentikan, gunakan Ctrl+C atau `npm run stop`. Jangan menghentikan proses lain berdasarkan nomor port. Pastikan endpoint status dan halaman diagnostik tetap khusus development. Periksa `npm run lint`, `npm run build`, `npm test` dan `npm run test:production` sesuai dampak.
+Gunakan [panduan setup](README.md) dari root. Jalankan `npm run verify:env`, lalu `npm run dev` bila server belum berjalan. `npm run test:assets` membuat ulang aset DEV. Gunakan saat diperlukan untuk setup atau regenerasi yang diizinkan. Untuk menghentikan, gunakan Ctrl+C atau `npm run stop`. Jangan menghentikan proses lain berdasarkan nomor port. Pastikan endpoint status dan halaman diagnostik tetap khusus development. Periksa `npm run lint`, `npm run build`, `npm test` dan `npm run test:production` sesuai dampak.
 
 ## Syarat selesai
 
-- Penuhi acceptance criteria fase. Jalankan [uji yang relevan](docs/standards/TESTING_STRATEGY.md), cek diff termasuk berkas baru, isolasi profil, aksesibilitas dan regresi. Ukur [anggaran](docs/standards/PERFORMANCE_BUDGET.md) sebelum mengklaim performa.
-- Sinkronkan spesifikasi pemilik, tautan, [keputusan](docs/management/DECISION_LOG.md), [perubahan](docs/management/CHANGELOG.md) dan status. Catat asumsi, risiko, mitigasi, blocker dan bukti.
+- Pastikan kesiapan tugas sebelum implementasi. Penuhi kriteria tugas dan fase sesuai tata kelola. Gunakan Luminova Lab (studio dan playground DEV) untuk tinjauan visual yang relevan. Jalankan [uji yang relevan](docs/standards/TESTING_STRATEGY.md), cek diff termasuk berkas baru, isolasi profil, aksesibilitas dan regresi. Ukur [anggaran](docs/standards/PERFORMANCE_BUDGET.md) sebelum mengklaim performa.
+- Setelah menyelesaikan pekerjaan, wajib perbarui [PROGRESS](docs/management/PROGRESS.md) dan [HANDOVER](docs/management/HANDOVER.md). Sebelum menghentikan sesi, termasuk jika pekerjaan terputus, catat bagian yang selesai, berkas yang masih berubah, uji yang gagal atau belum dijalankan, hambatan, izin dan langkah berikut yang dapat diulang. Catat dasar keputusan di repositori tanpa rahasia.
+- Dokumentasikan perubahan signifikan. Sinkronkan spesifikasi pemilik, tautan, [keputusan](docs/management/DECISION_LOG.md), [perubahan](docs/management/CHANGELOG.md) dan status. Catat asumsi, risiko, mitigasi, blocker dan bukti. Jalankan `npm run verify:docs` untuk perubahan dokumentasi. Jangan simpan kredensial atau rahasia dalam dokumen. Periksa kembali status Git tanpa melakukan commit atau push tanpa izin.
 - Laporkan berkas berubah, hasil nyata, uji yang belum dijalankan dan keputusan PO yang tertunda. Pisahkan uji statis, mock, browser, perangkat dan DB live. Jangan menyatakan lulus tanpa bukti atau memulai fase berikutnya otomatis.

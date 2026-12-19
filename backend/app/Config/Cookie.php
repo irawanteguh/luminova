@@ -7,6 +7,15 @@ use DateTimeInterface;
 
 class Cookie extends BaseConfig
 {
+    public function __construct()
+    {
+        parent::__construct();
+        $this->secure = !(ENVIRONMENT === 'development'
+            && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
+            && empty($_SERVER['HTTPS'])
+            && str_starts_with(config(GoogleIdentity::class)->webOrigin(), 'http://'));
+    }
+
     /**
      * --------------------------------------------------------------------------
      * Cookie Prefix

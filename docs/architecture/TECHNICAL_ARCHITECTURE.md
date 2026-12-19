@@ -23,7 +23,7 @@ Sumber versi lengkap adalah [package-lock frontend](../../frontend/package-lock.
 
 | Bidang | Versi aktual | Alasan dan batas |
 |---|---|---|
-| UI | React dan React DOM 19.3.1, React Router 8.5.4, Zustand 5.1.0 | Rute lazy khusus DEV, preference di memori dan guard tertutup tanpa adapter login |
+| UI | React dan React DOM 19.3.1, React Router 8.5.4, Zustand 5.1.0 | Rute lazy khusus DEV, preference di memori dan guard tertutup selama verifikasi wali belum tersedia |
 | Build | Vite 8.4.4, plugin-react 6.3.1, TypeScript 6.0.3, Tailwind CSS dan plugin Vite 4.3.5 | Node 26.13.1 memenuhi engine. [typescript-eslint](https://typescript-eslint.io/users/dependency-versions/) 8.76.0 membutuhkan TS di bawah 6.1, versi 7 ditunda |
 | Visual | Fontsource variable Fredoka dan Nunito 5.3.1, lucide-react 1.92.0 | WOFF2 Latin lokal berlisensi OFL, ikon ISC, tanpa request font eksternal |
 | Engine | Three 0.187.0, Fiber 9.8.2, Drei 10.7.9, Howler 2.2.4 | Peer terverifikasi satu salinan React/Three, OrbitControls, AnimationMixer dan kanal audio. Chime dibuat lokal saat klik |
@@ -44,9 +44,11 @@ Gerbang `import.meta.env.DEV` di [App](../../frontend/src/app/App.tsx) menjaga d
 
 ## Implementasi yang aktif
 
+Phase 07 menghubungkan halaman keluarga, profil, consent dan kontrol sesi ke identitas Phase 06 dengan gerbang wali tertutup untuk penggunaan nyata. [Arsitektur keluarga](FAMILY_MANAGEMENT.md).
+
 `frontend/src/app` menangani router, validasi env dan guard. `design` memiliki token CSS @theme dan akses JS. `features/diagnostics` merangkai service, store dan engine melalui satu Canvas. R3F mengatur resize, DPR 1/1,5/2, render on demand saat jeda, dan disposal objek deklaratif. Loader GLB memegang tanggung jawab explicit release primitive, sedangkan mixer menghapus action dan cache. Audio tanpa autoplay diinisialisasi dari klik. Page visibility menghentikan loop serta suara. Konteks hilang menahan animasi hingga restored.
 
-`backend/app/Controllers/Api/V1` menangani HTTP, `Diagnostics` memeriksa DB, `Http` menyeragamkan respons dan exception, `Identity` berisi interface serta aturan ownership tanpa login aktif. Migration dan seed hanya infrastruktur bawaan CI4. Lihat [API](API_SPECIFICATION.md). Struktur selebihnya di bawah adalah target fase berikutnya.
+`backend/app/Controllers/Api/V1` menangani HTTP, `Diagnostics` memeriksa DB, `Http` menyeragamkan respons dan exception, `Identity` menangani login orang tua, sesi terbatas dan pemeriksaan kepemilikan. Phase 06 memakai cURL CI4, OpenSSL dan `firebase/php-jwt` 7.3.1 untuk Google OIDC. [Migrasi identitas](DATABASE_SCHEMA.md) sudah diterapkan di MariaDB development. [Login email dan Google](AUTHENTICATION_SYSTEM.md) menggunakan satu ID orang tua, repositori dan sesi yang sama. Pengiriman SMTP dilakukan setelah transaksi akun. HTTP lokal dibatasi ke loopback development. Produksi hanya melalui HTTPS. Lihat [API](API_SPECIFICATION.md). Struktur selebihnya di bawah adalah target fase berikutnya.
 
 ## Peta monorepo yang direncanakan
 
@@ -103,6 +105,6 @@ Vite hanya melayani nama GLB, PNG dan JSON lokal yang cocok pola middleware. URL
 
 ## Beranda Phase 05
 
-React Router menampilkan [LandingPage](../../frontend/src/features/landing/LandingPage.tsx) di `/` dan `/masuk`. Navigasi bab menggunakan fragmen URL dan gulir asli. Experience menaungi kontrol, terjemahan dan modal yang sama. Theatre menghubungkan satu StageCanvas melalui portal React ke tempat yang terlihat. Pemuatan Scene dan audio dipisah dari berkas awal. Tidak ada panggilan API dari beranda.
+React Router menampilkan [LandingPage](../../frontend/src/features/landing/LandingPage.tsx) di `/` dan `/masuk`. Navigasi bab menggunakan fragmen URL dan gulir asli. Experience menaungi kontrol, terjemahan dan modal yang sama. Theatre menghubungkan satu StageCanvas melalui portal React ke tempat yang terlihat. Pemuatan Scene dan audio dipisah dari berkas awal. Halaman `/` tidak memanggil API identitas. Dialog `/masuk` memeriksa sesi melalui [adapter React](../../frontend/src/app/session.tsx).
 
 Vite menyertakan metadata, ikon, manifest dan gambar sosial lokal. Development memakai noindex, build menerbitkan robots.txt. Hosting SPA kelak harus meneruskan kedua jalur publik, memberi 404 untuk rute internal serta mengatur URL absolut sesuai domain yang disetujui. HTML semantik dapat digunakan tanpa WebGL setelah JavaScript aktif. Prerender dipertimbangkan kembali bila diperlukan perayap tanpa JavaScript.

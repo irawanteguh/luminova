@@ -24,6 +24,12 @@ final class ApiResponse
             403 => 'FORBIDDEN',
             404 => 'NOT_FOUND',
             405 => 'METHOD_NOT_ALLOWED',
+            409 => 'CONFLICT',
+            412 => 'VERSION_MISMATCH',
+            428 => 'PRECONDITION_REQUIRED',
+            410 => 'LINK_EXPIRED',
+            422 => 'VALIDATION_FAILED',
+            429 => 'RATE_LIMITED',
             503 => 'SERVICE_UNAVAILABLE',
             default => 'REQUEST_FAILED',
         };
@@ -37,7 +43,7 @@ final class ApiResponse
         ]);
     }
 
-    private static function secure(ResponseInterface $response): ResponseInterface
+    public static function secure(ResponseInterface $response): ResponseInterface
     {
         return $response->setHeader('Cache-Control', 'no-store')
             ->setHeader('X-Content-Type-Options', 'nosniff')

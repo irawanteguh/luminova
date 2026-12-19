@@ -1,5 +1,9 @@
 # Luminova · Model data MariaDB dan rancangan logis
 
+Phase 08 memakai desain `avatars`, dengan `child_id` sebagai PK/FK dan waktu UTC. [Status penerapan](../management/PHASE_08_REPORT.md#penyimpanan).
+
+Phase 07 menambah `children`, `child_settings`, `deletion_jobs` dan FK gabungan untuk `family_sessions.active_child_id`. [Skema aktual dan status penerapan](../management/PHASE_07_REPORT.md#database).
+
 Phase 01 mengonfirmasi database aktif `luminova` pada MariaDB 10.4.22, utf8mb4, utf8mb4_general_ci, 0 tabel dan 0 view melalui SELECT metadata dengan PHP 8.4 dan MySQLi. Schema sebelumnya juga kosong saat verifikasi. Tidak ada data yang perlu dipindahkan. Database sebelumnya dipertahankan. Lihat [keputusan transisi](../management/DECISION_LOG.md). Tidak ada DDL, migration atau seeder yang dijalankan. Validasi ulang jumlah tabel, engine, collation, SQL mode, hak akses dan FK sebelum migration yang disetujui. Jangan membuat ulang database. Metadata jaringan dan kredensial hanya di konfigurasi lokal.
 
 ## Konvensi fisik
@@ -8,6 +12,24 @@ Phase 01 mengonfirmasi database aktif `luminova` pada MariaDB 10.4.22, utf8mb4, 
 - Setiap baris memiliki PK `id BIGINT UNSIGNED` kecuali kunci komposit yang disebutkan. Resource eksternal memakai `public_id CHAR(36)` acak unik, ASCII biner. Jangan mengekspos PK berurutan. Kode, hash dan identitas provider harus dibandingkan case-sensitive menggunakan VARBINARY atau kolasi biner sesuai tipe.
 - `created_at` dan perubahan mutable `updated_at` memakai DATETIME(3) UTC. `version` integer positif untuk concurrency. Durasi dalam detik nonnegatif, nilai reward bilangan bulat, status berbentuk kode tervalidasi, kolom wajib NOT NULL kecuali tanda `?`. Nilai belum diukur tetap NULL.
 - Di tabel berikut `U` berarti UNIQUE, `I` indeks, panah adalah FK. ID bernama mengikuti tabel tujuan yang disebut. Berkas besar tinggal di penyimpanan aset. Konfigurasi terbatas berupa LONGTEXT dengan CHECK JSON_VALID dan validasi schema di aplikasi. [JSON MariaDB](https://mariadb.com/docs/server/reference/data-types/string-data-types/json) berbasis teks. Jangan mengandalkan binary JSON, operator khusus MySQL 8, UUID native, indeks parsial atau sintaks versi baru.
+
+## Implementasi Phase 06 · 19 Desember 2026
+
+[Migrasi CI4 2026-12-19-000001](../../backend/app/Database/Migrations/2026-12-19-000001_CreateParentIdentity.php) telah diterapkan satu kali pada `luminova` development. Sebelum eksekusi, skema kosong, InnoDB, utf8mb4 dan FK sesi aktif. Definisi serta inventaris objek awal disimpan dan dibaca ulang di folder lokal privat. Tidak ada baris lama untuk dicadangkan. Migrasi memeriksa target dan konflik nama serta mengaktifkan pemeriksaan FK hanya pada koneksinya. Jangan menjalankan ulang DDL ini pada skema yang sudah terisi.
+
+Semua tabel aplikasi memakai PK `id`, BIGINT UNSIGNED di MariaDB. Ketujuh tabel turunan mempunyai FK `parent_id` ke `parents.id` dengan RESTRICT. Waktu UTC, DATETIME(3). Seluruh 9 tabel termasuk `migrations` terverifikasi InnoDB dan utf8mb4.
+
+| Tabel | Kolom dan batas utama |
+|---|---|
+| parents | email ternormalisasi unik, full_name opsional untuk Google, status, verified_at, last_login_at, created_at, updated_at |
+| parent_identities | Unik (issuer, subject) dan (parent_id, issuer). linked_at mencatat penautan. Issuer lokal memakai subjek berupa email ternormalisasi. |
+| parent_credentials | parent_id unik, password_hash dan changed_at. Tidak ada kredensial lokal untuk akun Google saja. |
+| family_sessions | session_digest unik, mode, auth_at, guardian_verified_at, last_seen_at, expires_at dan revoked_at. Indeks pemilik/pencabutan dan masa berlaku. |
+| email_verifications, password_resets | Masing-masing token_digest unik, created_at, expires_at, used_at dan indeks pemilik/pemakaian serta kedaluwarsa. |
+| consents | purpose, policy_version, action, recorded_at, verification_method. Perjanjian akun terpisah dari izin anak. |
+| authentication_logs | event_type dan recorded_at, diindeks bersama pemilik. Tanpa kata sandi atau token. |
+
+Jika pembuatan tabel terhenti, hentikan aktivasi akun, periksa metadata, FK dan riwayat migrasi, lalu minta persetujuan untuk perbaikan aditif. Jangan menghapus tabel. [Sistem autentikasi](AUTHENTICATION_SYSTEM.md) menjelaskan alur yang aktif. Tabel keluarga dan domain setelah bagian ini merupakan rancangan terdahulu untuk fase lanjutan. Identitas provider aktual terpisah dari `parents`.
 
 ## Keluarga dan akses
 

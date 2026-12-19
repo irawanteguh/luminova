@@ -3,6 +3,7 @@ import { brand } from '@/app/brand'
 import * as UI from '@/components/ui'
 import { graphics, useExperience, useScene, configure } from '@/engine/animation/experience'
 import { copy, destinations } from './copy'
+import { ParentSignIn } from './ParentSignIn'
 import { chapter, saveChoice, type Language } from './story'
 export function Wordmark() {
   return (
@@ -128,7 +129,7 @@ export function Navigation({
       >
         {auth ? (
           <>
-            <p>{t.notice}</p>
+            <ParentSignIn t={t} lang={lang} />
             <UI.SecondaryButton icon="back" onClick={back}>
               {t.back}
             </UI.SecondaryButton>

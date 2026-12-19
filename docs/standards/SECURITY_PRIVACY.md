@@ -9,9 +9,21 @@
 - Auto-route, toolbar, debug trace web dan page cache dinonaktifkan. Tidak ada origin CORS yang dibuka. Query tambahan ditolak. Log aplikasi hanya menyimpan kode error kritis dan ID korelasi pada kegagalan API. Jangan publikasikan konfigurasi lokal, trace dan log. Header API diperiksa melalui HTTP. Cookie Secure dan CSRF berbasis sesi untuk mutasi telah dikonfigurasi. Pengujian lengkap menunggu fitur mutasi HTTPS.
 - Akun development yang disediakan memiliki hak tinggi. Server 10.4 sudah berakhir dukungan. Kueri saat ini sebatas SELECT, tidak ada jaminan read-only pada level privilege atau bukti TLS database. Siapkan identitas terpisah berhak minimum, DB pengujian terisolasi, server terdukung dan enkripsi sebelum produksi. Jangan gunakan data anak.
 
+## Batas implementasi Phase 06
+
+[Dua metode masuk](../architecture/AUTHENTICATION_SYSTEM.md) menghasilkan sesi `pending_guardian`. D10 menahan seluruh hak keluarga. Email terverifikasi dan perjanjian akun tidak memberi hak atas data anak. Jangan menggabungkan pemilik hanya berdasarkan email. Penautan memerlukan sesi pemilik baru (maksimal 5 menit), verifikasi alamat dan metode yang sesuai. Uji memakai data sintetis.
+
+Kata sandi diproses dengan API hash PHP dan Argon2id jika tersedia. Tautan acak hanya disimpan sebagai digest, diperiksa batas waktunya dan dikonsumsi sekali di dalam transaksi. Reset mencabut semua sesi akun. Pembatasan per rute menggunakan jaringan (30/menit), sesi (6/menit), serta alamat ternormalisasi bila ada (8/5 menit). Penerbitan ulang dibatasi satu menit per jenis dan pemilik. Respons pemulihan bersifat umum. Pengiriman sinkron masih bisa menimbulkan perbedaan waktu respons, tinjau antrean dan retensi sebelum rilis.
+
+HTTP tanpa Secure dibatasi ke loopback development untuk metode email. HTTPS dan cookie Secure tetap wajib di produksi dan untuk Google. Jangan merekam body autentikasi, query callback, tautan email, identitas atau detail SMTP. Redaksi di semua lapisan sebelum uji provider nyata.
+
+## Batas implementasi Phase 07
+
+[Gerbang dan profil Phase 07](../architecture/FAMILY_MANAGEMENT.md) hanya dapat diaktifkan lewat adapter tes terisolasi. D10 tetap menahan akses nyata. Penarikan izin mencabut sesi seluruh perangkat. Worker penghapusan dibatasi ke SQLite memori pengujian.
+
 ## Identitas dan sesi
 
-1. Gunakan [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect) untuk orang tua dengan authorization code flow backend dan PKCE S256 sesuai [RFC 9700](https://datatracker.ietf.org/doc/html/rfc9700). Scope minimum openid. Daftarkan callback HTTPS persis, batasi tujuan redirect dan simpan state, nonce serta verifier acak sekali pakai di server dengan kedaluwarsa singkat.
+1. Gunakan [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect) untuk orang tua dengan authorization code flow backend dan PKCE S256 sesuai [RFC 9700](https://datatracker.ietf.org/doc/html/rfc9700). Scope `openid email` digunakan untuk identitas dan pencegahan akun ganda. Daftarkan callback HTTPS persis, batasi tujuan redirect dan simpan state, nonce serta verifier acak sekali pakai di server dengan kedaluwarsa singkat.
 2. Periksa state dan ikatan sesi, tukarkan code di server, validasi tanda tangan dengan kunci tepercaya yang dapat dirotasi, issuer, audience, azp bila berlaku, waktu dan nonce. Normalisasi hanya issuer Google yang diizinkan dan pakai pasangan issuer + sub, jangan email. Redaksi query callback dari access log. Tidak perlu menyimpan access atau refresh token untuk login saja.
 3. Login Google tidak membuktikan hubungan wali atau persetujuan. Tentukan metode verifikasi umur dan kewenangan orang tua yang proporsional sebelum mengizinkan penggunaan nyata. Berikan pemberitahuan singkat dan detail per tujuan, catat versi, waktu, metode dan tindakan. Izinkan penolakan atau penarikan semudah pemberian. Hentikan pemrosesan yang kehilangan dasar izin.
 4. Gunakan cookie sesi opaque `luminova_session`, Secure, HttpOnly, SameSite=Lax, Path=/, tanpa Domain. Nama persis dari PO tidak menggunakan prefiks khusus `__Host-`. Uji ulang atribut dan isolasi subdomain saat login HTTPS diterapkan. Simpan digest di server, rotate saat login dan perubahan mode. Berlakukan idle timeout dan absolute timeout di server. Usulan awal idle 30 menit, absolut 8 jam dan bukti reauth maksimal 5 menit, ditinjau sebelum dipakai. Batas sesi anak tersendiri dan dapat lebih pendek.

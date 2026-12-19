@@ -1,0 +1,346 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Database\Migrations\CreateFamilyProfiles;
+use App\Database\Migrations\CreateAvatars;
+use App\Database\Migrations\CreateParentIdentity;
+use App\Family\DeletionProcessor;
+use App\Family\FamilyService;
+use App\Family\GuardianVerifier;
+use App\Identity\IdentityRepository;
+use CodeIgniter\Database\BaseConnection;
+use CodeIgniter\Test\CIUnitTestCase;
+use CodeIgniter\Test\FeatureTestTrait;
+use Config\Database;
+use Config\GoogleIdentity;
+use Config\Services;
+
+require_once APPPATH . 'Database/Migrations/2026-12-19-000001_CreateParentIdentity.php';
+require_once APPPATH . 'Database/Migrations/2026-12-19-000002_CreateFamilyProfiles.php';
+require_once APPPATH . 'Database/Migrations/2026-12-19-000003_CreateAvatars.php';
+
+final class FamilyTest extends CIUnitTestCase
+{
+    use FeatureTestTrait;
+
+    private BaseConnection $familyDb;
+    private FamilyService $family;
+    private array $parents = [];
+    private array $profiles = [];
+
+    protected function setUp(): void
+    {
+        Services::reset();
+        parent::setUp();
+        $this->familyDb = Database::connect('tests', false);
+        self::assertSame(':memory:', $this->familyDb->getDatabase());
+        $forge = Database::forge($this->familyDb);
+        (new CreateParentIdentity($forge))->up();
+        (new CreateFamilyProfiles($forge))->up();
+        (new CreateAvatars($forge))->up();
+        $identity = new IdentityRepository($this->familyDb);
+        Services::injectMock('identityRepository', $identity);
+        $verifier = $this->createStub(GuardianVerifier::class);
+        $verifier->method('verificationMethod')->willReturn('synthetic');
+        $verifier->method('verify')->willReturnCallback(
+            static fn ($parent, $intent, $target, $challenge, $proof) => $proof === "test:$parent:$challenge"
+        );
+        $this->family = new FamilyService($this->familyDb, session(), $verifier);
+        foreach (['a', 'b'] as $family) {
+            $address = "$family@example.test";
+            $handle = "fixture-$family";
+            $identity->issue($family, null, hash('sha256', $handle), time(), $address);
+            $this->parents[$family] = $handle;
+            $this->useFamily($family);
+            $this->gate('enter');
+            $this->gate('grant');
+            $this->familyAction('consent', $this->consent('grant'));
+            foreach (['Luna', 'Sora'] as $alias) {
+                $this->profiles[$family][] = $this->familyAction('create', [
+                    'alias'=>$alias, 'avatar'=>0, 'settings'=>$this->settings(),
+                ], key: "$family-$alias-abcdefghijkl");
+            }
+            $this->parents[$family] = session()->get('family_handle');
+        }
+        $this->useFamily('a');
+    }
+
+    protected function tearDown(): void
+    {
+        service('superglobals')->unsetServer('HTTPS');
+        $this->familyDb->close();
+        $_SESSION = [];
+        parent::tearDown();
+        Services::reset();
+    }
+
+    private function useFamily(string $family): void
+    {
+        session()->set('family_handle', $this->parents[$family]);
+    }
+
+    private function familyAction(string $action, array $input = [], string $id = '', string $key = '', string $tag = ''): array
+    {
+        return $this->family->execute($action, $input, $id, $key, $tag);
+    }
+
+    private function blocked(int $status, callable $call): void
+    {
+        try {
+            $call();
+            self::fail('Operasi seharusnya ditolak.');
+        } catch (DomainException $error) {
+            self::assertSame($status, $error->getCode());
+        }
+    }
+
+    private function gate(string $intent, string $target = ''): void
+    {
+        $handle = session()->get('family_handle');
+        $owner = $this->familyDb->table('family_sessions')->where('session_digest', hash('sha256', $handle))->get()->getRow();
+        $binding = ['intent'=>$intent,'target'=>$target];
+        $challenge = $this->familyAction('challenge', $binding)['challenge'];
+        $this->familyAction('verify', $binding + ['challenge'=>$challenge,'proof'=>"test:$owner->parent_id:$challenge"]);
+        self::assertNotSame($handle, session()->get('family_handle'));
+    }
+
+    private function consent(string $action): array
+    {
+        return ['action'=>$action,'purpose'=>FamilyService::PURPOSE,'policyVersion'=>FamilyService::POLICY];
+    }
+
+    private function settings(?int $seconds = null): array
+    {
+        return ['language'=>'id','sound'=>false,'music'=>false,'effects'=>false,'narration'=>true,
+            'reducedMotion'=>false,'contrast'=>false,'visual'=>true,'audio'=>false,'reminder'=>true,'breaks'=>true,
+            'musicVolume'=>50,'effectsVolume'=>50,'narrationVolume'=>70,'limitSeconds'=>$seconds];
+    }
+
+    public function testE02FamilyAndSiblingIsolationAndSwitch(): void
+    {
+        [$first, $second] = $this->profiles['a'];
+        $foreign = $this->profiles['b'][0]['id'];
+        self::assertCount(2, $this->familyAction('list')['profiles']);
+        $this->blocked(404, fn () => $this->familyAction('view', id:$foreign));
+        $this->blocked(404, fn () => $this->familyAction('activate', id:$foreign));
+        $this->familyAction('activate', id:$first['id']);
+        $this->blocked(403, fn () => $this->familyAction('list'));
+        $this->blocked(404, fn () => $this->familyAction('settings', id:$second['id']));
+        $this->blocked(404, fn () => $this->familyAction('settings', id:$foreign));
+        self::assertSame($first['id'], $this->familyAction('context')['active']['id']);
+        $old = session()->get('family_handle');
+        $this->gate('switch');
+        self::assertSame('parent', $this->familyAction('context')['mode']);
+        $this->familyAction('activate', id:$second['id']);
+        self::assertSame($second['id'], $this->familyAction('context')['active']['id']);
+        session()->set('family_handle', $old);
+        $this->blocked(401, fn () => $this->familyAction('context'));
+        $this->useFamily('b');
+        $this->blocked(404, fn () => $this->familyAction('view', id:$first['id']));
+    }
+
+    public function testE03WithdrawalRevokesAndDisallowsReplay(): void
+    {
+        $otherDevice = 'device-a';
+        $repository = new IdentityRepository($this->familyDb);
+        $repository->issue('a', null, hash('sha256',$otherDevice), time(), 'a@example.test');
+        session()->set('family_handle', $otherDevice);
+        $this->gate('enter');
+        $this->familyAction('activate', id:$this->profiles['a'][0]['id']);
+        $childSession = session()->get('family_handle');
+        $this->useFamily('a');
+        $this->blocked(403, fn () => $this->familyAction('consent', $this->consent('withdraw')));
+        $this->gate('withdraw');
+        self::assertFalse($this->familyAction('consent', $this->consent('withdraw'))['granted']);
+        $this->blocked(401, fn () => $this->familyAction('consent', $this->consent('withdraw')));
+        session()->set('family_handle', $childSession);
+        $this->blocked(401, fn () => $this->familyAction('pulse'));
+        $repository->issue('a', null, hash('sha256',$otherDevice), time(), 'a@example.test');
+        session()->set('family_handle', $otherDevice);
+        $this->gate('enter');
+        self::assertFalse($this->familyAction('history')['granted']);
+        $this->blocked(403, fn () => $this->familyAction('list'));
+        $this->useFamily('b');
+        self::assertCount(2, $this->familyAction('list')['profiles']);
+    }
+
+    public function testE07RetryAndRestoreOnlyRemovesRequestedChild(): void
+    {
+        [$first, $sibling] = $this->profiles['a'];
+        $id = $first['id'];
+        $key = 'delete-fixture-123';
+        $this->blocked(403, fn () => $this->familyAction('delete', ['confirm'=>true], $id, $key));
+        $this->gate('delete', $id);
+        $job = $this->familyAction('delete', ['confirm'=>true], $id, $key);
+        self::assertSame($job, $this->familyAction('delete', ['confirm'=>true], $id, $key));
+        $this->blocked(404, fn () => $this->familyAction('view', id:$id));
+        $worker = new DeletionProcessor($this->familyDb);
+        $p = $this->familyDb->getPrefix();
+        $this->familyDb->query("CREATE TRIGGER block_purge BEFORE DELETE ON {$p}child_settings BEGIN SELECT RAISE(ABORT,'synthetic retry'); END");
+        try {
+            $worker->process($job['public_id']);
+            self::fail('Kegagalan fixture tidak dideteksi.');
+        } catch (RuntimeException) {
+            self::assertSame('failed', $this->familyAction('job', id:$job['public_id'])['status']);
+        }
+        $this->familyDb->query('DROP TRIGGER block_purge');
+        $worker->process($job['public_id']);
+        $worker->process($job['public_id']);
+        self::assertSame('completed', $this->familyAction('job', id:$job['public_id'])['status']);
+        $this->familyDb->table('children')->where('public_id',$id)->update(['status'=>'active','alias'=>'Restored','avatar'=>0]);
+        $restored = $this->familyDb->table('children')->where('public_id',$id)->get()->getRow();
+        $this->familyDb->table('child_settings')->insert(['child_id'=>$restored->id,'preferences'=>json_encode($this->settings())]);
+        $worker->replay([hash('sha256',$id)]);
+        $this->blocked(404, fn () => $this->familyAction('view', id:$id));
+        self::assertSame($sibling['id'], $this->familyAction('list')['profiles'][0]['id']);
+        $this->useFamily('b');
+        $this->blocked(404, fn () => $this->familyAction('job', id:$job['public_id']));
+        self::assertCount(2, $this->familyAction('list')['profiles']);
+    }
+
+    public function testCrudVersionIdempotencyAndServerLimit(): void
+    {
+        $id = $this->profiles['a'][0]['id'];
+        $replay = ['alias'=>'Luna','avatar'=>0,'settings'=>$this->settings()];
+        self::assertSame($id, $this->familyAction('create', $replay, key:'a-Luna-abcdefghijkl')['id']);
+        $this->blocked(409, fn () => $this->familyAction('create', ['alias'=>'Éli'] + $replay, key:'a-Luna-abcdefghijkl'));
+        $this->blocked(428, fn () => $this->familyAction('edit', id:$id));
+        $this->familyAction('edit', ['alias'=>'Éli','avatar'=>2], $id, tag:'"1"');
+        $this->blocked(412, fn () => $this->familyAction('edit', ['alias'=>'Éla','avatar'=>1], $id, tag:'"1"'));
+        self::assertSame('Éli', $this->familyAction('view', id:$id)['alias']);
+        $this->familyAction('save', $this->settings(4), $id, tag:'"1"');
+        self::assertNull($this->familyAction('settings', id:$this->profiles['a'][1]['id'])['settings']['limitSeconds']);
+        $this->familyAction('activate', id:$id);
+        self::assertSame(4, $this->familyAction('pulse')['clock']['leaseSeconds']);
+        $this->familyAction('pulse');
+        $row = $this->familyDb->table('children')->where('public_id',$id)->get()->getRow();
+        self::assertSame(4, (int) $row->used_seconds);
+        $this->familyDb->table('children')->where('id',$row->id)->update(['lease_until'=>time()-1]);
+        self::assertTrue($this->familyAction('pulse')['clock']['ended']);
+        self::assertNull($this->familyAction('context')['active']);
+        $this->familyDb->table('family_sessions')->where('session_digest', hash('sha256',session()->get('family_handle')))
+            ->update(['expires_at'=>gmdate('Y-m-d H:i:s',time()-1)]);
+        $this->blocked(401, fn () => $this->familyAction('context'));
+    }
+
+    public function testAvatarPersistenceIsolationVersionAndPurge(): void
+    {
+        [$first, $second] = $this->profiles['a'];
+        [$other] = $this->profiles['b'];
+        $id = $first['id'];
+        $avatar = ['schema'=>1,'base'=>'base-0','body'=>1,'skin'=>3,'face'=>1,'eye'=>0,'eyeColor'=>1,
+            'brow'=>1,'hair'=>2,'hairColor'=>0,'outfit'=>0,'fabric'=>1,'shoes'=>0,'shoeColor'=>2,
+            'trim'=>[3],'trimColor'=>1,'cheeks'=>0.3,'chin'=>0,'spacing'=>0,'nose'=>0,'lips'=>0,'freckles'=>true];
+        $input = ['manifestVersion'=>'lumi-public-1','rigVersion'=>'hero-v1','selections'=>$avatar];
+        self::assertSame(0, $this->familyAction('avatar', id:$id)['version']);
+        $this->blocked(422, fn () => $this->familyAction('saveAvatar',
+            ['selections'=>['hair'=>1]+$avatar]+$input, $id, tag:'"0"'));
+        $this->blocked(422, fn () => $this->familyAction('saveAvatar',
+            ['selections'=>['hair'=>4,'trim'=>[2]]+$avatar]+$input, $id, tag:'"0"'));
+        $this->blocked(422, fn () => $this->familyAction('saveAvatar',
+            ['rigVersion'=>'other']+$input, $id, tag:'"0"'));
+        $this->blocked(428, fn () => $this->familyAction('saveAvatar', $input, $id));
+        $this->blocked(404, fn () => $this->familyAction('saveAvatar', $input, $other['id'], tag:'"0"'));
+        self::assertSame(1, $this->familyAction('saveAvatar', $input, $id, tag:'"0"')['version']);
+        $this->blocked(412, fn () => $this->familyAction('saveAvatar', $input, $id, tag:'"0"'));
+        self::assertNull($this->familyAction('avatar', id:$second['id'])['selections']);
+        $this->familyAction('activate', id:$id);
+        self::assertSame($avatar, $this->familyAction('avatar', id:$id)['selections']);
+        $this->blocked(404, fn () => $this->familyAction('avatar', id:$second['id']));
+        $this->blocked(404, fn () => $this->familyAction('saveAvatar', $input, $second['id'], tag:'"0"'));
+        $this->gate('switch');
+        $this->familyDb->table('avatars')->update(['manifest_version'=>'retired']);
+        $legacy = $this->familyAction('avatar', id:$id);
+        self::assertTrue($legacy['requiresReview']);
+        self::assertNull($legacy['selections']);
+        self::assertSame(1, $legacy['version']);
+        self::assertSame(1, $this->familyDb->table('avatars')->where('manifest_version','retired')->countAllResults());
+        $this->gate('delete', $id);
+        $job = $this->familyAction('delete', ['confirm'=>true], $id, 'deletion-avatar-fixture');
+        (new DeletionProcessor($this->familyDb))->process($job['public_id']);
+        self::assertSame(0, $this->familyDb->table('avatars')->countAllResults());
+        $this->blocked(404, fn () => $this->familyAction('avatar', id:$id));
+        $this->useFamily('b');
+        self::assertNull($this->familyAction('avatar', id:$other['id'])['selections']);
+    }
+
+    public function testAvatarConfigurationSurvivesOpeningTheFileAgain(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'luminova-avatar-');
+        self::assertIsString($file);
+        $config = config(Database::class)->tests;
+        $config['database'] = $file;
+        $connection = Database::connect($config, false);
+        try {
+            $forge = Database::forge($connection);
+            (new CreateParentIdentity($forge))->up();
+            (new CreateFamilyProfiles($forge))->up();
+            (new CreateAvatars($forge))->up();
+            (new IdentityRepository($connection))->issue('avatar-persist', null, hash('sha256','persist'),
+                time(), 'avatar-persist@example.test');
+            $parent = $connection->table('parents')->select('id')->get()->getRow();
+            $connection->table('children')->insert(['parent_id'=>$parent->id, 'public_id'=>str_repeat('a',32),
+                'alias'=>'Luna', 'avatar'=>0, 'status'=>'active', 'created_at'=>gmdate('Y-m-d H:i:s'),
+                'create_key'=>str_repeat('b',64)]);
+            $id = (int) $connection->insertID();
+            $data = [
+                'schema'=>1,'base'=>'base-0','body'=>0,'skin'=>0,'face'=>0,'eye'=>0,'eyeColor'=>0,
+                'brow'=>0,'hair'=>0,'hairColor'=>0,'outfit'=>0,'fabric'=>0,'shoes'=>0,'shoeColor'=>0,
+                'trim'=>[],'trimColor'=>0,'cheeks'=>0,'chin'=>0,'spacing'=>0,'nose'=>0,'lips'=>0,'freckles'=>false,
+            ];
+            $connection->transBegin();
+            (new \App\Family\AvatarRepository($connection))->access($id,
+                ['manifestVersion'=>'lumi-public-1','rigVersion'=>'hero-v1','selections'=>$data],
+                '"0"', gmdate('Y-m-d H:i:s'));
+            self::assertTrue($connection->transCommit());
+            $connection->close();
+            $connection = Database::connect($config, false);
+            $reopened = (new \App\Family\AvatarRepository($connection))->access($id, null, '', gmdate('Y-m-d H:i:s'));
+            self::assertSame(1, $reopened['version']);
+            self::assertSame($data, $reopened['selections']);
+        } finally {
+            $connection->close();
+            unlink($file);
+        }
+    }
+
+    public function testRouteRequiresRealGuardianAndCsrf(): void
+    {
+        $config = config(GoogleIdentity::class);
+        $config->origin = 'https://example.test';
+        service('superglobals')->setServer('HTTPS','on');
+        $this->withSession()->get('/api/v1/children')->assertStatus(403);
+        Services::resetSingle('response');
+        try {
+            $this->withSession()->post('/api/v1/auth/guardian/challenge');
+            self::fail('Mutasi tanpa CSRF seharusnya ditolak.');
+        } catch (\CodeIgniter\Security\Exceptions\SecurityException $error) {
+            self::assertSame(403, $error->getCode());
+        }
+        Services::resetSingle('response');
+        Services::injectMock('familyService', $this->family);
+        $response = $this->withSession()->get('/api/v1/children/' . $this->profiles['a'][0]['id']);
+        $response->assertStatus(200);
+        $response->assertHeader('ETag','"1"');
+        self::assertStringContainsString('no-store', $response->response()->getHeaderLine('Cache-Control'));
+        Services::resetSingle('response');
+        $response = $this->withSession()->withHeaders([
+            'Origin'=>$config->origin, 'Content-Type'=>'application/json', 'X-CSRF-Token'=>csrf_hash(),
+            'If-Match'=>'"1"',
+        ])->withBody('{"alias":"Éli","avatar":1}')->patch('/api/v1/children/' . $this->profiles['a'][0]['id']);
+        $response->assertStatus(200);
+        $response->assertHeader('ETag','"2"');
+        Services::resetSingle('response');
+        $avatar = $this->withSession()->get('/api/v1/children/' . $this->profiles['a'][0]['id'] . '/avatar');
+        $avatar->assertStatus(200);
+        $avatar->assertHeader('ETag', '"0"');
+        Services::resetSingle('response');
+        $avatar = $this->withSession()->withHeaders([
+            'Origin'=>$config->origin, 'Content-Type'=>'application/json', 'X-CSRF-Token'=>csrf_hash(),
+            'If-Match'=>'"0"',
+        ])->withBody('{"manifestVersion":"lumi-public-1","rigVersion":"hero-v1","selections":{}}')
+            ->put('/api/v1/children/' . $this->profiles['a'][0]['id'] . '/avatar');
+        $avatar->assertStatus(422);
+    }
+}

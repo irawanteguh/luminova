@@ -7,42 +7,24 @@ import { finish } from '../rendering/finish'
 import { profiles } from '../rendering/profiles'
 import type { Quality } from '../rendering/config'
 import { Meter, type Metrics } from '../performance/Meter'
-import type { LightSettings } from '../lighting/rig'
 import { gestures, type Action } from '../interaction/picking'
 import { defaults } from '../scene/options'
-import { AssetShelf } from './assets'
+import { AssetShelf, loadPart } from './assets'
 import { type Actor, assemble } from './actor'
 import { type Lumi, type Catalog, type Clip, selected, bloom, orbit } from './config'
-import { type FaceInput, syllables } from './face'
-import { beatAt, duration, frameFor, type View, walkDistance } from './timeline'
+import { syllables } from './face'
+import { beatAt, duration, frameFor, walkDistance } from './timeline'
 import type { Spatial } from '../audio/Spatial'
 
-export const initialControls = {
-  clip: 'Idle' as Clip,
-  loop: false,
-  fade: 0.19,
-  speed: 1,
-  angle: 0,
-  zoom: 1,
-  view: 'Seluruh tubuh' as View,
-  look: 'Character Studio' as LightSettings['look'],
-  expression: 'Netral',
-  intensity: 0.85,
-  viseme: 'Diam',
-  gaze: 'Kamera' as FaceInput['gaze'],
-  blink: true,
-  rig: false,
-  world: false,
-  duo: false,
-  playId: 0,
-  blinkId: 0,
-  speakId: 0,
-}
-export type Controls = typeof initialControls
+import type { Controls } from './studioControls'
+export { initialControls, type Controls } from './studioControls'
+
 export type Stats = Actor['metrics'] & { cache: number; elapsed: number }
 export type Handle = { act?: (action: Action) => void }
 type Props = {
   level: Quality
+  assetFolder?: string
+  requiredClips?: readonly Clip[]
   catalog: Catalog
   config: Lumi
   controls: Controls
@@ -67,11 +49,16 @@ const companion = (c: Lumi) => (c.hair === bloom.hair ? orbit : bloom)
 const angleRadians = (angle: number) => (angle * Math.PI) / 180
 export function LumiScene(props: Props) {
   const { scene, gl, invalidate } = useThree()
-  const { catalog, level, controls, config, handle } = props
+  const { catalog, level, controls, config, handle, requiredClips } = props
   const { world, duo } = controls
   const selection = selected(config).join(',')
   const current = useRef(props)
-  const [shelf] = useState(() => new AssetShelf()),
+  const [shelf] = useState(() => {
+      const folder = props.assetFolder
+      return new AssetShelf(
+        folder ? (detail, signal) => loadPart(detail, signal, folder) : undefined,
+      )
+    }),
     [director] = useState(() => new Director()),
     [meter] = useState(() => new Meter())
   const stage = useRef<Room | undefined>(undefined)
@@ -200,7 +187,9 @@ export function LumiScene(props: Props) {
     const configs = duo
       ? [current.current.config, companion(current.current.config)]
       : [current.current.config]
-    void Promise.all(configs.map((c) => assemble(shelf, catalog, c, level, abort.signal)))
+    void Promise.all(
+      configs.map((c) => assemble(shelf, catalog, c, level, abort.signal, requiredClips)),
+    )
       .then((result) => {
         if (abort.signal.aborted) return
         const before = actors.current
@@ -229,7 +218,7 @@ export function LumiScene(props: Props) {
     return () => {
       if (!committed) abort.abort()
     }
-  }, [catalog, clock, duo, gl, level, selection, shelf, invalidate])
+  }, [catalog, clock, duo, gl, level, selection, shelf, invalidate, requiredClips])
   useFrame(({ size }, delta) => {
     const p = current.current,
       s = p.controls,

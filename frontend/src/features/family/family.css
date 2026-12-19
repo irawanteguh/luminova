@@ -1,0 +1,87 @@
+.lf {
+  min-height: 100svh;
+  background:
+    radial-gradient(ellipse at 92% 4%, var(--color-sun-100), transparent 45%),
+    linear-gradient(135deg, var(--color-lilac), var(--color-mist) 65%, var(--color-sky-100));
+  color: var(--color-midnight);
+}
+.lf[data-contrast='true'] {
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+.lf-shell {
+  width: min(100%, 68rem);
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+.lf-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3rem);
+  margin-block: 1.8rem;
+}
+.lf-hero h1 {
+  font: 600 var(--text-page)/1.1 var(--font-display);
+  max-width: 20ch;
+}
+.lf-hero img {
+  width: clamp(5rem, 14vw, 9rem);
+  border-radius: var(--radius-card);
+}
+.lf-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+}
+.lf-cards article {
+  min-width: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.lf-cards img {
+  width: 6rem;
+  height: 6rem;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+}
+.lf-panel {
+  padding: clamp(1rem, 4vw, 2rem);
+  overflow-wrap: anywhere;
+}
+.lf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.lf a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.lf label,
+.lf select {
+  min-height: 2.75rem;
+}
+.lf-fieldset {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+.lf [data-enter] {
+  animation: lf-enter var(--card) var(--ease-action) both;
+}
+@keyframes lf-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.45rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lf [data-enter] {
+    animation: none;
+  }
+}
+.lv[data-reduced='true'] .lf [data-enter] {
+  animation: none;
+}

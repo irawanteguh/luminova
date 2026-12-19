@@ -100,6 +100,15 @@ test('HTTP mode production hanya menyediakan health tanpa diagnostik', async () 
     }
     assert.equal(health?.status, 200)
     assert.deepEqual((await health.json()).data, { status: 'ok' })
+    const session = await fetch(url + 'session')
+    assert.deepEqual((await session.json()).data, { mode: 'unavailable' })
+    assert.match(session.headers.get('cache-control'), /no-store/)
+    const local = await fetch(url + 'auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'http://' + address },
+      body: '{}',
+    })
+    assert.equal(local.status, 403)
     const diagnostic = await fetch(url + 'status')
     assert.equal(diagnostic.status, 404)
     assert.equal((await diagnostic.json()).error.code, 'NOT_FOUND')

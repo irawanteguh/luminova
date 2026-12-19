@@ -1,5 +1,82 @@
 # Status Luminova Learning Adventure
 
+**Phase 08 · IN REVIEW · READY WITH LIMITATIONS**
+
+## Progres pengembangan per fase
+
+**19 Desember 2026 · Phase 08 dalam tinjauan.** Creator Lumi memakai aset existing dan diuji dengan data sintetis. Akses anak nyata tetap mengikuti D10. [Laporan](PHASE_08_REPORT.md).
+
+| Selesai sesuai lingkup | Menunggu penerimaan fase awal | Dalam tinjauan aktif | Belum dibuka |
+|---|---|---|---|
+| **3** · 00–02 | **3** · 03–05 | **3** · 06–08 | **7** · 09–15 |
+
+Hitungan mencakup 16 fase pada [roadmap](ROADMAP.md). Setiap fase dihitung satu kali tanpa pembobotan waktu atau biaya. QA 01 merupakan pemeriksaan lintas fase. Hasilnya tercatat di [serah terima](HANDOVER.md), di luar hitungan 16 fase.
+
+| Fase | Lingkup | Status | Hasil atau syarat penyelesaian |
+|---|---|---|---|
+| 00 | Rancangan induk | Selesai | [Blueprint](../architecture/PROJECT_BLUEPRINT.md), arsitektur, dan aturan kontribusi terdokumentasi. |
+| 01 | Fondasi teknis | Selesai | React, API CodeIgniter 4, dan [diagnostik lokal](http://127.0.0.1:5173/diagnostics) tersedia. |
+| 02 | Desain dan gerak | Selesai | [86 komponen dan 18 contoh gerak](PHASE_02_REPORT.md) tersedia untuk penggunaan lokal. |
+| 03 | Mesin 3D dan animasi | Menunggu penerimaan | [Playground](http://127.0.0.1:5173/dev/3d-playground) dan sinematik tersedia. Bukti penutupan menyeluruh belum tercatat. |
+| 04 | Karakter dan aset | Menunggu penerimaan | [Studio Lumi](PHASE_04_REPORT.md) tersedia. Tinjau deformasi, tumpang tindih busana, dan kinerja perangkat sasaran. |
+| 05 | Beranda sinematik | Menunggu penerimaan | [Beranda ID/EN](PHASE_05_REPORT.md) berjalan. Tinjauan visual dan performa seluler masih terbuka. |
+| 06 | Akun orang tua | Dalam tinjauan | [Dua metode masuk](PHASE_06_REPORT.md), akun persisten, sesi dan pemulihan. Google serta SMTP eksternal menunggu verifikasi. |
+| 07 | Profil beberapa anak | Dalam tinjauan | Profil, consent, sesi, isolasi dan penghapusan dalam skenario sintetis. Akses nyata terkunci. [Laporan](PHASE_07_REPORT.md). |
+| 08 | Pembuat karakter 3D | Dalam tinjauan | Editor Lumi, katalog terbatas dan avatar per profil. [Hasil dan batas](PHASE_08_REPORT.md). |
+| 09 | Dunia petualangan | Belum dibuka | Hubungkan peta, portal Color Kingdom, dan pemilihan aktivitas yang bisa dimainkan. |
+| 10 | Mesin belajar dan tahapan | Belum dibuka | Buktikan satu alur utuh di Kebun Lentera, dari tiga level mencocokkan hingga ringkasan dan bintang pertama. |
+| 11 | Enam dunia edukasi | Belum dibuka | Setelah tinjauan demo Phase 10, sediakan minimal satu aktivitas terverifikasi di tiap dunia. |
+| 12 | Hadiah dan gamifikasi | Belum dibuka | Validasi pemberian, pencatatan, dan penukaran hadiah tanpa duplikasi. |
+| 13 | Rumah virtual dan peliharaan | Belum dibuka | Simpan rumah, koleksi, dan interaksi peliharaan sesuai kepemilikan profil. |
+| 14 | Dasbor orang tua | Belum dibuka | Cocokkan ringkasan aktivitas, durasi, dan progres per anak dengan data uji. |
+| 15 | Uji akhir dan rilis | Belum dibuka | Selesaikan regresi, pemulihan, keamanan, privasi, dan persetujuan rilis. |
+
+### Bukti Phase 07 pada 19 Desember 2026
+
+Migrasi batch 2 terverifikasi. E02, E03 dan E07 lulus secara sintetis. Empat skenario keluarga di Chrome lulus. D10 dan persetujuan Phase 08 masih terbuka. [Laporan dan hasil regresi](PHASE_07_REPORT.md).
+
+### Bukti Phase 06 pada 19 Desember 2026
+
+| Pemeriksaan | Hasil akhir | Batas |
+|---|---|---|
+| [Akun dan penyimpanan](../architecture/AUTHENTICATION_SYSTEM.md) | Migrasi aditif CI4 diterapkan pada `luminova`, 8 tabel aplikasi dan 7 FK. Registrasi tanpa SMTP, login ulang, sesi dan keluar semua perangkat dibuktikan di Chrome. | Dua akun sintetis disimpan tanpa menghapus baris. |
+| Login manual | Pengguna berhasil masuk. MariaDB mencatat satu login baru dan satu sesi aktif dengan akses terbatas saat diperiksa. | Email terverifikasi. Akses keluarga tetap terkunci sampai verifikasi wali. |
+| Verifikasi dan pemulihan | Penampung SMTP lokal menerima tiga pesan. Verifikasi, reset, penolakan sandi lama serta login setelah proses PHP uji dimulai ulang lulus. | Pengiriman ke kotak masuk eksternal belum diuji. |
+| Google dan wali | OIDC dan penautan dua arah lulus dengan provider sintetis. `pending_guardian` tetap membatasi akses. | Google nyata, persetujuan wali dan penerimaan PO menunggu keputusan. |
+| Regresi | Lingkungan, lint, tipe, build, Vitest 52/52, PHPUnit 27/27 (347 asersi), API 8/8, Chrome 34/34, visual 28/28, produksi 4/4 serta dokumen 5/5 lulus. | [Laporan 06](PHASE_06_REPORT.md) memisahkan hasil awal, uji ulang dan batas lingkungan. |
+
+**Berikutnya.** Tinjau [konfigurasi eksternal dan persetujuan](HANDOVER.md) bersama PO. Berhenti sebelum Phase 07.
+
+### Arsip pemeriksaan antara · 19 Desember, 08.37 WIB
+
+Catatan berikut mendahului integrasi formulir dan uji penyimpanan. Gunakan tabel di atas untuk hasil terkini.
+
+| Pemeriksaan | Temuan | Yang masih perlu dibuktikan |
+|---|---|---|
+| [Backend akun](../../backend/app/Identity/LocalAccount.php) | Tersedia registrasi, masuk, verifikasi email, pemulihan kata sandi, serta [rute keluar semua perangkat](../../backend/app/Config/Routes.php). PHPUnit lulus **25/25**, 321 asersi dengan SQLite di memori dan layanan sintetis. | Pengiriman email sungguhan serta pemulihan akun melalui tautan yang diterima. |
+| [Skema identitas](../../backend/app/Database/Migrations/2026-12-19-000001_CreateParentIdentity.php) | SELECT metadata pada 08.37 WIB menemukan **8/8 tabel identitas** di MariaDB development. Pemeriksaan ini tidak membaca baris akun atau mengubah database. | Daftar dengan akun uji berizin, keluar, buka sesi baru, lalu pastikan akun yang sama dapat masuk kembali. |
+| [Halaman masuk](http://127.0.0.1:5173/masuk) | Pada 08.37 WIB, Chrome menerima HTTP 200 dan sesi tamu. Tombol Google terlihat saat API menyatakan Google nonaktif. Form email dan tombol daftar belum terlihat pada pemeriksaan itu. | Uji ulang kesesuaian tombol dengan ketersediaan provider dan coba registrasi tanpa Google. |
+| [Akses keluarga](../standards/SECURITY_PRIVACY.md) | Status verifikasi wali dan izin pemrosesan data anak masih tertutup. | Selesaikan keputusan [D10](DECISION_LOG.md), integrasi Google melalui HTTPS, dan tinjauan penerimaan sebelum membuka Phase 07. |
+
+**Pemeriksaan pendukung.** Vitest lulus 52/52 dan pemeriksaan tipe tidak melaporkan kesalahan. Pemeriksaan dokumen lulus 1/5. Tautan internal valid. Empat uji masih memerlukan berkas tata kelola, panduan kontribusi, dan templat yang belum tersedia. Hasil Chrome lengkap dan regresi visual pada [laporan awal Phase 06](PHASE_06_REPORT.md) mendahului perluasan akun email.
+
+**Urutan berikutnya.** Periksa ulang [dialog masuk](../../frontend/src/features/landing/ParentSignIn.tsx), buktikan penyimpanan dan pemulihan akun, lalu catat hasil integrasi nyata serta keputusan wali. Demo permainan utuh pertama ditargetkan pada Phase 10. Membuka fase selanjutnya tetap memerlukan keputusan PO.
+
+## Arsip uji awal Google · 19 Desember 2026
+
+Teguh membuka Phase 06 sesuai [roadmap](ROADMAP.md). [Laporan implementasi](PHASE_06_REPORT.md) dan [HANDOVER](HANDOVER.md) mencatat login Google, sesi terbatas, verifikasi ulang pemilik, riwayat persetujuan yang masih kosong, logout serta dialog ID/EN. D10 belum membuka hak keluarga. Phase 07 belum dimulai.
+
+- Lulus lint, typecheck, build, Vitest 52/52, PHPUnit 21/21, API 8/8, produksi 4/4 dan Chrome 32/32. Visual awal 26/28 karena dua timeout, uji ulang penuh 28/28. Pemeriksaan dokumen tetap 1/5 seperti sebelum perubahan. Tautan internal lulus.
+- OAuth belum dikonfigurasi dan HTTP lokal tidak mengaktifkan login. SELECT MariaDB menunjukkan nol tabel/view dan FK nonaktif pada koneksi ini. Migrasi hanya diuji di SQLite memori. Integrasi Google nyata, cookie HTTPS dan penerapan skema menunggu sarana dan izin terpisah. Tidak ada data anak, commit, push atau deployment.
+
+## Arsip checkpoint serah terima · 18 Desember 2026
+
+**READY WITH LIMITATIONS.** [HANDOVER](HANDOVER.md) mencatat pemeriksaan ulang pada `main`, dasar `6a2f2fc`. Phase 02 adalah fase terakhir dengan pernyataan selesai untuk lingkup lokal. Phase 03–04 tersedia di DEV dengan batas penerimaan. Bukti integrasi lintas fase tersedia tanpa laporan persetujuan terpisah untuk QA 01. Fase terakhir yang diizinkan adalah **Phase 05, milestone F · Quality Assurance**. Implementasi dihentikan sambil menunggu tinjauan Teguh.
+
+Pemeriksaan ulang membedakan beranda yang berfungsi dari diagnostik yang memerlukan MariaDB. Health lulus. Pada percobaan pertama kedua status menghasilkan HTTP 503, koneksi MySQLi terpisah gagal dengan kode 2002, API lulus 4/6 dan browser 24/29. Koneksi pulih tanpa perubahan konfigurasi. SELECT metadata mengonfirmasi 0 tabel dan 0 view. Uji ulang API 6/6, diagnostik 5/5 dan regresi browser 29/29 lulus. Regresi visual 28/28 lulus. [Hasil pengujian dan langkah ulang](HANDOVER.md) menjadi acuan terbaru. Setelah persetujuan PO, prioritaskan penerimaan visual dan performa perangkat sasaran. Pantau kestabilan koneksi baca-saja. Belum ada izin untuk Phase 06.
+
+Bagian per fase di bawah merekam keadaan **pada saat masing-masing laporan dibuat**. Angka pengujian, status Git dan izin lama tetap dicatat sebagai riwayat. Gunakan checkpoint terbaru untuk menentukan pekerjaan berikutnya.
+
 ## Phase 05 · Gerbang Luminova · 18 Desember 2026
 
 Brief dan instruksi lanjutan Teguh membuka Phase 05. [Beranda lokal](http://127.0.0.1:5173/) tersedia dengan tiga panggung, tujuh bagian, ID/EN dan jalur tanpa WebGL. [Laporan penerimaan](PHASE_05_REPORT.md) memuat bukti, hasil performa dan batas pengujian. Penerimaan rilis tetap terbuka. Tidak ada persetujuan untuk Phase 06, persistensi, perubahan database atau deployment.

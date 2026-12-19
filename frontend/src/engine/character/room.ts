@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { KitCache } from '../assets/kit'
 import { contacts, mesh } from '../environment/forms'
 import { atmosphere } from '../environment/sky'
 import { surface } from '../materials/library'
@@ -7,12 +6,16 @@ import { rig } from '../lighting/rig'
 import { emitter } from '../particles/emitter'
 import { profiles } from '../rendering/profiles'
 import type { Quality } from '../rendering/config'
-import { mount } from '../scene/mount'
 import { defaults, type Content } from '../scene/options'
 import { Resources } from '../scene/resources'
 export async function room(world: boolean, level: Quality, signal: AbortSignal) {
   const p = profiles[level]
-  if (world) {
+  if (import.meta.env.DEV && world) {
+    const [{ mount }, { KitCache }] = await Promise.all([
+      import('../scene/mount'),
+      import('../assets/kit'),
+    ])
+    signal.throwIfAborted()
     const env = await mount('environment', defaults('environment'), level, new KitCache(), signal)
     let height
     try {

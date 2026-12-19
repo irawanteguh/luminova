@@ -1,5 +1,37 @@
 # Luminova · Riwayat perubahan
 
+## 19 Desember 2026 · Phase 08 · Avatar Lumi
+
+- Menambahkan editor 3D, katalog terbatas, validasi kepemilikan dan versi avatar per profil. [Laporan](PHASE_08_REPORT.md).
+
+## 19 Desember 2026 · Phase 07 · Pengelolaan keluarga
+
+- Menambahkan profil dan pengaturan independen, gerbang wali, consent, aktivasi, batas sesi dan permintaan hapus. Migrasi aditif development tercatat. [Laporan dan batas akses](PHASE_07_REPORT.md).
+
+## 19 Desember 2026 · Phase 06 · Dua metode masuk
+
+- Menerapkan satu migrasi aditif pada skema development kosong. Menambahkan [akun permanen](../architecture/AUTHENTICATION_SYSTEM.md), login email, penautan eksplisit, verifikasi, pemulihan, pembatasan dan pencabutan sesi.
+- Memperbarui dialog ID/EN, tes dan [bukti Phase 06](PHASE_06_REPORT.md). Google dan SMTP eksternal belum diaktifkan. Akses keluarga tetap tertutup.
+
+## 19 Desember 2026 · Progres pengembangan
+
+- Menambahkan [ringkasan Phase 00–15](PROGRESS.md#progres-pengembangan-per-fase) beserta hasil yang dapat diperiksa dan syarat penerimaan tiap fase. [Serah terima](HANDOVER.md) membedakan bukti awal Google dari pemeriksaan terbaru akun email dan skema MariaDB.
+
+## 19 Desember 2026 · Phase 06 · Implementasi awal Google
+
+- Menghubungkan dialog masuk ID/EN ke sesi CI4, Google OIDC, verifikasi ulang akun yang sama dan logout lintas tab. Akses keluarga masih terkunci.
+- Menambah pustaka verifikasi JWT, rancangan migrasi tiga tabel, uji terisolasi dan [laporan Phase 06](PHASE_06_REPORT.md). Database aktif hanya diperiksa dengan SELECT.
+
+## 18 Desember 2026 · Tata kelola dan kontinuitas
+
+- Menetapkan [tata kelola](../standards/DEVELOPMENT_GOVERNANCE.md), [SOP sesi](../standards/PROJECT_CONTINUITY.md) dan [panduan kontribusi](../../CONTRIBUTING.md) sesuai mandat D31. Menyelaraskan aturan operasional, orientasi proyek, progres dan [titik lanjut](HANDOVER.md).
+- Menyediakan [tiga templat](../templates/), [dua instruksi siap pakai](../prompts/) dan `npm run verify:docs` untuk memeriksa dokumentasi secara baca-saja. Tidak ada perubahan aplikasi, aset, database atau urutan fase.
+
+## 18 Desember 2026 · Serah terima proyek
+
+- Menambahkan [HANDOVER](HANDOVER.md) dengan peta implementasi, bukti pengujian ulang, kondisi Git, batas penerimaan dan titik lanjut Phase 05. Koneksi MariaDB sempat gagal lalu pulih tanpa perubahan konfigurasi. Hasil awal dan uji ulang dicatat terpisah.
+- Menyelaraskan aturan kontribusi, panduan menjalankan aplikasi, status, tautan roadmap dan [keputusan D30](DECISION_LOG.md). Perubahan terbatas pada dokumentasi. Tidak ada perubahan urutan fase, kode aplikasi, aset atau skema.
+
 ## 18 Desember 2026 · Phase 05 · Beranda
 
 - Membuka `/` untuk pengunjung dan menjaga diagnostik di `/diagnostics` selama development. `/masuk` menjelaskan batas fitur.

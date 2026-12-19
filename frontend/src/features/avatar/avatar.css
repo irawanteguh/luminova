@@ -1,0 +1,75 @@
+.la-avatar-editor {
+  min-height: 100svh;
+  background:
+    radial-gradient(ellipse at 14% 4%, var(--color-sun-100), transparent 45%),
+    linear-gradient(135deg, var(--color-sky-100), var(--color-mist) 56%, var(--color-lilac));
+  color: var(--color-midnight);
+}
+.la-avatar-shell {
+  width: min(100%, 78rem);
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+.la-avatar-shell h1 {
+  font: 600 var(--text-page)/1.12 var(--font-display);
+  margin-block: 0.65rem 1rem;
+}
+.la-avatar-shell a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.la-avatar-grid {
+  display: grid;
+  gap: 1.1rem;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+.la-avatar-stage {
+  min-width: 0;
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+.la-avatar-screen {
+  height: clamp(16rem, 55vh, 36rem);
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--color-lilac);
+  box-shadow: var(--shadow-card);
+}
+.la-avatar-screen canvas {
+  touch-action: pan-y;
+}
+.la-avatar-screen > img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(80%, 17rem);
+}
+.la-avatar-controls {
+  padding: clamp(0.75rem, 2vw, 1.4rem);
+  min-width: 0;
+}
+.la-avatar-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.la-avatar-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: 0.45rem;
+}
+.la-avatar-swatch {
+  display: inline-block;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid var(--color-midnight);
+  border-radius: 100%;
+}
+@media (max-width: 56rem) {
+  .la-avatar-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

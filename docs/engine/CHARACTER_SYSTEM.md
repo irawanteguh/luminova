@@ -1,5 +1,7 @@
 # Sistem karakter modular
 
+[Creator Phase 08](../management/PHASE_08_REPORT.md) memakai rig `hero-v1`, katalog publik Lumi dan Studio Lumi. Allowlist `config/avatar.json` dipakai UI dan API. Kombinasi aksesori kepala dengan rambut lebar dinonaktifkan. Fase 09 perlu mengambil avatar dari konteks profil aktif dan dapat memakai fallback dasar jika manifest berubah.
+
 Avatar terdiri dari satu rig kanonik berversi, mesh per slot, varian material, bobot morph terbatas dan pustaka clip bersama. Data profil hanya menyimpan pilihan tervalidasi. Tidak ada unggahan foto, pemindaian atau inferensi ciri fisik anak.
 
 ## Kontrak pembentukan

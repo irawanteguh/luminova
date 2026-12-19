@@ -1,5 +1,7 @@
 # Strategi verifikasi
 
+[Bukti Phase 07](../management/PHASE_07_REPORT.md) mencakup E02, E03 dan E07 pada SQLite terisolasi serta pemeriksaan tampilan Chrome.
+
 Pakai data sintetis, lingkungan terisolasi dan bukti yang dapat diulang. Status yang diizinkan adalah lulus, gagal, terblokir dan belum diuji. Bedakan dokumentasi, unit/mock, integrasi, browser simulasi, perangkat nyata dan layanan eksternal. Uji dilakukan sejak setiap fase, tidak ditunda seluruhnya ke fase akhir.
 
 ## Suite aktif Phase 01
@@ -73,3 +75,11 @@ Jalankan `npm run test:assets` sebelum menguji checkout bersih. Tes integrasi me
 Jalankan `npm run test:frontend` dan, saat server aktif, `npm --prefix frontend run e2e -- landing.spec.ts` serta `npm --prefix frontend run visual -- landing.visual.ts`. Bandingkan referensi PNG pada DPR 1, gerak terbatas dan kualitas tetap. Pastikan font dan gambar sudah selesai didekode. Periksa perubahan sebelum mengganti acuan. Ulangi seluruh suite setelah mengubah engine bersama.
 
 Uji mencakup penundaan katalog, GLB rusak, WebGL mati, hilang konteks, penyimpanan terblokir, bahasa, sentuhan, fokus, mode diam dan navigasi kembali. Gunakan `npm run build`, `npm run test:production` dan `npm run benchmark:landing` dengan port lokal 4197 kosong. Simpan hasil pengukuran lokal di `.local/phase05`. Lihat [laporan penerimaan](../management/PHASE_05_REPORT.md).
+
+## Identitas Phase 06
+
+Jalankan `npm run test:backend` pada PHP 8.4. [Tes identitas](../../backend/tests/unit/IdentityTest.php) menggunakan SQLite memori, provider dan email terisolasi, JWT bertanda tangan sintetis, waktu kedaluwarsa, CSRF, Origin, pembatasan, kegagalan koneksi, penautan serta isolasi pemilik. Jalankan `npm run test:api` untuk layanan development dan proksi. Gunakan `npm run test:production` setelah build untuk memeriksa batas HTTP produksi.
+
+Dengan kedua layanan aktif, jalankan `npm run test:e2e` dan `npm run test:visual`. [Kasus identitas](../../frontend/tests/identity.spec.ts) mencakup dialog nyata, keadaan jaringan sintetis, dua bahasa, keyboard, lebar 320–1440 px dan axe. Pemeriksaan otomatis biasa tidak mendaftarkan akun development.
+
+Untuk uji penulisan berizin, gunakan akun sintetis unik dan penampung SMTP loopback. Uji pendaftaran tanpa SMTP, lalu ulangi dengan penampung. Buka tautan dalam profil sementara, uji verifikasi dan reset, cek penolakan sandi lama dan login baru sesudah proses PHP uji dimulai ulang. Coba dua sesi dan logout semua perangkat. Periksa agregat skema tanpa mencetak email, cookie, token atau hash. Jangan membersihkan data dengan operasi destruktif. Laporkan [bukti](../management/PHASE_06_REPORT.md) terpisah dari Google dan SMTP eksternal.

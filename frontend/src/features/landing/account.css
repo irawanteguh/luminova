@@ -1,0 +1,111 @@
+.lv-dialog-content:has(.la-account) {
+  background: var(--surface);
+  gap: var(--space-s);
+}
+.la-account {
+  display: grid;
+  gap: var(--space-s);
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.la-account form {
+  display: grid;
+  gap: var(--space-s);
+  min-width: 0;
+}
+.la-account h3 {
+  font: var(--weight-label) var(--text-card) / 1.2 var(--font-display);
+  margin: 0;
+}
+.la-account p,
+.la-account details,
+.la-account .lv-tick {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.45;
+}
+.la-account .la-meta {
+  font-size: var(--text-caption);
+  color: var(--text);
+}
+.la-account .la-separator {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+}
+.la-separator::before,
+.la-separator::after {
+  content: '';
+  height: var(--border-width);
+  flex: 1;
+  background: var(--line);
+}
+.la-account .la-secret {
+  position: relative;
+}
+.la-secret input {
+  padding-right: 3.6rem;
+}
+.la-secret > button {
+  position: absolute;
+  bottom: 0.18rem;
+  right: 0.18rem;
+}
+.la-account .la-note {
+  padding: var(--space-s) var(--space-m);
+  border-radius: var(--radius-control);
+  background: var(--color-cloud);
+  color: var(--color-midnight);
+  border-inline-start: 0.28rem solid var(--color-mint);
+}
+.la-account .la-note[role='alert'] {
+  border-color: var(--color-coral);
+}
+.la-account summary,
+.la-account .la-link {
+  color: var(--text);
+  font-weight: var(--weight-label);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  min-height: 2.75rem;
+  padding-block: 0.55rem;
+}
+.la-account .la-link {
+  background: none;
+  border: 0;
+  font-size: inherit;
+}
+.la-account .la-link:focus-visible,
+.la-account summary:focus-visible {
+  outline: 3px solid var(--color-magic);
+  outline-offset: 1px;
+}
+.la-account meter {
+  width: 100%;
+  height: 0.9rem;
+}
+.la-account .la-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+.la-account .lv-field,
+.la-account button {
+  min-width: 0;
+}
+.la-account .lv-field input {
+  min-width: 0;
+}
+.la-account .lv-tick {
+  align-items: flex-start;
+}
+.la-account .lv-tick input {
+  margin-top: 0.1rem;
+}
+.la-account > button,
+.la-account form > button {
+  width: 100%;
+}

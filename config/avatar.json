@@ -1,0 +1,50 @@
+{
+  "manifestVersion": "lumi-public-1",
+  "rigVersion": "hero-v1",
+  "models": {
+    "hair": [
+      0,
+      2,
+      4
+    ],
+    "outfit": [
+      0,
+      1,
+      2
+    ],
+    "shoes": [
+      0,
+      2
+    ],
+    "trim": [
+      0,
+      2,
+      3
+    ]
+  },
+  "excluded": [
+    [
+      "hair-4",
+      "trim-2"
+    ]
+  ],
+  "ranges": {
+    "body": 4,
+    "skin": 6,
+    "face": 6,
+    "eye": 4,
+    "eyeColor": 6,
+    "brow": 4,
+    "hairColor": 8,
+    "fabric": 6,
+    "shoeColor": 6,
+    "trimColor": 4
+  },
+  "morphs": [
+    "cheeks",
+    "chin",
+    "spacing",
+    "nose",
+    "lips"
+  ]
+}

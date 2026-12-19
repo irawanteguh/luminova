@@ -78,8 +78,10 @@ test('Beranda · CTA dan keyboard saat rig masih menunggu, kembali tanpa autenti
     await button(p, 'Lewati intro').click()
     await p.locator('#welcome').getByRole('button', { name: 'Mulai Petualangan' }).click()
     await expect(p).toHaveURL(/\/masuk$/)
-    await expect(modal(p)).toContainText('belum tersedia')
-    await expect(modal(p).locator('input')).toHaveCount(0)
+    await expect(modal(p).getByLabel('Alamat email')).toBeVisible()
+    expect(requests.map((url) => new URL(url).pathname)).toEqual(['/api/v1/session'])
+    requests.length = 0
+    await expect(modal(p).locator('input')).toHaveCount(2)
     await p.goBack()
     await expect(modal(p)).toHaveCount(0)
   } finally {
@@ -215,7 +217,7 @@ test('Beranda · tanpa WebGL dan dengan gerak terbatas, menu sentuh, bahasa dan 
   await expect(modal(p)).toBeVisible()
   await audit(p)
   await modal(p).getByRole('button', { name: 'Masuk' }).click()
-  await expect(modal(p)).toContainText('belum tersedia')
+  await expect(modal(p).getByRole('button', { name: 'Masuk dengan Google' })).toBeDisabled()
   await p.keyboard.press('Escape')
   await expect(modal(p)).toHaveCount(0)
   await expect(button(p, 'Menu')).toBeFocused()

@@ -13,7 +13,27 @@ Base path `/api/v1`, JSON UTF-8. Loopback HTTP khusus development. Target deploy
 
 Keduanya menolak query parameter tambahan dengan 400, memakai ID permintaan acak, kebijakan no-store, nosniff, CSP, larangan framing, tanpa detail server. Tidak ada CORS lintas origin. Gunakan proxy Vite di `/api/`. Rute yang tidak terdaftar menghasilkan 404 JSON. Status tidak boleh dipublikasikan melalui reverse proxy ke mesin lain karena proxy lokal dapat tampak sebagai loopback.
 
-Kontrak di bawah untuk fase lanjutan. Tidak ada endpoint login, profil atau mutasi domain yang sudah diaktifkan. Handler CSRF untuk metode mutasi menggunakan sesi. Konfigurasi cookie Secure, HttpOnly, SameSite=Lax telah disiapkan, sesi identitas belum dijalankan.
+## Identitas yang tersedia pada Phase 06
+
+[Controller CI4](../../backend/app/Controllers/Api/V1/IdentityController.php) menerima JSON di origin yang sama. Gunakan [panduan autentikasi](AUTHENTICATION_SYSTEM.md) untuk prasyarat, konfigurasi dan relasi. Semua path berikut relatif terhadap `/api/v1`.
+
+| Metode dan path | Input dan hasil |
+|---|---|
+| GET `/session` | Tanpa query. Balasan 200 berisi `mode` (guest atau pending_guardian), `csrf`, `notice`, `googleEnabled`, `hasLocal`, `hasGoogle`, `emailVerified`, `guardianVerified=false` dan `hasConsent=false`. Mode unavailable bila transport tidak diizinkan. DB gagal menghasilkan 503. |
+| POST `/auth/register` | `name, email, password, confirmation, accepted=true`. Balasan 202 generik untuk permintaan valid termasuk duplikat. |
+| POST `/auth/login` | `email, password`. 200 authenticated atau 401 generik. |
+| POST `/auth/google/start` | `intent` bernilai login bagi tamu, reauth atau link untuk pemilik sesi. 200 dengan `authorizationUrl` jika Google aktif. Alur aktif maksimal 600 detik. |
+| GET `/auth/google/callback` | `state` dan tepat satu dari `code` atau `error`. Kembali dengan 303 ke `/masuk` tanpa query. Periksa sesi untuk hasil. |
+| POST `/auth/reauthenticate` | `password` dari pemilik sesi lokal. 200 authenticated. Batas absolut tetap. |
+| POST `/auth/add-password` | `password, confirmation, accepted=true`. Akun Google terverifikasi dengan sesi baru dan tanpa kredensial lokal. 200 linked. |
+| POST `/auth/resend-verification`, `/auth/forgot-password` | `email`. 202 generik. Tautan verifikasi berlaku 24 jam, reset 30 menit. |
+| POST `/auth/verify-email` | `token` sekali pakai. 200 verified atau 410. |
+| POST `/auth/reset-password` | `token, password, confirmation`. 200 reset atau 410. Cabut semua sesi akun terkait. |
+| POST `/auth/logout`, `/auth/logout-all` | Objek kosong `{}`. Cabut sesi ini atau seluruh sesi pemilik, hapus cookie lalu balas 204 tanpa body. |
+
+POST memerlukan origin persis, cookie sesi, header `X-CSRF-Token` dan `application/json` maksimal 4.096 byte tanpa query. Ambil ulang sesi usai mutasi, termasuk setelah penolakan. Balasan sukses JSON memakai `data` dan `meta.requestId`. Balasan 202 menyatakan `result=accepted` dan `mailConfigured` tanpa menjamin keberadaan akun atau penerimaan email. Kegagalan memakai `error.code`, `error.messageKey`, `error.requestId`. Kode 400 untuk bentuk permintaan, 401 untuk kredensial atau sesi, 403 untuk batas akses, 410 untuk tautan, 422 untuk validasi, 429 untuk pembatasan dan 503 untuk kegagalan layanan.
+
+Bagian di bawah menjelaskan kontrak sasaran fase berikutnya. Untuk subset Phase 07 yang tersedia dan batas lingkungan, lihat [kontrak keluarga](FAMILY_MANAGEMENT.md).
 
 ## Konvensi dan akses
 
@@ -36,7 +56,7 @@ Kontrak di bawah untuk fase lanjutan. Tidak ada endpoint login, profil atau muta
 | GET, PATCH `/children/{child}` | P | Baca atau ubah alias tervalidasi → profil dan ETag |
 | POST `/children/{child}/activate` | P | Masuk mode A, rotate sesi dan batasi konteks. Kembali ke P melalui reauth |
 | GET, PUT `/children/{child}/settings` | P/A baca, P tulis | Batas detik, preferensi audio dan aksesibilitas → pengaturan efektif. A boleh meredam lokal |
-| GET, PUT `/children/{child}/avatar` | P/A | manifestVersion, rigVersion, selections → kombinasi tervalidasi, ETag |
+| GET, PUT `/children/{child}/avatar` | P/A | `manifestVersion`, `rigVersion`, `selections`, `version`, `requiresReview`. ETag `"0"` untuk avatar baru. PUT memerlukan `If-Match`, CSRF dan katalog yang sesuai. [Batas aktivasi dan penyimpanan](../management/PHASE_08_REPORT.md#penyimpanan). |
 | GET `/children/{child}/summary` | P | from, to, timeZone → stage, aktivitas, detik aktif, bukti per skill dan rekomendasi yang diizinkan |
 | DELETE `/children/{child}` atau `/account` | P+ | Konfirmasi scope → 202, referensi permintaan dan estimasi. Cabut akses ke data yang ditandai |
 | GET `/deletions/{job}` | P | Status milik keluarga selama akun aktif. Untuk hapus akun tampilkan tanda terima saat permintaan diterima |
