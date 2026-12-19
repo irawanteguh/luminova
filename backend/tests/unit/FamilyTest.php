@@ -305,6 +305,35 @@ final class FamilyTest extends CIUnitTestCase
         }
     }
 
+    public function testAdventureCatalogRequiresActiveProfileAndAvailablePortal(): void
+    {
+        [$first, $sibling] = $this->profiles['a'];
+        [$outside] = $this->profiles['b'];
+        $this->blocked(403, fn () => $this->familyAction('worlds', id: $first['id']));
+        $this->familyAction('activate', id: $first['id']);
+        $worlds = $this->familyAction('worlds', id: $first['id'])['worlds'];
+        self::assertCount(6, $worlds);
+        self::assertSame(['available', 'coming_soon', 'coming_soon', 'coming_soon', 'coming_soon', 'coming_soon'],
+            array_column($worlds, 'status'));
+        foreach ([$outside, $sibling] as $other) {
+            $this->blocked(404, fn () => $this->familyAction('worlds', id: $other['id']));
+        }
+        $stage = $this->family->execute('stages', id: $first['id'], world: 'color-kingdom')['stages'][0];
+        self::assertSame('preview', $stage['status']);
+        self::assertArrayNotHasKey('answer', $stage);
+        config(GoogleIdentity::class)->origin = 'https://example.test';
+        service('superglobals')->setServer('HTTPS','on');
+        Services::injectMock('familyService', $this->family);
+        $response = $this->withSession()->get('/api/v1/children/' . $first['id'] . '/worlds/color-kingdom/stages');
+        $response->assertStatus(200);
+        self::assertSame('kebun-lentera', json_decode($response->getJSON(),true)['data']['stages'][0]['id']);
+        $this->blocked(403, fn () => $this->family->execute('stages', id: $first['id'], world: 'number-island'));
+        $this->blocked(404, fn () => $this->family->execute('stages', id: $first['id'], world: 'unknown'));
+        $this->familyDb->table('child_settings')->update(['limit_seconds'=>1]);
+        $this->familyDb->table('children')->where('public_id',$first['id'])->update(['used_seconds'=>1]);
+        $this->blocked(403, fn () => $this->familyAction('worlds', id: $first['id']));
+    }
+
     public function testRouteRequiresRealGuardianAndCsrf(): void
     {
         $config = config(GoogleIdentity::class);

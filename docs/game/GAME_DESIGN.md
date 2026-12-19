@@ -1,5 +1,7 @@
 # Desain permainan dan Luminova Learning Engine
 
+[Phase 09](../management/PHASE_09_REPORT.md) menjangkau peta, portal dan pratinjau. Langkah interaksi belajar, jawaban, evaluasi dan hadiah memerlukan implementasi Phase 10.
+
 Di Luminova Universe, anak membantu lingkungan melalui tindakan sederhana. Lentera yang menyala atau jembatan yang tersusun memperlihatkan makna jawaban. Karakter memberi contoh dan mendampingi. Hindari layar soal beruntun yang terlepas dari lingkungan.
 
 ## Loop permainan

@@ -1,0 +1,117 @@
+{
+  "version": "adventure-1",
+  "worlds": [
+    {
+      "id": "color-kingdom",
+      "title": "Color Kingdom",
+      "landmark": {
+        "id": "Kebun Lentera",
+        "en": "Lantern Garden"
+      },
+      "theme": {
+        "id": "Warna",
+        "en": "Colors"
+      },
+      "accent": "coral",
+      "poster": "/adventure/world-0.webp",
+      "status": "available"
+    },
+    {
+      "id": "number-island",
+      "title": "Number Island",
+      "landmark": {
+        "id": "Dermaga Perahu",
+        "en": "Boat Dock"
+      },
+      "theme": {
+        "id": "Angka",
+        "en": "Numbers"
+      },
+      "accent": "sky",
+      "poster": "/adventure/world-1.webp",
+      "status": "coming_soon"
+    },
+    {
+      "id": "alphabet-forest",
+      "title": "Alphabet Forest",
+      "landmark": {
+        "id": "Pohon Huruf",
+        "en": "Letter Tree"
+      },
+      "theme": {
+        "id": "Huruf",
+        "en": "Letters"
+      },
+      "accent": "mint",
+      "poster": "/adventure/world-2.webp",
+      "status": "coming_soon"
+    },
+    {
+      "id": "math-mountain",
+      "title": "Math Mountain",
+      "landmark": {
+        "id": "Jembatan Batu",
+        "en": "Stone Bridge"
+      },
+      "theme": {
+        "id": "Matematika",
+        "en": "Math"
+      },
+      "accent": "sun",
+      "poster": "/adventure/world-3.webp",
+      "status": "coming_soon"
+    },
+    {
+      "id": "coding-city",
+      "title": "Coding City",
+      "landmark": {
+        "id": "Bengkel Robot",
+        "en": "Robot Workshop"
+      },
+      "theme": {
+        "id": "Pemrograman",
+        "en": "Coding"
+      },
+      "accent": "magic",
+      "poster": "/adventure/world-4.webp",
+      "status": "coming_soon"
+    },
+    {
+      "id": "logic-land",
+      "title": "Logic Land",
+      "landmark": {
+        "id": "Taman Labirin",
+        "en": "Maze Garden"
+      },
+      "theme": {
+        "id": "Logika",
+        "en": "Logic"
+      },
+      "accent": "peach",
+      "poster": "/adventure/world-5.webp",
+      "status": "coming_soon"
+    }
+  ],
+  "stages": [
+    {
+      "id": "kebun-lentera",
+      "world": "color-kingdom",
+      "version": "preview-1",
+      "status": "preview",
+      "title": {
+        "id": "Kebun Lentera",
+        "en": "Lantern Garden"
+      },
+      "description": {
+        "id": "Lihat kebun bunga dan lentera berwarna di Color Kingdom.",
+        "en": "Explore the flowers and colorful lanterns in Color Kingdom."
+      },
+      "accessibility": {
+        "id": "Pratinjau dapat dibuka dengan keyboard dan tanpa suara atau WebGL.",
+        "en": "The preview works with keyboard navigation and without sound or WebGL."
+      },
+      "prerequisites": [],
+      "poster": "/adventure/world-0.webp"
+    }
+  ]
+}

@@ -1,14 +1,14 @@
 # Status Luminova Learning Adventure
 
-**Phase 08 · IN REVIEW · READY WITH LIMITATIONS**
+**Phase 09 · IN REVIEW · READY WITH LIMITATIONS**
 
 ## Progres pengembangan per fase
 
-**19 Desember 2026 · Phase 08 dalam tinjauan.** Creator Lumi memakai aset existing dan diuji dengan data sintetis. Akses anak nyata tetap mengikuti D10. [Laporan](PHASE_08_REPORT.md).
+**19 Desember 2026 · Phase 09 dalam tinjauan.** Peta enam pulau dan pratinjau Kebun Lentera memakai katalog dan sesi profil aktif. [Laporan](PHASE_09_REPORT.md).
 
 | Selesai sesuai lingkup | Menunggu penerimaan fase awal | Dalam tinjauan aktif | Belum dibuka |
 |---|---|---|---|
-| **3** · 00–02 | **3** · 03–05 | **3** · 06–08 | **7** · 09–15 |
+| **3** · 00–02 | **3** · 03–05 | **4** · 06–09 | **6** · 10–15 |
 
 Hitungan mencakup 16 fase pada [roadmap](ROADMAP.md). Setiap fase dihitung satu kali tanpa pembobotan waktu atau biaya. QA 01 merupakan pemeriksaan lintas fase. Hasilnya tercatat di [serah terima](HANDOVER.md), di luar hitungan 16 fase.
 
@@ -23,13 +23,17 @@ Hitungan mencakup 16 fase pada [roadmap](ROADMAP.md). Setiap fase dihitung satu 
 | 06 | Akun orang tua | Dalam tinjauan | [Dua metode masuk](PHASE_06_REPORT.md), akun persisten, sesi dan pemulihan. Google serta SMTP eksternal menunggu verifikasi. |
 | 07 | Profil beberapa anak | Dalam tinjauan | Profil, consent, sesi, isolasi dan penghapusan dalam skenario sintetis. Akses nyata terkunci. [Laporan](PHASE_07_REPORT.md). |
 | 08 | Pembuat karakter 3D | Dalam tinjauan | Editor Lumi, katalog terbatas dan avatar per profil. [Hasil dan batas](PHASE_08_REPORT.md). |
-| 09 | Dunia petualangan | Belum dibuka | Hubungkan peta, portal Color Kingdom, dan pemilihan aktivitas yang bisa dimainkan. |
+| 09 | Peta petualangan | Dalam tinjauan | Peta 3D dan kartu, Color Kingdom, pratinjau Kebun Lentera dan batas sesi. [Hasil](PHASE_09_REPORT.md). |
 | 10 | Mesin belajar dan tahapan | Belum dibuka | Buktikan satu alur utuh di Kebun Lentera, dari tiga level mencocokkan hingga ringkasan dan bintang pertama. |
 | 11 | Enam dunia edukasi | Belum dibuka | Setelah tinjauan demo Phase 10, sediakan minimal satu aktivitas terverifikasi di tiap dunia. |
 | 12 | Hadiah dan gamifikasi | Belum dibuka | Validasi pemberian, pencatatan, dan penukaran hadiah tanpa duplikasi. |
 | 13 | Rumah virtual dan peliharaan | Belum dibuka | Simpan rumah, koleksi, dan interaksi peliharaan sesuai kepemilikan profil. |
 | 14 | Dasbor orang tua | Belum dibuka | Cocokkan ringkasan aktivitas, durasi, dan progres per anak dengan data uji. |
 | 15 | Uji akhir dan rilis | Belum dibuka | Selesaikan regresi, pemulihan, keamanan, privasi, dan persetujuan rilis. |
+
+### Bukti Phase 09 pada 19 Desember 2026
+
+Portal dan pratinjau lulus sepuluh siklus dengan satu kanvas dan jumlah sumber daya yang tetap saat kembali ke peta. Enam skenario browser Phase 09 lulus, termasuk audit aksesibilitas peta. [Laporan](PHASE_09_REPORT.md).
 
 ### Bukti Phase 07 pada 19 Desember 2026
 

@@ -13,7 +13,7 @@ use Throwable;
 
 final class FamilyController extends BaseController
 {
-    public function handle(string $action, string $id = ''): ResponseInterface
+    public function handle(string $action, string $id = '', string $world = ''): ResponseInterface
     {
         try {
             if (!config(GoogleIdentity::class)->permitted($this->request)) {
@@ -32,7 +32,7 @@ final class FamilyController extends BaseController
                 return ApiResponse::error($this->response, 429);
             }
             $data = service('familyService')->execute($action, $input, $id,
-                $this->request->getHeaderLine('Idempotency-Key'), $this->request->getHeaderLine('If-Match'));
+                $this->request->getHeaderLine('Idempotency-Key'), $this->request->getHeaderLine('If-Match'), $world);
             $version = $data['version'] ?? $data['settingsVersion'] ?? null;
             if ($version !== null) {
                 $this->response->setHeader('ETag', '"' . $version . '"');

@@ -1,6 +1,6 @@
 # Luminova · Serah terima proyek
 
-**Phase 08 · IN REVIEW · READY WITH LIMITATIONS**
+**Phase 09 · IN REVIEW · READY WITH LIMITATIONS**
 
 19 Desember 2026 · [Progres 16 fase](PROGRESS.md#progres-pengembangan-per-fase) · [Laporan 06](PHASE_06_REPORT.md) · [Panduan autentikasi](../architecture/AUTHENTICATION_SYSTEM.md) · [Aturan](../../AGENTS.md). Lanjutkan dari bagian 29–30 setelah izin PO.
 
@@ -42,7 +42,8 @@ Baca tabel ini bersama [roadmap dan kriteria penerimaan](ROADMAP.md). Ketersedia
 | 06 · Akun orang tua | Dua metode masuk. Email dan sesi terbukti di MariaDB. Google teruji secara sintetis. Tinjauan PO masih terbuka. |
 | 07 · Profil anak | Migrasi aditif diterapkan. Rute dan UI keluarga tersedia, dengan akses nyata dikunci oleh D10. [Laporan 07](PHASE_07_REPORT.md). |
 | 08 · Pembuat karakter 3D | Editor Lumi dan API avatar terhubung ke guard Phase 07. [Laporan](PHASE_08_REPORT.md). |
-| 09–15 | Masih direncanakan. |
+| 09 · Peta petualangan | Enam dunia, portal Color Kingdom dan pratinjau Kebun Lentera. [Laporan](PHASE_09_REPORT.md). |
+| 10–15 | Masih direncanakan. |
 
 ## 6. Fase terakhir yang selesai
 
@@ -50,7 +51,7 @@ Baca tabel ini bersama [roadmap dan kriteria penerimaan](ROADMAP.md). Ketersedia
 
 ## 7. Fase aktif
 
-**Phase 08 · 3D Character Creator.** Teguh membuka implementasi lokal dan pengujian sintetis. Akses profil tetap mengikuti D10. [Laporan](PHASE_08_REPORT.md).
+**Phase 09 · Adventure World.** Teguh membuka peta lokal dan pengujian sintetis. D10 tetap mengunci akses nyata. [Laporan](PHASE_09_REPORT.md).
 
 ## 8. Milestone saat ini
 
@@ -160,6 +161,8 @@ Uji HTTP terpisah menjangkau [health CI4](http://127.0.0.1:8080/api/v1/health), 
 
 ## 22. Hasil pengujian aktual
 
+**19 Desember · Phase 09.** Peta enam pulau, portal dan pratinjau lulus pengujian sintetis. Jalur lokal berada di [peta demo](http://127.0.0.1:5173/dev/adventure). [Bukti](PHASE_09_REPORT.md).
+
 **19 Desember · Phase 08.** Creator dan penyimpanan sintetis teruji. Migrasi MariaDB menunggu izin. [Laporan, tangkapan layar dan performa](PHASE_08_REPORT.md).
 
 **19 Desember · Phase 07.** Uji E02, E03, E07 sintetis dan empat skenario keluarga di Chrome. Lihat [hasil regresi dan batas](PHASE_07_REPORT.md#pengujian).
@@ -229,11 +232,11 @@ Tidak ada hambatan untuk uji akun email lokal. Kredensial OAuth dan SMTP belum d
 
 - **Teguh** meninjau visual, naskah ID/EN, logo final, perangkat minimum, kompromi grafis dan lingkup MVP. Konfirmasikan status penerimaan Phase 03–05 serta bukti QA 01 bila ada di luar repositori.
 - **PO bersama penanggung jawab terkait** meninjau D06–D11, termasuk lingkungan uji dan hak minimum, peningkatan MariaDB, persetujuan wali, retensi data, kurikulum dan validasi pendidikan. Sepakati domain, kebijakan privasi dan syarat penggunaan sebelum publikasi.
-- **Izin terpisah** diperlukan untuk perubahan database aktif, penggunaan data nyata, pembukaan Phase 09, commit, push dan deployment. Persetujuan satu tindakan tidak membuka tindakan lainnya.
+- **Izin terpisah** diperlukan untuk perubahan database aktif, penggunaan data nyata, pembukaan Phase 10, commit, push dan deployment. Persetujuan satu tindakan tidak membuka tindakan lainnya.
 
 ## 29. Rekomendasi langkah berikutnya
 
-**Tetap di Phase 08.** Periksa [hasil](PHASE_08_REPORT.md) serta keputusan D10. Phase 09 memerlukan persetujuan tersendiri.
+**Tetap di Phase 09.** Tinjau [hasil](PHASE_09_REPORT.md), keputusan D10 dan prasyarat stage Phase 10. Phase 10 memerlukan izin terpisah.
 
 ## 30. Petunjuk bagi kontributor berikutnya
 

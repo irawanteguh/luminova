@@ -40,5 +40,6 @@ Tanggal dasar 15 Desember 2026. **Mandat** berasal dari brief PO. **Usulan** dap
 | D34 | Mandat Teguh · 19 Desember 2026 | [Phase 06](PHASE_06_REPORT.md) diperluas menjadi Google dan email mandiri dengan satu ID orang tua. Menggantikan batas Google saja dan larangan penerapan migrasi pada D31 untuk satu migrasi aditif yang disetujui | [Kontrak identitas](../architecture/AUTHENTICATION_SYSTEM.md). Tidak ada penautan otomatis lewat email. Hak wali tetap mengikuti D10 dan D32. HTTP hanya untuk surel di loopback development. Perubahan DB berikutnya, Phase 07 dan rilis menunggu izin |
 | D35 | Mandat Teguh · 19 Desember 2026 | Phase 07 lokal dan sintetis. Skema keluarga dan migrasi aditif development disetujui | D10 tetap berlaku. [Laporan 07](PHASE_07_REPORT.md). |
 | D36 | Mandat Teguh · 19 Desember 2026 | Phase 08 lokal dan sintetis, menggunakan aset yang tersedia | Akses nyata mengikuti D10. [Laporan](PHASE_08_REPORT.md). |
+| D37 | Mandat Teguh · 19 Desember 2026 | Phase 09 lokal dan sintetis. Katalog navigasi berversi dan pratinjau satu stage | D10 tetap berlaku. [Laporan](PHASE_09_REPORT.md). |
 
 Untuk setiap keputusan baru catat tanggal, pengusul, opsi relevan, alasan, status, konsekuensi, pemilik persetujuan, bukti dan dokumen terdampak. Hindari menyalin spesifikasi lengkap ke log.

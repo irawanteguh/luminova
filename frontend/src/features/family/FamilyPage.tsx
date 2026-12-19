@@ -618,6 +618,9 @@ function Family() {
             ) : active ? (
               <>
                 <p>{text('Profil aktif', 'Active profile')}</p>
+                <a href="/petualangan">
+                  {text('Buka Peta Petualangan', 'Open the Adventure Map')}
+                </a>
                 <a href={'/keluarga/karakter/' + active.id}>
                   {text('Buat atau ubah karakter', 'Create or edit your character')}
                 </a>

@@ -4,6 +4,7 @@ import { ParentRoute } from './session'
 import { brand } from './brand'
 import LandingPage from '@/features/landing/LandingPage'
 import { entrance } from '@/features/landing/story'
+const Adventure = lazy(() => import('@/features/adventure/AdventurePage'))
 const Creator = lazy(() => import('@/features/avatar/AvatarPage'))
 const Family = lazy(() => import('@/features/family/FamilyPage'))
 const Characters = import.meta.env.DEV ? lazy(() => import('@/studio/CharacterStudio')) : null
@@ -33,6 +34,8 @@ export function App() {
           ].map((path) => <Route key={path} path={path} element={<Characters />} />)}
         {Studies && <Route path="/dev/character-studies" element={<Studies />} />}
         {import.meta.env.DEV && <Route path="/dev/avatar" element={<Creator />} />}
+        {import.meta.env.DEV && <Route path="/dev/adventure" element={<Adventure />} />}
+        <Route path="/petualangan" element={<Adventure />} />
         <Route path="/keluarga/karakter/:child" element={<Creator />} />
         <Route path="/keluarga" element={<Family />} />
         <Route path="/" element={<LandingPage />} />

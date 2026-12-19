@@ -1,5 +1,9 @@
 # Luminova · Riwayat perubahan
 
+## 19 Desember 2026 · Phase 09 · Peta petualangan
+
+- Menambahkan peta 3D dan kartu dunia, HUD, portal Color Kingdom dan pratinjau Kebun Lentera dengan pemeriksaan konteks profil. [Laporan](PHASE_09_REPORT.md).
+
 ## 19 Desember 2026 · Phase 08 · Avatar Lumi
 
 - Menambahkan editor 3D, katalog terbatas, validasi kepemilikan dan versi avatar per profil. [Laporan](PHASE_08_REPORT.md).

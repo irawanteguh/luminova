@@ -1,5 +1,7 @@
 # Enam dunia dalam satu universe
 
+[Peta Phase 09](../management/PHASE_09_REPORT.md) membuka portal Color Kingdom dan pratinjau Kebun Lentera. Lima dunia lain tampil sebagai Segera Hadir. Katalog versi di `config/adventure.json` mengatur status server dan tautan aset Phase 05.
+
 Kepulauan dihubungkan oleh jalur benih cahaya. Setiap landmark menjelaskan aksi yang akan dilakukan sebelum anak perlu membaca. Semua dunia memakai peta, HUD, gerbang orang tua, rig dan [komponen yang sama](../design/COMPONENT_LIBRARY.md). Aksen mengacu ke token pusat. Urutan berikut adalah hipotesis pengembangan konten.
 
 | Dunia dan aksen | Landmark serta bunyi | Jalur stage dari konkret ke kombinasi |

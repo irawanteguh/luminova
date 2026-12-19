@@ -36,7 +36,7 @@ final class FamilyService
         }
     }
 
-    public function execute(string $action, array $input = [], string $id = '', string $key = '', string $etag = ''): array
+    public function execute(string $action, array $input = [], string $id = '', string $key = '', string $etag = '', string $world = ''): array
     {
         $handle = $this->browser->get('family_handle');
         $this->require(is_string($handle), 401);
@@ -65,7 +65,7 @@ final class FamilyService
             $this->session = $row;
             $entry = $this->history()->get(1)->getRowArray();
             $this->consent = ($entry['action'] ?? '') === 'grant' && $entry['policy_version'] === self::POLICY;
-            $result = $this->dispatch($action, $input, $id, $key, $etag);
+            $result = $this->dispatch($action, $input, $id, $key, $etag, $world);
             if (!$this->db->transStatus() || !$this->db->transCommit()) {
                 throw new RuntimeException();
             }
@@ -137,7 +137,7 @@ final class FamilyService
         $this->browser->remove('family_privilege');
     }
 
-    private function dispatch(string $action, array $input, string $id, string $key, string $etag): array
+    private function dispatch(string $action, array $input, string $id, string $key, string $etag, string $world): array
     {
         if (in_array($action, ['challenge','verify'], true)) {
             return $this->gate($action, $input);
@@ -146,11 +146,15 @@ final class FamilyService
         $this->require($this->session['guardian_verified_at'] && in_array($mode, ['parent','child'], true));
         if ($mode === 'child') {
             $this->require($this->consent && $this->session['active_child_id'] !== null);
-            $this->require(in_array($action, ['context','pulse','settings','avatar','saveAvatar'], true));
+            $this->require(in_array($action, ['context','pulse','settings','avatar','saveAvatar','worlds','stages'], true));
             $row = $this->profiles()->where('c.id', $this->session['active_child_id'])->get()->getRowArray();
             $this->require($row !== null && (in_array($action, ['context','pulse'], true) || $row['public_id'] === $id), 404);
             $this->require($action === 'saveAvatar' || $input === [], 422);
             $clock = $this->clock($row, $action === 'pulse');
+            if ($action === 'worlds' || $action === 'stages') {
+                $this->require(!$clock['ended']);
+                return \App\Adventure\WorldCatalog::read($action, $world);
+            }
             if ($action === 'avatar' || $action === 'saveAvatar') {
                 $this->require(!$clock['ended']);
                 return (new AvatarRepository($this->db))->access((int) $row['id'],

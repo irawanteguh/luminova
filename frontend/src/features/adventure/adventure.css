@@ -1,0 +1,108 @@
+.aw {
+  min-height: 100svh;
+  background:
+    radial-gradient(ellipse at 85% 3%, var(--color-sun-100), transparent 38%),
+    linear-gradient(145deg, var(--color-sky-100), var(--color-mist) 56%, var(--color-lilac));
+  color: var(--color-midnight);
+}
+.aw[data-contrast='true'] {
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+.aw-shell {
+  margin-inline: auto;
+  width: min(100%, 80rem);
+  padding: clamp(0.9rem, 3vw, 2.4rem);
+}
+.aw-row {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.aw-heading {
+  font: 600 var(--text-page)/1.12 var(--font-display);
+  margin-block: 0.65rem;
+}
+.aw-hud {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.aw-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 800;
+}
+.aw-chip img {
+  border-radius: var(--radius-pill);
+  background: var(--color-lilac);
+}
+.aw-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  margin-block: 1rem;
+}
+.aw-view {
+  min-width: 0;
+}
+.aw-canvas {
+  height: clamp(18rem, 55vh, 38rem);
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  background: var(--color-lilac);
+  touch-action: pan-y;
+}
+.aw-canvas img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.aw-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+.aw-cards img {
+  width: 100%;
+  height: clamp(4.1rem, 10vw, 7.2rem);
+  object-fit: contain;
+}
+.aw-panel {
+  padding: clamp(0.8rem, 2vw, 1.4rem);
+  min-width: 0;
+}
+.aw-panel h2 {
+  font: 600 var(--text-card)/1.15 var(--font-display);
+}
+.aw a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.aw-stage-poster {
+  max-height: 12rem;
+  object-fit: contain;
+  align-self: center;
+}
+@media (max-width: 55rem) {
+  .aw-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aw-canvas {
+    height: clamp(16rem, 43vh, 28rem);
+  }
+}
+@media (max-width: 22rem) {
+  .aw-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

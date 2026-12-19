@@ -69,7 +69,7 @@ Semua path berikut relatif ke `/children/{child}`, mode A. GET katalog dan kolek
 
 | Metode dan path | Masukan → hasil |
 |---|---|
-| GET `/worlds` dan GET `/worlds/{world}/stages` | Portal tersedia, manifest publik, progres, prasyarat dan versi stage. Tanpa kunci jawaban |
+| GET `/worlds` dan GET `/worlds/{world}/stages` | Mode A. Respons berversi, status portal, landmark dan pratinjau. World tak dikenal 404. World yang belum berizin 403. Pratinjau tidak menyediakan jawaban, progres atau aksi gameplay. [Lingkup Phase 09](../management/PHASE_09_REPORT.md). |
 | POST `/learning-sessions` | stageVersionId → sesi, ETag, sisa batas waktu, challenge pertama atau 409 bila masih terbuka |
 | GET `/learning-sessions/current` | Sesi terbuka atau data null. Untuk pemulihan sesudah refresh |
 | GET `/learning-sessions/{session}` | Snapshot, challenge saat ini, hasil terakhir dan hadiah terkonfirmasi |
