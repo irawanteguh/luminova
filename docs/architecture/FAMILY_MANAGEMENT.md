@@ -2,6 +2,10 @@
 
 Phase 07 menggunakan `parent_id` Phase 06 untuk akun email, Google, dan akun yang ditautkan. Halaman [ruang keluarga](http://127.0.0.1:5173/keluarga) mengambil konteks dari server. Data profil disimpan di MariaDB. Browser hanya menyimpan state sementara. Perubahan mode merotasi sesi dan CSRF, memberitahukan tab lain, membatalkan permintaan sebelumnya, dan membaca ulang sesi saat tab muncul kembali. Semua respons privat memakai no-store.
 
+## Desain karakter DEV · D41
+
+Di [ruang keluarga](http://127.0.0.1:5173/keluarga), akun DEV dengan email terverifikasi dan mode pending_guardian dapat membuat hingga enam desain sendiri. Masukkan nama panggilan, pilih tampilan Lumi dan simpan. Nama dan konfigurasi terikat akun di MariaDB. Masuk dari perangkat lain harus mengakses server yang sama. URL loopback hanya untuk mesin lokal. Progres permainan DEV tetap terpisah di SQLite per sesi. Profil aktif, data anak lain, consent, D10 dan D11 tidak berubah.
+
 ## Gerbang wali dan mode
 
 | Mode | Wewenang |

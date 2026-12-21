@@ -1,10 +1,38 @@
 # Luminova · Serah terima proyek
 
-**Phase 10 · IN REVIEW · READY WITH LIMITATIONS**
+**Phase 11 · IN REVIEW · READY WITH LIMITATIONS**
+
+**Phase 11A · 20 Desember 2026 · IN REVIEW · READY WITH LIMITATIONS**
+
+21 Desember 2026 · Navigasi peta ke profil menggunakan rute /keluarga dan tetap mengikuti sesi aktif. Chrome dengan dua profil sintetis memverifikasi kembali ke daftar lalu memilih nama dan avatar lain. Pemeriksaan tata letak mencakup lebar 320–1440 piksel.
+
+21 Desember 2026 · [Jalur bersama](../../frontend/src/components/ui/Trail.tsx) menghubungkan 20 level RoboRules dan lima langkah beranda. [Generator](../engine/ASSET_PIPELINE.md) membuat WebP transparan tanpa kanvas tambahan saat bermain. Uji menggunakan profil sintetis di Chrome, termasuk tata letak ponsel. Uji perangkat fisik belum dilakukan. Data, sesi dan progres tidak diubah.
+
+21 Desember 2026 · [Peta 3D](http://127.0.0.1:5173/dev/adventure/luna) menggunakan satu kanvas. Ubah [objek dunia](../../frontend/src/features/adventure/atlasLandmark.ts) lalu jalankan [generator miniatur](../engine/ASSET_PIPELINE.md) saat Vite aktif. Pada 10 perjalanan Color Kingdom, peta kembali ke 75 geometri dan 22 tekstur setiap kali. Chrome diuji pada lebar 320–1440 piksel. Perangkat fisik dan tinjauan seni masih terbuka. Tidak ada perubahan API atau database.
+
+21 Desember 2026 · Kamera RoboRules kini sejajar wajah Lumi pada semua close-up. Uji arah kamera mencakup 20 level untuk kemenangan, langkah kurang, keluar papan dan lubang. Perayaan level 2 diperiksa di Chrome desktop dan simulasi ponsel.
+
+21 Desember 2026 · RoboRules menghapus tombol Jeda saat program berjalan dan pembaruan sesi setiap 11 detik. Pilihan level membuka atau memperbarui sesi. Hasil dan bantuan tetap dicatat saat digunakan. Satu Langkah tetap menyediakan Lanjut.
+
+21 Desember 2026 · [RoboRules](../engine/GAME_TEMPLATE.md) mendekatkan kamera saat Lumi jatuh dari papan atau masuk lubang. Lumi kembali dengan wajah murung dan petunjuk sebelum kamera kembali menampilkan papan. Jika langkah kurang, kamera turun sejajar wajah Lumi yang bingung dan menggaruk kepala, lalu kembali ke papan. Uji level 1 dengan 10 kali Maju lalu urungkan satu langkah dan jalankan lagi. Setelah server menerima kemenangan, kamera mendekat sesuai ukuran layar, Lumi mengangkat satu tangan di tengah bintang dan level berikutnya terbuka otomatis. Level 20 tetap menampilkan hasil akhir.
+
+21 Desember 2026 · [Papan RoboRules](http://127.0.0.1:5173/dev/adventure/luna?world=coding-city&stage=robo-rules) memenuhi layar dengan jalur kristal pastel, langit berbintang, toolbar buram dan kartu perintah mengambang. Lumi memakai animasi jalan. Ketika gagal, Lumi menoleh ke pemain dengan ekspresi bingung dan petunjuk sesuai penyebabnya. Simulasi dan progres tetap sama.
+
+21 Desember 2026 · [RoboRules](http://127.0.0.1:5173/dev/adventure/luna?world=coding-city&stage=robo-rules) menampilkan seluruh 20 level dalam satu jalur berkelok tanpa pergantian halaman. Bintang emas menandai level yang telah selesai berdasarkan `roboBest`. Hadiah dan aturan progres tetap sama. Setiap baris berisi lima level di desktop dan dua di layar kecil.
+
+21 Desember 2026 · [Peta Petualangan](http://127.0.0.1:5173/dev/adventure/luna) menampilkan enam pulau dalam satu baris tanpa garis penghubung, bilah gulir atau kontrol kamera. Geser atau gunakan panah untuk memindahkan Lumi sampai ke kedua ujung. Satu klik membuka aktivitas pulau. Mode gerakan terbatas meniadakan lompatan. [Coding City](http://127.0.0.1:5173/dev/adventure/luna?world=coding-city) memakai deretan yang sama. RoboRules langsung membuka pilihan level, tiga game lain masih terkunci.
+
+[Uji RoboRules](http://127.0.0.1:5173/dev/adventure/luna?world=coding-city&stage=robo-rules) · [Laporan 11A](PHASE_11A_REPORT.md) · [QA visual](PHASE_11A_VISUAL_QA.md). D40 membuka 20 level lokal. Lima permainan lain tetap masing-masing tiga level. D10/D11 tetap tertunda. Berhenti sebelum Phase 12.
 
 19 Desember 2026 · [Progres 16 fase](PROGRESS.md#progres-pengembangan-per-fase) · [Laporan 06](PHASE_06_REPORT.md) · [Panduan autentikasi](../architecture/AUTHENTICATION_SYSTEM.md) · [Aturan](../../AGENTS.md). Lanjutkan dari bagian 29–30 setelah izin PO.
 
 ## 1. Ringkasan eksekutif
+
+Kartu kustom menggunakan satu StageCanvas bergantian untuk merender konfigurasi tersimpan dan klip Wave. Kartu contoh lama tetap memakai WebP.
+
+Di [ruang keluarga](http://127.0.0.1:5173/keluarga), akun DEV dengan email terverifikasi dan mode pending_guardian dapat membuat hingga enam desain sendiri. Masukkan nama panggilan, pilih tampilan Lumi dan simpan. Nama dan konfigurasi terikat akun di MariaDB. Masuk dari perangkat lain harus mengakses server yang sama. URL loopback hanya untuk mesin lokal. Progres permainan DEV tetap terpisah di SQLite per sesi. Profil aktif, data anak lain, consent, D10 dan D11 tidak berubah.
+
+Uji 43 kasus PHP termasuk dua sesi akun dan isolasi keluarga. Chrome 8 kasus dengan respons identitas dan desain simulasi, termasuk dua konteks dan tampilan dua karakter berbeda. MariaDB diuji dalam transaksi sintetis yang dibatalkan setelah verifikasi tambah, baca, ubah dan versi. Belum diuji pada dua perangkat fisik.
 
 Beranda publik tetap tersedia tanpa akun. Pendaftaran email, login, pengelolaan sesi, verifikasi dan pemulihan akun orang tua sudah diuji dengan MariaDB. Google tersedia dalam kode. OAuth nyata dan pengantaran email eksternal belum diuji. Data anak tetap terkunci.
 
@@ -50,6 +78,8 @@ Baca tabel ini bersama [roadmap dan kriteria penerimaan](ROADMAP.md). Ketersedia
 **Phase 02**, 16 Desember 2026, adalah fase terakhir yang secara eksplisit dicatat selesai untuk lingkup lokal di [PROGRESS](PROGRESS.md). Implementasi Phase 03–05 sudah ada. Jangan membangunnya ulang atau menganggap persetujuan memulai fase sebagai penerimaan seluruh hasilnya.
 
 ## 7. Fase aktif
+
+**Phase 11 · Enam dunia.** [Peta](http://127.0.0.1:5173/dev/adventure) membuka enam permainan sintetis. Lihat [laporan terbaru](PHASE_11_REPORT.md) untuk perubahan, pengujian, cakupan bukti dan backlog. Hasil fase sebelumnya di bawah adalah riwayat.
 
 **Phase 10 · Kebun Lentera.** [Permainan sintetis](http://127.0.0.1:5173/dev/adventure?world=color-kingdom&stage=kebun-lentera&play=color) memakai API lokal dan berkas SQLite terpisah. Lihat [laporan dan batas bukti](PHASE_10_REPORT.md) untuk status terkini. Catatan sebelumnya bersifat historis.
 
@@ -129,7 +159,7 @@ Gunakan [86 komponen](../design/COMPONENT_LIBRARY.md) di [pustaka UI](../../fron
 
 ## 19. Database dan API
 
-[Migrasi identitas](../../backend/app/Database/Migrations/2026-12-19-000001_CreateParentIdentity.php) telah diterapkan pada `luminova` development yang semula kosong. Terdapat 8 tabel aplikasi dan satu riwayat migrasi, 7 FK aktif ke `parents`, InnoDB dan utf8mb4. Pengujian otomatis menggunakan data sintetis. Pengguna juga mengonfirmasi login manual. Pemeriksaan baca-saja mengonfirmasi sesi terbatas dan email terverifikasi. [Skema](../architecture/DATABASE_SCHEMA.md) · [Kontrak REST](../architecture/API_SPECIFICATION.md) · [Rute CI4](../../backend/app/Config/Routes.php).
+20 Desember 2026 WIB · MariaDB development `luminova` di `10.12.120.58` memiliki 19 tabel. Migrasi 000003 CreateAvatars dan 000004 CreateLearning selesai pada batch 3. Keempat migrasi tercatat. Jangan mengulang migrasi. [Skema](../architecture/DATABASE_SCHEMA.md) · [Kontrak API](../architecture/API_SPECIFICATION.md).
 
 ## 20. Perintah pengembangan
 
@@ -165,7 +195,7 @@ Uji HTTP terpisah menjangkau [health CI4](http://127.0.0.1:8080/api/v1/health), 
 
 **19 Desember · Phase 09.** Peta enam pulau, portal dan pratinjau lulus pengujian sintetis. Jalur lokal berada di [peta demo](http://127.0.0.1:5173/dev/adventure). [Bukti](PHASE_09_REPORT.md).
 
-**19 Desember · Phase 08.** Creator dan penyimpanan sintetis teruji. Migrasi MariaDB menunggu izin. [Laporan, tangkapan layar dan performa](PHASE_08_REPORT.md).
+**19 Desember · Phase 08.** Creator dan penyimpanan sintetis teruji. Migrasi sudah diterapkan 20 Desember 2026. [Laporan, tangkapan layar dan performa](PHASE_08_REPORT.md).
 
 **19 Desember · Phase 07.** Uji E02, E03, E07 sintetis dan empat skenario keluarga di Chrome. Lihat [hasil regresi dan batas](PHASE_07_REPORT.md#pengujian).
 
@@ -234,11 +264,11 @@ Tidak ada hambatan untuk uji akun email lokal. Kredensial OAuth dan SMTP belum d
 
 - **Teguh** meninjau visual, naskah ID/EN, logo final, perangkat minimum, kompromi grafis dan lingkup MVP. Konfirmasikan status penerimaan Phase 03–05 serta bukti QA 01 bila ada di luar repositori.
 - **PO bersama penanggung jawab terkait** meninjau D06–D11, termasuk lingkungan uji dan hak minimum, peningkatan MariaDB, persetujuan wali, retensi data, kurikulum dan validasi pendidikan. Sepakati domain, kebijakan privasi dan syarat penggunaan sebelum publikasi.
-- **Izin terpisah** diperlukan untuk perubahan database aktif, penggunaan data nyata, pembukaan Phase 11, commit, push dan deployment. Persetujuan satu tindakan tidak membuka tindakan lainnya.
+- **Izin terpisah** diperlukan untuk perubahan database aktif, penggunaan data nyata, pembukaan Phase 12, commit, push dan deployment. Persetujuan satu tindakan tidak membuka tindakan lainnya.
 
 ## 29. Rekomendasi langkah berikutnya
 
-**Berhenti setelah Phase 10.** Tinjau [MVP](PHASE_10_REPORT.md). Periksa kembali akses MariaDB, skema dan izin migrasi terpisah 08 dan 10. Jangan menjalankan migrasi massal. Pertahankan D10 dan D11. Phase 11 memerlukan keputusan PO setelah tinjauan.
+**Berhenti setelah Phase 11A.** Ikuti [laporan](PHASE_11_REPORT.md) dan [QA](PHASE_11_VISUAL_QA.md). Tinjau rubrik visual, aksesibilitas dan perangkat fisik. Migrasi 08/10 selesai. Phase 12, D10 dan D11 masih menunggu keputusan tersendiri. Jangan menjalankan migrasi massal.
 
 ## 30. Petunjuk bagi kontributor berikutnya
 
@@ -250,4 +280,4 @@ Tidak ada hambatan untuk uji akun email lokal. Kredensial OAuth dan SMTP belum d
 
 ## 31. Pembaruan terakhir
 
-19 Desember 2026 WIB · Dasar Phase 10 `main@cf0d52b` · **READY WITH LIMITATIONS**. Bukti dan perubahan masih di workspace. Kesiapan serah terima terpisah dari penerimaan rilis.
+19 Desember 2026 WIB · Dasar Phase 11 `main@d424870` · **READY WITH LIMITATIONS**. Bukti dan perubahan masih di workspace. Kesiapan serah terima terpisah dari penerimaan rilis.

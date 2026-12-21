@@ -34,7 +34,10 @@ export function App() {
           ].map((path) => <Route key={path} path={path} element={<Characters />} />)}
         {Studies && <Route path="/dev/character-studies" element={<Studies />} />}
         {import.meta.env.DEV && <Route path="/dev/avatar" element={<Creator />} />}
-        {import.meta.env.DEV && <Route path="/dev/adventure" element={<Adventure />} />}
+        {import.meta.env.DEV &&
+          ['/dev/adventure', '/dev/adventure/:trial'].map((path) => (
+            <Route key={path} path={path} element={<Adventure key={path} />} />
+          ))}
         <Route path="/petualangan" element={<Adventure />} />
         <Route path="/keluarga/karakter/:child" element={<Creator />} />
         <Route path="/keluarga" element={<Family />} />

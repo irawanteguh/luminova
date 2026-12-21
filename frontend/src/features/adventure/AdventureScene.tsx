@@ -1,26 +1,12 @@
 import { useEffect, useState, useRef, useLayoutEffect } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import {
-  Color,
-  Raycaster,
-  Vector2,
-  CylinderGeometry,
-  Group,
-  MeshBasicMaterial,
-  SphereGeometry,
-  TorusGeometry,
-  Vector3,
-  MathUtils,
-} from 'three'
+import walkData from './lumi-walk.clip?raw'
+import { AnimationClip, Color, Raycaster, Vector2, Group, Quaternion, Vector3 } from 'three'
 import { StageCanvas, type RendererState } from '@/engine/rendering/StageCanvas'
 import { supportsWebGL2, type Quality } from '@/engine/rendering/config'
 import { Adaptive } from '@/engine/rendering/profiles'
 import { useExperience, useOnStage, useScene } from '@/engine/animation/experience'
 import { Director, lens } from '@/engine/camera/Director'
-import { mesh, group, batch } from '@/engine/environment/forms'
-import { surface } from '@/engine/materials/library'
-import { token } from '@/design/palette'
-import { Resources } from '@/engine/scene/resources'
 import { AssetShelf, loadPart } from '@/engine/character/assets'
 import { assemble, type Actor } from '@/engine/character/actor'
 import type { Lumi } from '@/engine/character/config'
@@ -29,77 +15,62 @@ import { cast, folder, motions, stage } from '@/features/landing/stage'
 import { SecondaryButton } from '@/components/ui'
 import { lanternScene } from './lanternScene'
 import type { GardenPlay } from './learning'
-import { catalog } from './catalog'
+import { worldScene } from './worldScene'
+import { atlasLandmark } from './atlasLandmark'
+import type { World } from './catalog'
 
-const positions = [
-  [-4.2, 0, 1.3],
-  [0, 0.3, 1.4],
-  [4.2, 0, 1.3],
-  [-4, -0.1, -3.2],
-  [0, 0.15, -3.5],
-  [4, -0.1, -3.2],
-] as const
+import { roboScene } from './roboScene'
+import type { Board } from './robo'
+import { FlatBoard } from './FlatBoard'
+const walk = AnimationClip.parse(JSON.parse(walkData))
+walk.tracks.forEach((track) => track.scale(0.78 / walk.duration))
+walk.resetDuration()
+// Bend the arm in the avatar's frontal plane, relative to the rig's bind pose.
+function scratchPose(hero: Actor) {
+  const { skeleton } = hero
+  const joints = ['Shoulder_R', 'Arm_R', 'Elbow_R', 'Hand_R', 'Head'].map((name) => {
+    const bone = skeleton.getBoneByName(name)!
+    const bind = skeleton.boneInverses[skeleton.bones.indexOf(bone)]!
+    return {
+      bone,
+      rest: bone.quaternion.clone(),
+      axis: new Vector3(0, 0, 1).transformDirection(bind),
+    }
+  })
+  const reach = joints.slice(2, 4).map(({ bone }) => ({ bone, origin: bone.position.clone() }))
+  const target = new Quaternion()
+  return (weight: number, cycle: number) => {
+    // Keep the shoulder anchored while reaching around the oversized head.
+    for (const { bone, origin } of reach)
+      bone.position.copy(origin).multiplyScalar(1 + weight * (0.29 + 0.04 * cycle))
+    if (!weight) return
+    const angles = [
+      -0.78,
+      -1.01 + cycle * 0.085,
+      -0.18 - cycle * 0.05,
+      -0.88 - cycle * 0.23,
+      0.14,
+    ]
+    joints.forEach(({ bone, rest, axis }, i) => {
+      target.setFromAxisAngle(axis, angles[i]!).premultiply(rest)
+      bone.quaternion.slerp(target, weight)
+    })
+  }
+}
 type SceneProps = {
+  jump: { current: number }
+  board: Board | null
+  world?: World
+  atlas?: World
   game: GardenPlay | null
   avatar: Lumi
-  focus: number
   garden: boolean
-  zoom: number
-  yaw: number
-  intro: boolean
   paused: boolean
   reduced: boolean
   lang: string
-  select: (n: number) => void
 }
 type Garden = Awaited<ReturnType<typeof stage>>
 type Pack = Awaited<ReturnType<typeof cast>>
-
-function buildMap(scope: Resources) {
-  const soil = surface('Batu', '#bb96dd')
-  const top = new CylinderGeometry(1.48, 1.53, 0.22, 22)
-  const island = new CylinderGeometry(1.55, 0.38, 0.84, 12)
-  const rings = new TorusGeometry(0.55, 0.065, 8, 36)
-  const spheres = new SphereGeometry(1, 10, 7)
-  const cloud = surface('Plastik lembut', '#ffffff')
-  const clouds = Array.from({ length: 5 }, (_, i) => {
-    const node = group(scope.root, [-7 + i * 3.3, -0.8, -5 + (i % 2) * 7])
-    const puff = batch(node, spheres, cloud, 4)
-    for (let b = 0; b < 4; b++)
-      puff([b * 0.39, 0.1 * Math.sin(b), 0], [0.72, 0.27, 0.34], '#ffffff')
-    return node
-  })
-  const lights = batch(scope.root, spheres, new MeshBasicMaterial({ color: '#fff1bb' }), 90)
-  for (const [i, a] of positions.entries()) {
-    const b = positions[(i + 1) % positions.length]!
-    for (let step = 1; step < 15; step++) {
-      const t = step / 15
-      lights(
-        [
-          MathUtils.lerp(a[0], b[0], t),
-          MathUtils.lerp(a[1], b[1], t) + 0.3 + Math.sin(Math.PI * t) * 0.22,
-          MathUtils.lerp(a[2], b[2], t),
-        ],
-        [0.035, 0.035, 0.035],
-        '#fff1bb',
-      )
-    }
-  }
-  const islands = positions.map((at, index) => {
-    const node = group(scope.root, [...at])
-    const tone = token('color-' + catalog.worlds[index]!.accent)
-    mesh(node, island, soil, [0, -0.48, 0])
-    mesh(node, top, surface('Daun', tone), [0, 0, 0])
-    const glow = new MeshBasicMaterial({ color: tone })
-    mesh(node, rings, surface('Emas'), [0, 0.67, 0])
-    const halo = mesh(node, rings, glow, [0, 0.67, 0.09], [0.86, 0.86, 0.86], false)
-    const trees = batch(node, spheres, surface('Daun', '#ffffff'), 4)
-    for (let i = 0; i < 4; i++)
-      trees([-1 + i * 0.67, 0.34, -0.62], [0.23, 0.46, 0.23], tone, [0, 0, (i - 1.5) * 0.24])
-    return { node, halo, glow }
-  })
-  return { clouds, islands }
-}
 
 function View(
   props: SceneProps & {
@@ -122,12 +93,82 @@ function View(
     () => new AssetShelf((detail, signal) => loadPart(detail, signal, folder)),
   )
   const [anchor] = useState(() => new Group())
-  const [target] = useState(() => new Vector3())
-  const mapCameraRef = useRef(director.camera)
-  const map = useRef<ReturnType<typeof buildMap> | null>(null)
   const activity = useRef<ReturnType<typeof lanternScene> | null>(null)
   const gameCamera = useRef(director.camera)
-  const playing = !!props.game
+  const themed = useRef<ReturnType<typeof worldScene> | null>(null)
+  const arena = props.board?.arena
+  const lastAction = useRef('')
+  const scratch = useRef<ReturnType<typeof scratchPose> | null>(null)
+  const restingArm = useRef<Group['quaternion'] | undefined>(undefined)
+  const viewport = useRef({ width: 1, height: 1, left: 0, top: 0 })
+  const robot = useRef<ReturnType<typeof roboScene> | null>(null)
+  useLayoutEffect(() => {
+    if (!arena) return
+    const board = roboScene(arena)
+    robot.current = board
+    lastAction.current = ''
+    const canvas = gl.domElement
+    const stage = canvas.closest<HTMLElement>('.aw-stage')!
+    const measure = () => {
+      const outer = canvas.getBoundingClientRect(),
+        rect = stage.getBoundingClientRect()
+      if (!rect.width || !rect.height) return
+      viewport.current = {
+        width: rect.width,
+        height: rect.height,
+        left: rect.left - outer.left,
+        top: rect.top - outer.top,
+      }
+      invalidate()
+    }
+    const resize = new ResizeObserver(measure)
+    resize.observe(stage)
+    resize.observe(canvas)
+    measure()
+    return () => {
+      resize.disconnect()
+      board.dispose()
+      robot.current = null
+    }
+  }, [arena, invalidate, gl])
+  const destination = props.atlas?.id
+  const showcase = !!destination
+  const landmark = useRef<ReturnType<typeof atlasLandmark> | null>(null)
+  useLayoutEffect(() => {
+    if (!destination) return
+    const model = atlasLandmark(destination, props.level === 'Rendah')
+    landmark.current = model
+    invalidate()
+    return () => {
+      landmark.current = null
+      model.dispose()
+    }
+  }, [destination, props.level, invalidate])
+  const world = arena || showcase ? undefined : props.world?.id
+  useEffect(() => {
+    const sky: Record<string, string> = {
+      'number-island': '#b5eaff',
+      'alphabet-forest': '#baf1d5',
+      'math-mountain': '#ffe3bc',
+      'coding-city': '#c6c5fc',
+      'logic-land': '#ffd4dc',
+    }
+    scene.background = world ? new Color(sky[world] ?? '#dcdafa') : null
+    invalidate()
+  }, [world, scene, invalidate])
+  const cue = JSON.stringify(props.game?.cue ?? [])
+  useEffect(() => {
+    if (!world || world === 'color-kingdom') return
+    const decor = worldScene(world, JSON.parse(cue), props.level === 'Rendah')
+    themed.current = decor
+    scene.add(decor.root)
+    invalidate()
+    return () => {
+      themed.current = null
+      decor.dispose()
+    }
+  }, [world, scene, cue, invalidate, props.level])
+  const playing = !!props.game && world === 'color-kingdom'
   useEffect(() => {
     if (!playing) return
     const board = lanternScene(props.level === 'Rendah')
@@ -142,18 +183,14 @@ function View(
   const actor = useRef<Actor | null>(null)
   const garden = useRef<Garden | null>(null)
   const [book, setBook] = useState<Pack>()
-  const clock = useRef({ result: '', time: 0, focus: -2, garden: false })
-  const { avatar, level, garden: inside } = props
+  const clock = useRef({ result: '', time: 0, garden: false })
+  const { avatar, level } = props
+  const inside = (props.garden || showcase) && !arena
 
   useEffect(() => {
-    const scope = new Resources()
-    scene.background = new Color('#dcdafa')
-    map.current = buildMap(scope)
-    scene.add(scope.root, anchor)
+    scene.add(anchor)
     return () => {
       anchor.removeFromParent()
-      scope.dispose()
-      map.current = null
       scene.background = null
     }
   }, [scene, anchor])
@@ -180,7 +217,11 @@ function View(
         committed = true
         actor.current?.dispose()
         actor.current = next
-        next.animation.play('Wave', false, 0.2)
+        scratch.current = scratchPose(next)
+        restingArm.current = next.skeleton.getBoneByName('Arm_R')?.quaternion.clone()
+        lastAction.current = ''
+        next.animation.register(walk)
+        next.animation.play(local.current.board ? 'Idle' : 'Wave', !!local.current.board, 0.2)
         anchor.add(next.root)
         gl.domElement.dataset.avatar = [avatar.hair, avatar.outfit, avatar.skin].join('-')
         local.current.ready()
@@ -206,7 +247,7 @@ function View(
   useEffect(() => {
     if (!inside || !book) return
     const controller = new AbortController()
-    void stage(level, book, controller.signal)
+    void stage(level, book, controller.signal, showcase)
       .then((next) => {
         if (controller.signal.aborted) {
           next.scope.dispose()
@@ -226,16 +267,18 @@ function View(
       if (garden.current) {
         garden.current.scope.dispose()
         const canvas = gl.domElement
-        canvas.dataset.gardenReleases = String(Number(canvas.dataset.gardenReleases ?? 0) + 1)
+        const released = showcase ? 'atlasReleases' : 'gardenReleases'
+        canvas.dataset[released] = String(Number(canvas.dataset[released] ?? 0) + 1)
+        delete canvas.dataset.destination
       }
       garden.current = null
       invalidate()
     }
-  }, [inside, book, level, scene, anchor, gl, invalidate])
+  }, [inside, book, level, scene, anchor, gl, invalidate, showcase])
 
   useEffect(() => {
     invalidate()
-  }, [props.focus, props.zoom, props.yaw, props.game, props.paused, invalidate])
+  }, [props.garden, props.game, props.board, props.paused, invalidate])
 
   useEffect(() => {
     const canvas = gl.domElement
@@ -247,11 +290,7 @@ function View(
       vertical = event.clientY
     }
     function up(event: PointerEvent) {
-      if (
-        (local.current.garden && !local.current.game) ||
-        Math.hypot(event.clientX - start, event.clientY - vertical) > 12 ||
-        !map.current
-      )
+      if (!activity.current || Math.hypot(event.clientX - start, event.clientY - vertical) > 12)
         return
       const bounds = canvas.getBoundingClientRect()
       ray.setFromCamera(
@@ -259,7 +298,7 @@ function View(
           ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
           (-(event.clientY - bounds.top) / bounds.height) * 2 + 1,
         ),
-        local.current.game ? gameCamera.current : mapCameraRef.current,
+        gameCamera.current,
       )
       const board = activity.current,
         game = local.current.game
@@ -271,13 +310,7 @@ function View(
             if (option && bulb.visible && ray.intersectObject(bulb, true).length)
               game.choose(option.id)
           })
-        return
       }
-      const items = map.current.islands.map((item) => item.node)
-      let hit = ray.intersectObjects(items, true)[0]?.object
-      while (hit && hit.parent !== items[0]?.parent) hit = hit.parent ?? undefined
-      const found = items.findIndex((item) => item === hit)
-      if (found >= 0) local.current.select(found)
     }
     canvas.addEventListener('pointerdown', down)
     canvas.addEventListener('pointerup', up)
@@ -288,43 +321,140 @@ function View(
   }, [gl])
 
   useFrame(({ size }, delta) => {
-    if (gl.getContext().isContextLost() || !map.current) return
+    if (gl.getContext().isContextLost()) return
     const current = local.current
     const hero = actor.current
-    const inside = current.garden ? garden.current : null
+    const inside = current.garden || current.atlas ? garden.current : null
     const active = current.running && !current.reduced && !current.paused
     const dt = active ? Math.min(delta, 0.06) : 0
     clock.current.time += dt
     const t = clock.current.time
-    const focus = positions[current.focus]
-    const targetAt = focus ?? positions[0]!
     const aspect = size.width / Math.max(1, size.height)
-    const span = aspect < 1 ? 19.8 : 15.6
-    const near = !!focus && !current.intro
-    frame.frame = near
-      ? [targetAt[0] * 0.54, 6.8, span * 0.87, targetAt[0] * 0.64, 0, targetAt[2] * 0.48]
-      : [0, current.intro ? 10 : 8.2, span, 0, -0.02, -0.9]
-    frame.zoom = current.zoom
-    frame.yaw = current.yaw
-    const mapCamera = director.update(frame, aspect, t, dt, !active, false)
-    mapCameraRef.current = mapCamera
-    const room = inside?.update('gate', t, dt, !active, aspect, 1, 0, 0)
-    map.current.islands.forEach(({ node, halo, glow }, index) => {
-      node.visible = !room
-      node.position.y = positions[index]![1] + (active ? Math.sin(t * 0.8 + index) * 0.095 : 0)
-      halo.scale.setScalar(
-        index === current.focus ? 1 + (active ? Math.sin(t * 3) * 0.075 : 0) : 0.78,
+    const board = robot.current
+    if (board && current.board) {
+      const pose = current.board.frame
+      const motion = board.update(
+        pose,
+        viewport.current,
+        size,
+        t,
+        dt,
+        current.reduced || current.paused,
       )
-      glow.opacity = index === current.focus || index === 0 ? 1 : 0.48
-      glow.transparent = true
-    })
-    map.current.clouds.forEach((cloud, index) => {
-      cloud.visible = !room
-      cloud.position.x = -7 + index * 3.3 + (active ? Math.sin(t * 0.24 + index) * 0.8 : 0)
-    })
-    const mapRoot = map.current.islands[0]?.node.parent
-    if (mapRoot) mapRoot.visible = !room
-    if (room) room.portal.visible = !current.game
+      if (current.board.feedback) {
+        const bubble = gl.domElement
+          .closest('.aw-canvas')
+          ?.querySelector<HTMLElement>('.rr-speech')
+        if (bubble) {
+          bubble.hidden = !motion.faceReady
+          if (motion.faceReady) {
+            const area = viewport.current
+            const margin = bubble.offsetWidth / 2 + 12
+            const left = Math.max(
+              area.left + margin,
+              Math.min(motion.x, area.left + area.width - margin),
+            )
+            const aboveSpace = motion.y - area.top - 20
+            const belowSpace = area.top + area.height - motion.feet - 12
+            const below = aboveSpace < bubble.offsetHeight && belowSpace > aboveSpace
+            bubble.dataset.below = String(below)
+            bubble.style.left = left + 'px'
+            bubble.style.top =
+              (below
+                ? motion.feet + 12
+                : Math.max(motion.y, area.top + 20 + bubble.offsetHeight)) + 'px'
+            bubble.style.setProperty(
+              '--tail',
+              Math.max(
+                16,
+                Math.min(bubble.offsetWidth - 16, motion.x - left + bubble.offsetWidth / 2),
+              ) + 'px',
+            )
+          }
+        }
+      }
+      if (hero) {
+        if (hero.root.parent !== board.pawn) board.pawn.add(hero.root)
+        hero.root.rotation.y = 0
+        hero.root.scale.setScalar(0.75)
+        const action = motion.falling
+          ? 'Fall'
+          : motion.fell
+            ? 'Idle'
+            : motion.moving
+              ? 'Walk'
+              : motion.puzzled
+                ? 'Thinking'
+                : pose.reason === 'win'
+                  ? 'Cheer'
+                  : 'Idle'
+        if (
+          lastAction.current !== action ||
+          (action === 'Walk' && hero.animation.current !== 'Walk')
+        ) {
+          lastAction.current = action
+          gl.domElement.dataset.roboAction = action
+          const clip =
+            action === 'Fall'
+              ? 'Cheer'
+              : action === 'Thinking' && pose.reason === 'short'
+                ? 'Idle'
+                : action
+          if (active) hero.animation.play(clip, action === 'Walk' || action === 'Idle', 0.11)
+          else hero.animation.pose(clip)
+        }
+        hero.frame(
+          t,
+          motion.falling ? dt * 2 : dt,
+          current.avatar,
+          {
+            expression: motion.fell
+              ? 'Murung'
+              : motion.puzzled
+                ? 'Bingung'
+                : pose.reason === 'win'
+                  ? 'Merayakan'
+                  : 'Senang',
+            intensity: motion.fell || motion.portrait ? 1 : 0.7,
+            viseme: motion.portrait ? 'U' : 'Diam',
+            gaze: 'Kamera',
+            blink: active,
+          },
+          !active,
+          0,
+          0,
+          0,
+          false,
+        )
+        scratch.current?.(motion.portrait, motion.scratch)
+        if (action === 'Cheer' && restingArm.current)
+          hero.skeleton.getBoneByName('Arm_R')?.quaternion.slerp(restingArm.current, 0.96)
+      }
+      gl.render(board.scene, board.camera)
+      gl.domElement.dataset.adventureScene = 'robo'
+      return
+    }
+    frame.frame = [0, 1.78, 5.95, 0, 1.65, 0]
+    const lift = active && current.atlas ? current.jump.current : 0
+    anchor.position.y = lift * 0.88
+    anchor.rotation.z = lift * -0.105
+    const portrait = director.update(frame, aspect, t, dt, true, false)
+    const room = inside?.update(current.garden ? 'gate' : 'island', t, dt, !active, aspect, 1, 0, 0)
+    if (room) room.portal.visible = !current.game && !themed.current
+    if (room && inside && landmark.current) {
+      const model = landmark.current
+      if (model.root.parent !== inside.island) model.place(inside.island, inside.palette)
+      model.root.scale.setScalar(1 - lift * 0.12)
+      model.animate(t)
+      room.anchor.position.y = 0.11 + lift * 0.87
+      room.anchor.rotation.z = -lift * 0.11
+      gl.domElement.dataset.destination = current.atlas?.id ?? ''
+      gl.domElement.dataset.lift = String(lift)
+    }
+    if (themed.current) {
+      themed.current.root.visible = !!room
+      if (room) themed.current.update(room.camera, current.game, t, active)
+    }
     if (activity.current) {
       activity.current.root.visible = !!room && !!current.game
       if (room && current.game) {
@@ -341,14 +471,10 @@ function View(
       }
       const parent = room?.anchor ?? anchor
       if (hero.root.parent !== parent) parent.add(hero.root)
-      hero.root.scale.setScalar(room ? 1 : 0.53)
-      target.set(targetAt[0] + 0.56, targetAt[1] + 0.19, targetAt[2] + 0.42)
-      if (dt) anchor.position.lerp(target, Math.min(1, dt * 6))
-      else anchor.position.copy(target)
-      hero.root.rotation.y = room ? room.turn : (targetAt[0] - anchor.position.x) * 0.45 + 0.28
-      if (clock.current.focus !== current.focus || clock.current.garden !== !!room) {
-        if (active) hero.animation.play(room ? 'Cheer' : 'Thinking', false, 0.22)
-        clock.current.focus = current.focus
+      hero.root.scale.setScalar(1)
+      hero.root.rotation.y = room ? room.turn : 0
+      if (clock.current.garden !== !!room) {
+        if (active) hero.animation.play(room ? 'Cheer' : 'Idle', false, 0.22)
         clock.current.garden = !!room
       }
       hero.frame(
@@ -374,8 +500,8 @@ function View(
         false,
       )
     }
-    gl.render(scene, room?.camera ?? mapCamera)
-    gl.domElement.dataset.adventureScene = room ? 'garden' : 'map'
+    gl.render(scene, room?.camera ?? portrait)
+    gl.domElement.dataset.adventureScene = room && current.garden ? 'garden' : 'map'
     gl.domElement.dataset.resourceCount =
       gl.info.memory.geometries + ':' + gl.info.memory.textures
     const sample = meter.sample(gl, active, 0, 0, current.level)
@@ -405,33 +531,14 @@ export default function AdventureScene(props: SceneProps) {
   const [broken, fail] = useState(false)
   const [attempt, retry] = useState(0)
   const en = props.lang === 'en'
-  const down = useRef<number | null>(null)
   const bad = !supported || broken || ['error', 'lost', 'off'].includes(state)
   return (
     <div className="aw-view">
-      <div
-        ref={ref}
-        className="aw-canvas"
-        onPointerDown={(event) => {
-          down.current = event.clientX
-        }}
-        onPointerCancel={() => {
-          down.current = null
-        }}
-        onPointerUp={(event) => {
-          const start = down.current
-          down.current = null
-          if (start !== null && !props.garden && Math.abs(event.clientX - start) > 36) {
-            props.select(
-              (props.focus + 6 + (event.clientX < start ? 1 : -1) + (props.focus < 0 ? 1 : 0)) %
-                6,
-            )
-          }
-        }}
-      >
+      <div ref={ref} className="aw-canvas" data-overview={props.atlas && !props.garden ? true : undefined}>
         {supported && state !== 'off' && state !== 'error' && (
           <StageCanvas
             key={attempt}
+            defaultLights={!props.atlas}
             level={level}
             state={state}
             report={report}
@@ -450,26 +557,47 @@ export default function AdventureScene(props: SceneProps) {
             />
           </StageCanvas>
         )}
-        {(bad || !ready) && (
-          <img
-            src={props.garden ? '/adventure/world-0.webp' : '/adventure/arrival.webp'}
-            alt=""
-          />
+        {props.board?.feedback && !bad && ready && (
+          <div
+            className="rr-speech"
+            data-recovery={['short', 'edge', 'hole'].includes(props.board.frame.reason)}
+            hidden
+            role={props.board.frame.reason === 'win' ? 'status' : undefined}
+            aria-hidden={props.board.frame.reason !== 'win'}
+          >
+            <b aria-hidden="true">{props.board.frame.reason === 'win' ? '★' : '?'}</b>
+            <span>{props.board.feedback}</span>
+          </div>
+        )}
+        {props.board && (bad || !ready) ? (
+          <>
+            <FlatBoard board={props.board} lang={props.lang} />
+            {props.board.frame.reason === 'win' && props.board.feedback && (
+              <p role="status">{props.board.feedback}</p>
+            )}
+          </>
+        ) : (
+          (props.atlas || props.garden) &&
+          (bad || !ready) && <img src={(props.atlas ?? props.world)?.poster} alt="" />
         )}
       </div>
-      {!ready && !bad && (
+      {props.garden && !ready && !bad && (
         <p role="status">{en ? 'Loading Lumi and the map…' : 'Memuat Lumi dan peta…'}</p>
       )}
-      {bad && (
+      {bad && !props.board && (
         <div className="aw-row">
           <p role="status">
-            {props.game
+            {props.game?.kind
               ? en
-                ? '3D unavailable. Use the lights below.'
-                : '3D tidak tersedia. Gunakan pilihan cahaya di bawah.'
-              : en
-                ? '3D preview unavailable. Continue with the world cards.'
-                : 'Pratinjau 3D tidak tersedia. Lanjutkan melalui kartu dunia.'}
+                ? '3D unavailable. Use the activity below.'
+                : '3D tidak tersedia. Gunakan aktivitas di bawah.'
+              : props.game
+                ? en
+                  ? '3D unavailable. Use the lights below.'
+                  : '3D tidak tersedia. Gunakan pilihan cahaya di bawah.'
+                : en
+                  ? '3D preview unavailable. Continue with the world cards.'
+                  : 'Pratinjau 3D tidak tersedia. Lanjutkan melalui kartu dunia.'}
           </p>
           <SecondaryButton
             onClick={() => {

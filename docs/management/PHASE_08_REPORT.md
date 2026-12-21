@@ -24,7 +24,7 @@ Katalog memuat 66 kombinasi bagian pakaian, rambut, sepatu dan aksesori. Satu ko
 
 Migrasi aditif [CreateAvatars](../../backend/app/Database/Migrations/2026-12-19-000003_CreateAvatars.php) menyiapkan `avatars.child_id` sebagai PK dan FK ke `children`, satu konfigurasi per profil. Metadata MariaDB development mengonfirmasi tipe induk `BIGINT UNSIGNED` dan InnoDB. Jalur simpan memakai transaksi keluarga existing, ETag dan If-Match. Versi lama yang tidak kompatibel tetap tersimpan sampai pengguna menyimpan konfigurasi pengganti. Worker penghapusan sintetis membersihkan baris avatar.
 
-Migrasi avatar **menunggu izin eksekusi di MariaDB development**. Pemeriksaan baca-saja menemukan migrasi terakhir Phase 07 batch 2, tabel `children` dan tidak menemukan tabel `avatars`. Penyimpanan dan pembukaan ulang database dibuktikan memakai SQLite sintetis.
+20 Desember 2026 WIB · MariaDB development `luminova` di `10.12.120.58` memiliki 19 tabel. Migrasi 000003 CreateAvatars dan 000004 CreateLearning selesai pada batch 3. Keempat migrasi tercatat. Jangan mengulang migrasi.
 
 ## Berkas utama
 

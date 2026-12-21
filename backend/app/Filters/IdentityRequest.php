@@ -26,6 +26,14 @@ final class IdentityRequest implements FilterInterface
             return ApiResponse::error($response, 400);
         }
 
+        if (str_ends_with($request->getUri()->getPath(), '/attempts')) {
+            // Associative decoding in the controllers would turn {"0":"M"} into a list.
+            $body = json_decode((string) $request->getBody(), false, 5);
+            if (!is_object($body) || !is_object($body->answer ?? null)
+                || (property_exists($body->answer,'program') && !is_array($body->answer->program))) {
+                return ApiResponse::error($this->response,400);
+            }
+        }
         $throttler = service('throttler');
         $route = $request->getUri()->getPath();
         $family = preg_match('~/(children|consents|deletions|auth/guardian|family)(/|$)~', $route);

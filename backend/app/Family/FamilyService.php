@@ -40,7 +40,9 @@ final class FamilyService
     {
         $handle = $this->browser->get('family_handle');
         $this->require(is_string($handle), 401);
-        $this->require($this->verifier !== null && ENVIRONMENT === 'testing');
+        $design = in_array($action,['design-list','design-view','design-create','design-edit'],true);
+        $this->require($design ? in_array(ENVIRONMENT,['development','testing'],true)
+            : ($this->verifier !== null && ENVIRONMENT === 'testing'));
         $this->now = time();
         $this->rotate = null;
         $digest = hash('sha256', $handle);
@@ -55,17 +57,25 @@ final class FamilyService
             if ($this->db->DBDriver === 'MySQLi') {
                 $this->db->query('SELECT id FROM parents WHERE id = ? FOR UPDATE', [$this->parent])->getRow();
             }
-            $row = $this->db->table('family_sessions s')->select('s.*, p.verified_at')
+            $row = $this->db->table('family_sessions s')->select('s.*, p.verified_at, p.status AS account_status')
                 ->join('parents p', 'p.id=s.parent_id')->where('s.parent_id', $this->parent)
                 ->where('s.session_digest', $digest)->where('s.revoked_at', null)->where('p.status', 'active')
                 ->where('s.expires_at >', $this->date())->where('s.last_seen_at >', $this->date(-IdentityRepository::IDLE))
                 ->get()->getRowArray();
             $this->require($row !== null, 401);
             $this->require($row['verified_at'] !== null);
+            if ($row['mode'] !== 'child') {
+                (new IdentityRepository($this->db))->recordActivity($digest, $row, $this->now);
+            }
             $this->session = $row;
-            $entry = $this->history()->get(1)->getRowArray();
-            $this->consent = ($entry['action'] ?? '') === 'grant' && $entry['policy_version'] === self::POLICY;
-            $result = $this->dispatch($action, $input, $id, $key, $etag, $world);
+            if ($design) {
+                $this->require($row['mode'] === 'pending_guardian');
+                $result = (new DesignProfiles($this->db,$this->parent))->execute($action,$input,$id,$key,$etag);
+            } else {
+                $entry = $this->history()->get(1)->getRowArray();
+                $this->consent = ($entry['action'] ?? '') === 'grant' && $entry['policy_version'] === self::POLICY;
+                $result = $this->dispatch($action, $input, $id, $key, $etag, $world);
+            }
             if (!$this->db->transStatus() || !$this->db->transCommit()) {
                 throw new RuntimeException();
             }

@@ -21,7 +21,7 @@ final class FamilyController extends BaseController
             }
             $read = $this->request->getMethod() === 'GET';
             $body = $read ? '{}' : trim((string) $this->request->getBody());
-            $input = json_decode($body, true, 4);
+            $input = json_decode($body, true, 5);
             if ($this->request->getGet() !== [] || !is_array($input) || !str_starts_with($body, '{')) {
                 return ApiResponse::error($this->response, 400);
             }
@@ -38,7 +38,7 @@ final class FamilyController extends BaseController
                 $this->response->setHeader('ETag', '"' . $version . '"');
             }
             return ApiResponse::ok($this->response, $data)->setStatusCode(match ($action) {
-                'create' => 201, 'delete' => 202, default => 200,
+                'create', 'design-create' => 201, 'delete' => 202, default => 200,
             });
         } catch (DomainException $error) {
             return ApiResponse::error($this->response, $error->getCode() ?: 403);

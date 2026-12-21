@@ -129,7 +129,7 @@ final readonly class IdentityRepository
     public function active(string $digest, int $now): ?array
     {
         $row = $this->db->table('family_sessions s')
-            ->select('s.parent_id, s.mode, s.expires_at, s.auth_at, p.email, p.verified_at, g.subject, c.id AS credential_id')
+            ->select('s.parent_id, s.mode, s.expires_at, s.auth_at, p.status AS account_status, p.email, p.verified_at, g.subject, c.id AS credential_id')
             ->join('parents p', 'p.id = s.parent_id')
             ->join('parent_credentials c', 'c.parent_id = p.id', 'left')
             ->join('parent_identities g', 'g.parent_id = p.id AND g.issuer = ' . $this->db->escape(GoogleIdentity::ISSUER), 'left')
@@ -138,11 +138,24 @@ final readonly class IdentityRepository
             ->where('s.last_seen_at >', self::utc($now - self::IDLE))
             ->where('s.expires_at >', self::utc($now))->get(1)->getRowArray();
         if ($row !== null) {
-            $this->write($this->db->table('family_sessions')
-                ->where('session_digest', $digest)->where('revoked_at', null)
-                ->update(['last_seen_at' => self::utc($now)]));
+            $row['expires_at'] = $this->recordActivity($digest, $row, $now);
         }
         return $row;
+    }
+
+    public function recordActivity(string $digest, array $session, int $now): string
+    {
+        $date = self::utc($now);
+        $expiry = $session['expires_at'];
+        if ($session['account_status'] === 'active' && $session['mode'] !== 'child') {
+            $expiry = max($expiry, self::utc($now + self::LIFETIME));
+        }
+        $this->write($this->db->table('family_sessions')
+            ->where('session_digest', $digest)->where('revoked_at', null)
+            ->where('last_seen_at >', self::utc($now - self::IDLE))
+            ->where('last_seen_at <=', $date)->where('expires_at >', $date)
+            ->update(['last_seen_at' => $date, 'expires_at' => $expiry]));
+        return $expiry;
     }
 
     public function revoke(string $digest, int $now): void

@@ -35,12 +35,14 @@ export function StageCanvas({
   report,
   state,
   stage,
+  defaultLights = !stage,
 }: {
   children: ReactNode
   level: Quality
   playing: boolean
   report: (s: RendererState) => void
   state: RendererState
+  defaultLights?: boolean
   stage?: { pixelRatio: number; antialias: boolean; transparent: boolean }
 }) {
   const [colors] = useState(() => [token('light-key'), token('light-rim')])
@@ -64,7 +66,7 @@ export function StageCanvas({
         frameloop={playing && state !== 'lost' ? 'always' : 'demand'}
       >
         <ContextMonitor report={report} />
-        {!stage && (
+        {defaultLights && (
           <>
             <ambientLight intensity={light.ambient} />
             <directionalLight position={[3, 5, 4]} color={colors[0]} intensity={light.key} />

@@ -1,0 +1,100 @@
+.lv-trail {
+  --stop: clamp(6.25rem, 9.45vw, 8.1rem);
+  position: relative;
+  isolation: isolate;
+}
+.lv-trail > svg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  stroke: #9b94df;
+  stroke-width: 4;
+  pointer-events: none;
+}
+.lv-trail ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lv-trail button {
+  display: inline-grid;
+  width: 100%;
+  justify-items: center;
+  align-content: start;
+  gap: 0.65rem;
+  color: var(--color-midnight);
+  padding-inline: 0.375rem;
+  font: 560 clamp(0.94rem, 1.23vw, 1.09rem)/1.17 var(--font-display);
+  text-wrap: balance;
+  border-radius: var(--radius-control);
+}
+.lv-stop {
+  display: block;
+  position: relative;
+  width: var(--stop);
+  aspect-ratio: 1;
+  isolation: isolate;
+}
+.lv-stop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 0.42rem 0.38rem #5c43852b);
+}
+.lv-stop b {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  bottom: -0.28rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1.87em;
+  height: 1.87em;
+  line-height: 1;
+  border: 0.15em solid white;
+  color: white;
+  font-weight: 610;
+  background: var(--color-midnight);
+  box-shadow: 0 0.15rem 0.35rem #312b6229;
+  border-radius: 50%;
+}
+.lv-trail button:is([aria-current='step'], [aria-pressed='true']) {
+  color: var(--color-violet);
+}
+.lv-trail button:is([aria-current='step'], [aria-pressed='true']) b {
+  background: var(--color-violet);
+}
+@media (forced-colors: active) {
+  .lv-trail button:is([aria-current='step'], [aria-pressed='true']) {
+    text-decoration: underline;
+  }
+}
+
+/* Keep the dotted line behind opaque platforms, including locked destinations. */
+.lv-trail button:disabled {
+  opacity: 1;
+}
+.rr-map,
+.la-path {
+  position: relative;
+  isolation: isolate;
+}
+.rr-map::before,
+.la-path::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 7rem 4.5rem at 0 12%, #ffffff78 70%, transparent 72%),
+    radial-gradient(ellipse 5.5rem 3rem at 6% 14.5%, #ffffff52 70%, transparent 72%),
+    radial-gradient(ellipse 7rem 4.5rem at 100% 41%, #ffffff98 70%, transparent 72%),
+    radial-gradient(ellipse 6rem 3rem at 95% 43%, #ffffff72 70%, transparent 72%),
+    radial-gradient(ellipse 18vw 9rem at 6% 104%, #ffffff9c 70%, transparent 71%),
+    radial-gradient(ellipse 14vw 6rem at 22% 105%, #ffffff9c 70%, transparent 71%),
+    radial-gradient(ellipse 20vw 9rem at 96% 105%, #ffffff91 70%, transparent 71%);
+}

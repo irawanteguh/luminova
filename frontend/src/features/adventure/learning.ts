@@ -6,19 +6,27 @@ export const lights = {
   sun: ['#ffca28', 'Kuning', 'Yellow', '★'],
 } as const
 export type Tone = keyof typeof lights
+export type PuzzleKind = 'count' | 'letter' | 'shape' | 'robot' | 'pattern'
 export type Challenge = {
+  arena?: import('./robo').Arena
+  kind?: PuzzleKind
+  cue?: (string | number)[]
+  slots?: number
+  draft?: string[]
+  period?: number
   id: string
   levelId: number
-  target: Tone
-  options: { id: string; ref: Tone }[]
+  target?: Tone
+  options: { id: string; ref: string }[]
   hint: 'repeat' | 'compare' | 'example' | null
   sequence: number
-  taskMode: 'symbol' | 'color'
+  taskMode: 'symbol' | 'color' | 'visual'
 }
 export type Snapshot = {
   id: string
   version: number
   stageVersion: string
+  best: number
   checkpoint: number
   status: 'active' | 'paused' | 'completed' | 'expired' | 'abandoned'
   outcome: 'correct' | 'retry' | 'hint' | null
@@ -26,12 +34,14 @@ export type Snapshot = {
   newStar: boolean
   challenge: Challenge | null
   replayed?: boolean
-  taskMode: 'symbol' | 'color'
+  taskMode: 'symbol' | 'color' | 'visual'
 }
 export type GardenPlay = {
   target: Tone
   options: Challenge['options']
   selected: string
+  kind?: PuzzleKind
+  cue?: (string | number)[]
   result: string
   choose: (id: string) => void
   submit: () => void
@@ -45,6 +55,11 @@ export function learningClient(child: string, demo: boolean) {
     return (await response.json()).data
   }
   return {
+    async overview(): Promise<
+      { id?: string; roboBest: number; retired?: boolean } & Partial<Snapshot>
+    > {
+      return read(base + '/current')
+    },
     async current(id = 'current'): Promise<Snapshot | null> {
       const data = await read(base + '/' + id)
       return data.id ? data : null

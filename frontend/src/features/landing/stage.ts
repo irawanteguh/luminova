@@ -1,6 +1,7 @@
 import { Vector3, Group } from 'three'
 import { Resources } from '@/engine/scene/resources'
 import { defaults } from '@/engine/scene/options'
+import { gardenPalette } from '@/engine/environment/garden'
 import { spark } from '@/engine/environment/spark'
 import { shaders } from '@/engine/shaders/magic'
 import { rig } from '@/engine/lighting/rig'
@@ -40,6 +41,7 @@ export async function stage(
   level: Quality,
   catalog: Awaited<ReturnType<typeof cast>>,
   signal: AbortSignal,
+  atlas = false,
 ) {
   const scope = new Resources(),
     profile = profiles[level]
@@ -52,6 +54,7 @@ export async function stage(
     scope.finally(() => world.dispose())
     const options = defaults('environment'),
       bank = shaders(world, profile.detail, false)
+    const palette = atlas ? gardenPalette() : undefined
     const content = spark(
       world,
       options,
@@ -62,11 +65,13 @@ export async function stage(
         clone: () => world.borrow(source.clone(true)),
       },
       true,
+      palette,
     )
     const island = content.zones.find((z) => z.action === 'island')!.object
     const portal = content.zones.find((z) => z.action === 'portal')!.object
     const stars = content.zones.filter((z) => z.action === 'star')
-    const hero = group(island, [0.78, 0.13, 2.61])
+    const hero = group(island, atlas ? [0.32, 0.11, 2.43] : [0.78, 0.13, 2.61])
+    if (atlas) portal.rotation.y = -0.13
     const shade = contacts(world, profile.texture)
     shade(hero, [0, 0.002, 0], 1.92, 0.94)
     const studio = new Group()
@@ -123,23 +128,41 @@ export async function stage(
               0.52 + 0.22 * k,
               0,
             ]
+      if (atlas && place === 'island') {
+        // Fit the entire floating base and canopy. Director adds portrait framing below 0.68.
+        const fit = Math.max(1, 1.07 / Math.max(aspect, 0.68))
+        view.frame = [0.52, 4.35 * fit, 12.6 * fit, 0.06, 0.48, 0.42]
+      } else if (atlas) {
+        const retreat = Math.max(1.09, 0.96 / Math.max(aspect, 0.68))
+        view.frame = [0.52, 3.35 * retreat, 8.35 * retreat, 0.06, 1.17, 0.42]
+      }
       view.yaw = x * 0.03
       view.pitch = y * 0.115
-      if (change) director.reset()
+      if (change && !atlas) director.reset()
       const camera = director.update(view, aspect, t, dt, still, false)
-      opts.look = portrait ? 'Character Studio' : end ? 'Dreamy Twilight' : 'Magical Morning'
+      opts.look = portrait
+        ? 'Character Studio'
+        : end && !atlas
+          ? 'Dreamy Twilight'
+          : 'Magical Morning'
       lights(opts, t)
       bank.update(t, level === 'Rendah' ? 0.53 : 0.85)
       if (!portrait) {
         const f: Frame = { t, dt, still, film: false, camera, options }
         content.update(f)
-        portal.position.x = 0.93
+        portal.position.x = atlas ? 1.31 : 0.93
         portal.position.y = 1.53
         portal.scale.setScalar(0.94)
         stars[2]!.object.position.set(-0.35, 1.49 + Math.sin(t * 1.82) * 0.08, 3.22)
         stars[1]!.object.position.x = 2.66
         stars[1]!.object.position.y = 1.33 + Math.sin(t * 1.34) * 0.09
-        hero.scale.setScalar(end ? 1.08 : 1.32)
+        hero.scale.setScalar(atlas ? (aspect < 0.85 ? 1.4 : 1.17) : end ? 1.08 : 1.32)
+        if (atlas) {
+          stars[0]!.object.position.set(-3.18, 2.17 + 0.07 * Math.sin(t * 1.4), 0.8)
+          stars[1]!.object.position.x = 3.03
+          stars[1]!.object.position.y += 0.32
+          stars[2]!.object.position.set(-0.87, 0.91 + 0.07 * Math.sin(t * 1.9), 2.26)
+        }
       }
       const anchor = portrait ? stand : hero
       anchor.getWorldPosition(look)
@@ -148,6 +171,8 @@ export async function stage(
     }
     return {
       scope,
+      island,
+      palette,
       update,
       shadow: profile.shadow,
       activate: (t: number) => content.act?.('portal', t),

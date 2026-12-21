@@ -324,7 +324,7 @@ final class FamilyTest extends CIUnitTestCase
         $this->familyAction('activate', id: $first['id']);
         $worlds = $this->familyAction('worlds', id: $first['id'])['worlds'];
         self::assertCount(6, $worlds);
-        self::assertSame(['available', 'coming_soon', 'coming_soon', 'coming_soon', 'coming_soon', 'coming_soon'],
+        self::assertSame(array_fill(0,6,'available'),
             array_column($worlds, 'status'));
         foreach ([$outside, $sibling] as $other) {
             $this->blocked(404, fn () => $this->familyAction('worlds', id: $other['id']));
@@ -338,7 +338,7 @@ final class FamilyTest extends CIUnitTestCase
         $response = $this->withSession()->get('/api/v1/children/' . $first['id'] . '/worlds/color-kingdom/stages');
         $response->assertStatus(200);
         self::assertSame('kebun-lentera', json_decode($response->getJSON(),true)['data']['stages'][0]['id']);
-        $this->blocked(403, fn () => $this->family->execute('stages', id: $first['id'], world: 'number-island'));
+        self::assertSame('dermaga-buah',$this->family->execute('stages', id:$first['id'], world:'number-island')['stages'][0]['id']);
         $this->blocked(404, fn () => $this->family->execute('stages', id: $first['id'], world: 'unknown'));
         $this->familyDb->table('child_settings')->update(['limit_seconds'=>1]);
         $this->familyDb->table('children')->where('public_id',$first['id'])->update(['used_seconds'=>1]);
@@ -367,6 +367,189 @@ final class FamilyTest extends CIUnitTestCase
         self::assertSame(0,$this->familyDb->table('learning_sessions')->countAllResults());
         $this->useFamily('b');
         self::assertCount(2,$this->familyAction('list')['profiles']);
+    }
+
+    public function testE09InvalidStagesAndPrograms(): void
+    {
+        $stage = ['id'=>'one','version'=>'1','prerequisites'=>['two']];
+        $this->blocked(409,fn()=>\App\Adventure\WorldCatalog::validate([$stage]));
+        $this->blocked(409,fn()=>\App\Adventure\WorldCatalog::validate([$stage,
+            ['id'=>'two','version'=>'2','prerequisites'=>['one']]]));
+        $view = \App\Learning\Puzzle::generate(['robot'],3,2,1);
+        $this->blocked(409,fn()=>\App\Learning\Puzzle::validate(['cue'=>[6,0,4,5]]+$view));
+        foreach ([array_fill(0,4,'piece-1'),[['piece-0'],'piece-2','piece-1'],['unknown','piece-1','piece-2']] as $bad) {
+            $this->blocked(422,fn()=>\App\Learning\Puzzle::evaluate($view,['pieces'=>$bad]));
+        }
+        $this->blocked(409,fn()=>\App\Learning\Puzzle::generate(['pattern'],'XYZ',0,1));
+        $tiles = \App\Learning\Puzzle::generate(['pattern'],'AB',0,1);
+        $tiles['cue'][2] = $tiles['cue'][1];
+        $this->blocked(409,fn()=>\App\Learning\Puzzle::validate($tiles));
+    }
+
+    public function testPracticeProgressUsesProfileInsteadOfBrowserSession(): void
+    {
+        $config = config(Database::class)->tests;
+        $config['DBPrefix'] = '';
+        $db = Database::connect($config,false);
+        try {
+            $db->query('CREATE TABLE children(id INTEGER PRIMARY KEY)');
+            $controller = new \App\Controllers\Api\V1\PracticeController();
+            $resolve = new ReflectionMethod($controller, 'practiceChild');
+            $profile = str_repeat('a',32);
+            $other = str_repeat('b',32);
+            $legacy = 101;
+            session()->set('synthetic_lantern_'.$profile,$legacy);
+            self::assertSame($legacy,$resolve->invoke($controller,$db,$profile,true));
+            session()->remove('synthetic_lantern_'.$profile);
+            self::assertSame($legacy,$resolve->invoke($controller,$db,$profile,true));
+            $newChild = $resolve->invoke($controller,$db,$other,true);
+            self::assertNotSame($legacy,$newChild);
+            self::assertSame($newChild,$resolve->invoke($controller,$db,$other,true));
+        } finally {
+            $db->close();
+        }
+    }
+
+    public function testDesignSyncAcrossSessions(): void
+    {
+        $identity = new IdentityRepository($this->familyDb);
+        $login = static function(string $subject) use ($identity) {
+            $handle = bin2hex(random_bytes(32));
+            $identity->issue($subject,null,hash('sha256',$handle),time(),$subject.'@example.test');
+            session()->set('family_handle',$handle);
+            return $handle;
+        };
+        $first = $login('preview-one');
+        $avatar = ['schema'=>1,'base'=>'base-0','body'=>1,'skin'=>3,'face'=>1,'eye'=>0,'eyeColor'=>1,
+            'brow'=>1,'hair'=>2,'hairColor'=>0,'outfit'=>0,'fabric'=>1,'shoes'=>0,'shoeColor'=>2,
+            'trim'=>[3],'trimColor'=>1,'cheeks'=>0.3,'chin'=>0,'spacing'=>0,'nose'=>0,'lips'=>0,'freckles'=>true];
+        $input = ['alias'=>'Nova','manifestVersion'=>'lumi-public-1','rigVersion'=>'hero-v1','selections'=>$avatar];
+        $key = bin2hex(random_bytes(16));
+        $this->blocked(422,fn()=>$this->familyAction('design-create',$input+['age'=>6],key:$key));
+        self::assertSame([],$this->familyAction('design-list')['profiles']);
+        $p = $this->familyAction('design-create',$input,key:$key);
+        self::assertSame($p,$this->familyAction('design-create',$input,key:$key));
+        $second = $login('preview-one');
+        self::assertNotSame($first,$second);
+        self::assertSame($p,$this->familyAction('design-view',id:$p['id']));
+        $input['alias'] = 'Awan';
+        $input['selections']['hair'] = 0;
+        $edited = $this->familyAction('design-edit',$input,$p['id'],tag:'"1"');
+        self::assertSame(2,$edited['version']);
+        $this->blocked(412,fn()=>$this->familyAction('design-edit',$input,$p['id'],tag:'"1"'));
+        $login('preview-two');
+        self::assertSame([],$this->familyAction('design-list')['profiles']);
+        $this->blocked(404,fn()=>$this->familyAction('design-view',id:$p['id']));
+        $this->blocked(404,fn()=>$this->familyAction('design-edit',$input,$p['id'],tag:'"2"'));
+        session()->set('family_handle',$first);
+        self::assertSame($edited,$this->familyAction('design-list')['profiles'][0]);
+        $this->blocked(403,fn()=>$this->familyAction('list'));
+    }
+
+    public function testRoboAccessAndLegacySession(): void
+    {
+        $id = $this->profiles['a'][0]['id'];
+        $this->familyAction('activate',id:$id);
+        $start = fn(array $input)=>$this->familyAction('learn-start',$input,$id,bin2hex(random_bytes(16)));
+        foreach (['robot-1','eco-pipeline-soon','laser-bounce-soon','scale-balance-soon'] as $version) {
+            $this->blocked(410,fn()=>$start(['stageVersionId'=>$version]));
+        }
+        $input = ['stageVersionId'=>'robo-rules-1'];
+        foreach ([0,1,20,'1',null] as $level) {
+            $this->blocked(422,fn()=>$start($input+['practiceLevel'=>$level]));
+        }
+        $row = $start($input);
+        foreach ([null,[],[1],['M',[]],['eval'],array_fill(0,65,'M'),['x1','M','end']] as $program) {
+            $this->blocked(422,fn()=>$this->family->execute('learn-attempts',[
+                'challengeId'=>$row['challenge']['id'],'sequence'=>1,'answer'=>['program'=>$program]],
+                $id,bin2hex(random_bytes(16)),'"1"',$row['id']));
+        }
+        $this->familyDb->table('learning_sessions')->where('id',$row['id'])->update([
+            'release_id'=>'robot-1','stage_id'=>'paket-untuk-robot']);
+        $read = fn(string $sid)=>$this->family->execute('learn-read',id:$id,world:$sid);
+        self::assertTrue($read('current')['retired']);
+        self::assertSame('expired',$read($row['id'])['status']);
+        self::assertSame(0,$start($input)['checkpoint']);
+    }
+
+    public function testWorldJourneys(): void
+    {
+        $id = $this->profiles['a'][0]['id'];
+        $this->familyAction('activate',id:$id);
+        $worlds = $this->familyAction('worlds',id:$id)['worlds'];
+        foreach ($worlds as $i=>$world) {
+            $stage = $this->family->execute('stages',id:$id,world:$world['id'])['stages'][0];
+            $version = $stage['version'];
+            $spec = \App\Learning\Stage::load($version);
+            foreach ([1,5,23,87,109] as $seed) {
+                foreach ([0,1,2] as $level) {
+                    $fixture = ['checkpoint'=>$level,'seed'=>$seed,'release_id'=>$version,'task_mode'=>$i?'visual':'color'];
+                    $q = \App\Learning\Stage::challenge($spec,$fixture);
+                    self::assertSame($q,\App\Learning\Stage::challenge($spec,$fixture));
+                    if ($i===1) {
+                        self::assertContains(count($q['cue']),range(1,[3,5,10][$level]));
+                    }
+                }
+            }
+            if ($version === 'robo-rules-1') {
+                $programs = json_decode(file_get_contents(APPPATH.'Learning/robo-solutions.json'),true);
+                $row = $this->familyAction('learn-start',['stageVersionId'=>$version],$id,bin2hex(random_bytes(16)));
+                foreach ($programs as $n=>$program) {
+                    $key = bin2hex(random_bytes(16));
+                    $body = ['challengeId'=>$row['challenge']['id'],'sequence'=>1,'answer'=>['program'=>$program]];
+                    $tag = '"'.$row['version'].'"';
+                    $row = $this->family->execute('learn-attempts',$body,$id,$key,$tag,$row['id']);
+                    self::assertSame($n+1,$row['best']);
+                    self::assertSame($n===19,$row['newStar']);
+                    self::assertTrue($this->family->execute('learn-attempts',$body,$id,$key,$tag,$row['id'])['replayed']);
+                }
+                $row = $this->familyAction('learn-start',['stageVersionId'=>$version,'practiceLevel'=>1],$id,bin2hex(random_bytes(16)));
+                $row = $this->family->execute('learn-attempts',['challengeId'=>$row['challenge']['id'],'sequence'=>1,
+                    'answer'=>['program'=>$programs[0]]],$id,bin2hex(random_bytes(16)),'"1"',$row['id']);
+                self::assertSame(20,$row['best']);
+                self::assertFalse($row['newStar']);
+                continue;
+            }
+            for ($round=0;$round<2;$round++) {
+                $row = $this->familyAction('learn-start',['stageVersionId'=>$version],$id,bin2hex(random_bytes(16)));
+                $act = function(string $op,array $body) use (&$row,$id) {
+                    $row = $this->family->execute('learn-'.$op,$body,$id,bin2hex(random_bytes(16)),
+                        '"'.$row['version'].'"',$row['id']);
+                };
+                foreach ([1,2,3] as $level) {
+                    $q = $row['challenge'];
+                    $choices = array_column($q['options'],'id','ref');
+                    $cue = $q['cue'] ?? [];
+                    $refs = match ($world['id']) {
+                        'color-kingdom'=>[$q['target']],
+                        'number-island'=>[count($cue)],
+                        'logic-land'=>[$cue[[1,2,2][$level-1]]],
+                        default=>$cue,
+                    };
+                    $ids = array_map(static fn($ref)=>$choices[$ref],$refs);
+                    $act('hints',['challengeId'=>$q['id']]);
+                    $wrong = $ids;
+                    $wrong[0] = array_values(array_diff($choices,[$ids[0]]))[0];
+                    foreach ([$wrong,$ids] as $n=>$pieces) {
+                        $act('attempts',['challengeId'=>$q['id'],'sequence'=>$n+1,
+                            'answer'=>$i?['pieces'=>$pieces]:['optionId'=>$pieces[0]]]);
+                        self::assertSame($n?'correct':'retry',$row['outcome']);
+                        self::assertSame($level-1+$n,$row['checkpoint']);
+                    }
+                    self::assertSame($row['checkpoint'],$this->family->execute('learn-read',id:$id,world:$row['id'])['checkpoint']);
+                }
+                self::assertSame('completed',$row['status']);
+                self::assertSame(!$round,$row['newStar']);
+                self::assertSame($i+1,$this->familyDb->table('reward_ledger')->countAllResults());
+            }
+        }
+        $this->gate('switch');
+        $other=$this->profiles['a'][1]['id'];
+        $this->familyAction('activate',id:$other);
+        $this->blocked(404,fn()=>$this->family->execute('learn-read',id:$other,world:$row['id']));
+        $fresh=$this->familyAction('learn-start',['stageVersionId'=>$version],$other,'new-sibling-phase11');
+        self::assertFalse($fresh['star']);
+        self::assertSame(0,$fresh['best']);
     }
 
     public function testLearningRoutesAndSeed(): void

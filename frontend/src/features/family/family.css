@@ -31,7 +31,7 @@
 }
 .lf-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: 1rem;
 }
 .lf-cards article {
@@ -84,4 +84,115 @@
 }
 .lv[data-reduced='true'] .lf [data-enter] {
   animation: none;
+}
+.lf-cards .lf-character {
+  --halo: var(--color-sky-100);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 0 0.8rem 0.95rem;
+  border-radius: var(--radius-card);
+  background: linear-gradient(180deg, var(--halo), var(--color-white) 75%);
+}
+.lf-character[data-avatar='1'] {
+  --halo: var(--color-sun-100);
+}
+.lf-character[data-avatar='2'] {
+  --halo: var(--color-lilac);
+}
+.lf-character:is(:hover, :focus-within) {
+  outline: 2px solid var(--accent);
+}
+.lf-character .lv-btn.lv-choice {
+  flex: 1;
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+  padding: 0 0 0.25rem;
+  gap: 0.25rem;
+}
+.lf-character .lf-edit {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.45rem;
+  font-size: 1rem;
+}
+.lf-stage {
+  position: relative;
+  display: block;
+  width: min(100%, 15rem);
+  padding-top: 3.25rem;
+}
+.lf-cards .lf-stage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 0;
+}
+.lf-cards .lf-stage .lf-wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  visibility: hidden;
+}
+.lf-stage:has(.lf-wave[data-ready]) img:first-of-type {
+  visibility: hidden;
+}
+.lf-cards .lf-stage .lf-wave[data-ready] {
+  visibility: visible;
+}
+.lf-hello {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  margin-inline: auto;
+  top: 0.5rem;
+  width: max-content;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.8rem;
+  background: var(--color-white);
+  color: var(--color-midnight);
+  border-radius: 1.2rem;
+  box-shadow: var(--shadow-soft);
+  font: 600 1rem/1.18 var(--font-display);
+}
+.lf-hello span {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.lf-hello:after {
+  content: '';
+  position: absolute;
+  left: 40%;
+  top: 100%;
+  border: 0.5rem solid transparent;
+  border-top-color: var(--color-white);
+}
+.lv[data-reduced='false'] .lf-hello {
+  animation: lf-enter var(--card) var(--ease-action) both;
+}
+
+.lf-stage canvas,
+.lf-initial {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  height: auto;
+  place-content: center;
+  font: 600 4rem var(--font-display);
+}
+.lf-render {
+  position: fixed;
+  width: 384px;
+  height: 384px;
+  left: -500px;
+  top: 0;
+  pointer-events: none;
 }

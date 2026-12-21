@@ -67,16 +67,6 @@
   object-fit: cover;
   pointer-events: none;
 }
-.aw-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.55rem;
-}
-.aw-cards img {
-  width: 100%;
-  height: clamp(4.1rem, 10vw, 7.2rem);
-  object-fit: contain;
-}
 .aw-panel {
   padding: clamp(0.8rem, 2vw, 1.4rem);
   min-width: 0;
@@ -101,8 +91,435 @@
     height: clamp(16rem, 43vh, 28rem);
   }
 }
-@media (max-width: 22rem) {
-  .aw-cards {
-    grid-template-columns: minmax(0, 1fr);
+
+.aw-map {
+  --sky: #77bdfa;
+  --haze: #ffe1f4;
+  background: linear-gradient(var(--sky), #cfeaff 56%, var(--haze));
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.aw-map[data-world='number-island'] {
+  --sky: #55b9fa;
+  --haze: #b3eeff;
+}
+.aw-map[data-world='alphabet-forest'] {
+  --sky: #60d2db;
+  --haze: #dff8cb;
+}
+.aw-map[data-world='math-mountain'] {
+  --sky: #8faef8;
+  --haze: #fce2ff;
+}
+.aw-map[data-world='coding-city'] {
+  --sky: #8392fa;
+  --haze: #fecce7;
+}
+.aw-map[data-world='logic-land'] {
+  --sky: #ec9fc5;
+  --haze: #ffebbd;
+}
+.aw-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 71% 26%, #fffddd9c, transparent 36%),
+    radial-gradient(ellipse at 25% 66%, #fff8, transparent 44%);
+}
+.aw-sky i {
+  position: absolute;
+  width: 26vw;
+  height: 8vw;
+  left: -12%;
+  top: 20%;
+  border-radius: 50%;
+  background: linear-gradient(white, #f2f8ff);
+  opacity: 0.59;
+}
+.aw-sky i::before,
+.aw-sky i::after {
+  content: '';
+  position: absolute;
+  bottom: 18%;
+  width: 47%;
+  aspect-ratio: 1;
+  left: 15%;
+  border-radius: 50%;
+  background: white;
+}
+.aw-sky i::after {
+  width: 33%;
+  left: 53%;
+}
+.aw-sky i:nth-child(2) {
+  left: 84%;
+  top: 28%;
+  transform: scale(1.25);
+}
+.aw-sky i:nth-child(3) {
+  left: 8%;
+  top: 38%;
+  transform: scale(0.56);
+  opacity: 0.36;
+}
+.aw-sky i:nth-child(4) {
+  left: 66%;
+  top: 44%;
+  transform: scale(0.48);
+  opacity: 0.4;
+}
+.aw-sky i:nth-child(5) {
+  left: -9%;
+  top: 78%;
+  transform: scale(1.8);
+}
+.aw-sky i:nth-child(6) {
+  left: 86%;
+  top: 84%;
+  transform: scale(2.2);
+}
+.aw-map .aw-shell {
+  --pad: clamp(0.75rem, 2.4vw, 2rem);
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 21rem;
+  padding: 0;
+  text-align: center;
+}
+.aw-map .aw-hud {
+  position: absolute;
+  top: var(--pad);
+  inset-inline: var(--pad);
+  z-index: 2;
+  align-items: center;
+  pointer-events: none;
+}
+.aw-map .aw-hud > * {
+  pointer-events: auto;
+}
+.aw-map .aw-chip {
+  min-height: 3.1rem;
+  padding-inline: 0.4rem 1rem;
+  background: var(--color-white);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-soft);
+  max-width: 27%;
+}
+.aw-map .aw-profiles + .aw-chip {
+  margin-inline-end: auto;
+  min-width: 0;
+  max-width: min(27%, 35vw - 11rem);
+}
+.aw-map .aw-chip span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.aw-map .aw-heading {
+  position: absolute;
+  top: var(--pad);
+  inset-inline: 0;
+  z-index: 1;
+  font-size: clamp(1.55rem, 3vw, 2.65rem);
+  color: white;
+  margin: 0;
+  line-height: 1.3;
+  -webkit-text-stroke: 0.12em #463489;
+  paint-order: stroke fill;
+  text-shadow:
+    0 0.11em #463489,
+    0 0.16em 0.33em #253d8a61;
+  pointer-events: none;
+}
+.aw-map .aw-heading + p:not([role]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.aw-map .aw-grid,
+.aw-map .aw-stage,
+.aw-map .aw-view,
+.aw-map .aw-canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.aw-map .aw-canvas,
+.aw-map .aw-canvas * {
+  pointer-events: none !important;
+}
+/* Fade the waterfall into the sky without filtering the controls in front of it. */
+.aw-map .aw-canvas[data-overview]::after {
+  --span: min(100svh, 94vw);
+  content: '';
+  position: absolute;
+  inset: calc(50% + var(--span) * .24) 0 0;
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--haze) calc(var(--span) * .26));
+  backdrop-filter: blur(13px);
+  mask-image: linear-gradient(transparent, #000 calc(var(--span) * .22));
+}
+.aw-map .aw-canvas img {
+  object-fit: contain;
+  height: 65%;
+  top: 15%;
+}
+.aw-map .aw-view > .aw-row,
+.aw-map .aw-stage > p,
+.aw-map .aw-shell > p[role] {
+  position: absolute;
+  left: 50%;
+  top: 19%;
+  transform: translateX(-50%);
+  z-index: 3;
+  background: white;
+  border-radius: var(--radius-card);
+  padding: 0.75rem;
+  justify-content: center;
+}
+.aw-map .aw-panel {
+  position: absolute;
+  bottom: 2rem;
+  width: min(20rem, 90%);
+  justify-self: center;
+}
+.aw-enter {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+.aw-enter:focus-visible {
+  outline-offset: -0.5rem;
+}
+.aw-islands {
+  position: absolute;
+  bottom: max(env(safe-area-inset-bottom), 1.6svh);
+  inset-inline: 0;
+  margin: auto;
+  width: min(100% - 1.5rem, 64rem);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+.aw-islands > button:first-child svg {
+  transform: rotate(180deg);
+}
+.aw-track {
+  display: flex;
+  --card: calc(100% / 3);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 1rem 0;
+}
+.aw-track::-webkit-scrollbar {
+  display: none;
+}
+.aw-track::before,
+.aw-track::after {
+  content: '';
+  flex: 0 0 calc((100% - var(--card)) / 2);
+}
+.aw-island {
+  flex: 0 0 var(--card);
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  position: relative;
+  scroll-snap-align: center;
+  color: var(--color-midnight);
+  min-height: 4.6rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  isolation: isolate;
+}
+.aw-island::before {
+  content: '';
+  position: absolute;
+  inset: 0 0.38rem;
+  border-radius: inherit;
+  background: #fffffff5;
+  border: 0.19rem solid white;
+  z-index: -1;
+  box-shadow:
+    0 0.28rem #bbb5ed,
+    0 0.5rem 0.9rem #24115433;
+}
+.aw-island[aria-current='true']:enabled {
+  color: white;
+}
+.aw-island[aria-current='true']:enabled::before {
+  background: linear-gradient(#9474ff, #6340d9);
+  box-shadow:
+    0 0.3rem #402584,
+    0 0.52rem 1rem #4016684d;
+}
+.aw-island:focus-visible {
+  outline-offset: -0.22rem;
+}
+.aw-island img {
+  width: 4rem;
+  height: 4rem;
+  object-fit: contain;
+  pointer-events: none;
+}
+.aw-island span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font: 600 clamp(1.05rem, 1.5vw, 1.32rem)/1.08 var(--font-display);
+}
+.aw-island:enabled:is(:hover, :focus-visible)::before {
+  border-color: #ffd254;
+}
+.aw-island[aria-current='true']:enabled::after {
+  content: '';
+  border-block: 0.43rem solid transparent;
+  border-left: 0.65rem solid currentColor;
+  margin-left: 0.3rem;
+}
+.aw-island:has(small) {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0 0.45rem;
+}
+.aw-island:has(small) img {
+  grid-row: span 2;
+}
+.aw-island:has(small) span {
+  align-self: end;
+}
+.aw-island small {
+  align-self: start;
+  background: none;
+  padding: 0;
+  font-weight: 800;
+}
+.aw-map[data-contrast='true'] .aw-island::before {
+  border-color: currentColor;
+}
+
+.aw-islands[data-single='true'] {
+  display: block;
+  max-width: 22rem;
+}
+.aw-islands[data-single='true'] .aw-track {
+  --card: 100%;
+}
+@media (max-width: 62rem) {
+  .aw-map .aw-islands {
+    max-width: 29rem;
   }
+  .aw-map .aw-islands[data-single='true'] {
+    max-width: 21rem;
+  }
+  .aw-track {
+    --card: 100%;
+  }
+  .aw-map .aw-hud,
+  .aw-map .aw-hud .aw-row {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+  .aw-map .lv-btn[data-kind='icon'],
+  .aw-map .aw-profiles {
+    --button-height: 2.75rem;
+  }
+  .aw-map .aw-profiles {
+    padding: 0;
+    flex-shrink: 0;
+  }
+  .aw-profiles-label {
+    display: none;
+  }
+  .aw-map .aw-profiles + .aw-chip {
+    max-width: 27%;
+  }
+}
+@media (max-width: 46rem) {
+  .aw-map .aw-heading {
+    top: calc(var(--pad) + 3.2rem);
+  }
+  .aw-map .aw-chip {
+    padding: 0 0.7rem;
+    min-height: 2.7rem;
+  }
+  .aw-map .aw-chip img {
+    display: none;
+  }
+  .aw-island {
+    gap: 0.35rem;
+  }
+  .aw-island img {
+    width: 3.1rem;
+    height: 3.1rem;
+  }
+}
+@media (max-width: 22rem) {
+  .aw-map .aw-chip {
+    font-size: 0.875rem;
+    padding-inline: 0.4rem;
+  }
+  .aw-island img {
+    width: 2.45rem;
+    height: 2.45rem;
+  }
+  .aw-island span {
+    font-size: 1rem;
+  }
+}
+@media (max-height: 33rem) {
+  .aw-map .aw-hud {
+    top: 0.5rem;
+  }
+  .aw-map .aw-heading {
+    top: 0.8rem;
+    font-size: 1.3rem;
+  }
+  .aw-track {
+    padding-block: 0.65rem;
+  }
+  .aw-island {
+    min-height: 3rem;
+  }
+  .aw-island img {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+  .aw-islands {
+    bottom: 0;
+    max-width: 45rem;
+  }
+}
+@media (max-height: 33rem) and (max-width: 49rem) {
+  .aw-map .aw-heading {
+    clip-path: inset(50%);
+  }
+}
+.aw-island[data-game='eco-pipeline'] img {
+  filter: hue-rotate(-99deg) drop-shadow(0 0.8rem 0.85rem #76b6a448);
+}
+.aw-island[data-game='laser-bounce'] img {
+  filter: hue-rotate(95deg) drop-shadow(0 0.8rem 0.85rem #e882a145);
+}
+.aw-island[data-game='scale-balance'] img {
+  filter: hue-rotate(170deg) drop-shadow(0 0.8rem 0.85rem #edba6245);
 }

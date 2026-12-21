@@ -129,11 +129,12 @@ test('E01 ten complete journeys', async ({ page: p }) => {
   await expect(canvas).toHaveAttribute('data-adventure-scene', 'map')
   const first = await canvas.elementHandle()
   await expect(canvas).toHaveAttribute('data-avatar', /0-0-1/)
+  await button(p, 'Pulau sebelumnya').click()
+  await expect(canvas).toHaveAttribute('data-destination', 'color-kingdom')
   const baseline = await canvas.getAttribute('data-resource-count')
   const resources = []
   for (let i = 0; i < 10; i++) {
     await button(p, 'Color Kingdom Portal tersedia').click()
-    await button(p, 'Masuk Color Kingdom').click()
     await p.getByRole('button', { name: /Kebun Lentera/ }).click()
     await button(p, 'Main sekarang').click()
     await button(p, 'Giliranku').click()

@@ -1,4 +1,14 @@
-# Mesin pembelajaran Phase 10
+# Mesin pembelajaran
+
+## Phase 11A · Coding City
+
+[RoboRules](GAME_TEMPLATE.md) memakai 20 checkpoint pada robo-rules-1. Saat sesi utama dibuka ulang, lanjutkan dari best. Memilih ulang level aktif memperbarui sesi sekali tanpa interval selama bermain. Percobaan dan bantuan tetap dikirim saat terjadi. Batas sesi tanpa aktivitas tetap 30 menit. Latihan satu level memakai task_mode practice dan berakhir tanpa menulis stage_progress maupun reward_ledger. Penyelesaian utama memberi satu bintang first-star-1 per profil dan stage. Bintang arena hanya tujuan. Akses FamilyService, waktu, ETag dan replay tetap berlaku. DEV menggunakan SQLite sintetis. Progres profil kustom diikat ke identitas profil setelah kepemilikannya diperiksa, sehingga dapat dibuka kembali setelah login ulang. Profil contoh anonim tetap memakai sesi browser. D10/D11 tidak berubah.
+
+## Perluasan Phase 11
+
+Enam stage berbagi sesi, penguncian, checkpoint, bantuan, hasil dan ledger. [Template](GAME_TEMPLATE.md) menambah mode visual. Stage berisi registri rilis yang dicocokkan dengan [katalog](../../config/adventure.json). Setiap release_id unik agar checkpoint antarstage tetap terpisah. Ledger menggunakan ID logis, versi tidak menambah hak bintang. Pindah melalui pilihan simpan dan pindah mengakhiri sesi terdahulu sebelum start berikutnya.
+
+## Dasar Phase 10
 
 [Permainan lokal](http://127.0.0.1:5173/dev/adventure?world=color-kingdom&stage=kebun-lentera&play=color) · [Template](GAME_TEMPLATE.md) · [API](../architecture/API_SPECIFICATION.md) · [Penyimpanan](../architecture/DATABASE_SCHEMA.md)
 

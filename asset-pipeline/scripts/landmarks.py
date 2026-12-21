@@ -206,4 +206,5 @@ def render(i):
     scene.render.filepath=str(root/('world-'+str(i)+'.png'))
     bpy.ops.render.render(write_still=True)
 
-for i in range(6): render(i)
+if __name__ == '__main__':
+    for i in range(6): render(i)

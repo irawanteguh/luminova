@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import CharacterCard from './CharacterCard'
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
 import { apiPath } from '@/app/environment'
 import { storageKey } from '@/app/brand'
 import {
@@ -13,7 +14,13 @@ import {
   TextInput,
 } from '@/components/ui'
 import { configure, Experience, useExperience } from '@/engine/animation/experience'
+import DemoProfiles from './DemoProfilePanel'
 import './family.css'
+import { compatible, designsPath, type Design } from './demoProfiles'
+import { catalog as avatarCatalog } from '../avatar/catalog'
+const DesignCreator = lazy(() =>
+  import('../avatar/AvatarPage').then((m) => ({ default: m.Creator })),
+)
 
 const defaults = {
   language: 'id',
@@ -86,6 +93,8 @@ function Family() {
     document.documentElement.lang === 'en' ? 'en' : 'id',
   )
   const [session, setSession] = useState<Session | null>(null)
+  const [designs, setDesigns] = useState<Design[]>([])
+  const [draft, customize] = useState<{ profile?: Design; key: string } | null>(null)
   const [profiles, setProfiles] = useState<Profile[]>([])
   const [jobs, setJobs] = useState<Job[]>([])
   const [history, setHistory] = useState<
@@ -103,6 +112,8 @@ function Family() {
   const [busy, setBusy] = useState(false)
   const pending = useRef<AbortController | null>(null)
   const channel = useRef<BroadcastChannel | null>(null)
+  const trial =
+    import.meta.env.DEV && session?.mode === 'pending_guardian' && session.emailVerified
   const active = session?.active
   const child = session?.mode === 'child'
   const lang = active?.settings.language ?? language
@@ -129,6 +140,11 @@ function Family() {
     if (next.mode === 'child' && !next.clock?.ended) {
       next.active = null
     }
+    if (import.meta.env.DEV && next.mode === 'pending_guardian' && next.emailVerified) {
+      const result = await request<{ profiles: Design[] }>(designsPath, signal)
+      if (signal.aborted) return
+      setDesigns(result.profiles)
+    }
     if (next.mode === 'parent' && next.hasConsent) {
       const list = await request<{ profiles: Profile[]; jobs: Job[] }>('/children', signal)
       if (signal.aborted) return
@@ -140,6 +156,8 @@ function Family() {
 
   function clear() {
     setSession(null)
+    customize(null)
+    setDesigns([])
     setProfiles([])
     setJobs([])
     setHistory([])
@@ -407,6 +425,49 @@ function Family() {
     ),
   }[notice]
 
+  if (trial && draft) {
+    const p = draft.profile
+    return (
+      <Suspense fallback={<Skeleton label="Lumi" />}>
+        <DesignCreator
+          demo
+          design={{
+            language: lang,
+            alias: p?.alias ?? '',
+            look: p ? compatible(p) : null,
+            busy,
+            error: message,
+            back: () => {
+              customize(null)
+              setNotice('')
+            },
+            submit: (alias, selections) =>
+              run(async (signal) => {
+                const result = await mutate<Design>(
+                  designsPath + (p ? '/' + p.id : ''),
+                  signal,
+                  p ? 'PUT' : 'POST',
+                  {
+                    alias,
+                    selections,
+                    manifestVersion: avatarCatalog.manifestVersion,
+                    rigVersion: avatarCatalog.rigVersion,
+                  },
+                  p ? { 'If-Match': '"' + p.version + '"' } : { 'Idempotency-Key': draft.key },
+                )
+                if (signal.aborted) return
+                setDesigns((rows) =>
+                  p ? rows.map((row) => (row.id === p.id ? result : row)) : [...rows, result],
+                )
+                customize(null)
+                channel.current?.postMessage('changed')
+                window.scrollTo(0, 0)
+              }),
+          }}
+        />
+      </Suspense>
+    )
+  }
   return (
     <main className="lf" lang={lang} data-contrast={active?.settings.contrast}>
       <div className="lf-shell">
@@ -458,25 +519,51 @@ function Family() {
         {session && ['guest', 'unavailable', 'pending_guardian'].includes(session.mode) && (
           <GlassPanel className="lf-panel lv-stack" material="solid">
             <h2>
-              {session.mode === 'pending_guardian'
-                ? text('Verifikasi wali', 'Guardian verification')
-                : text('Masuk sebagai orang tua', 'Parent sign-in')}
+              {trial
+                ? text('Pilih profil uji', 'Choose a demo profile')
+                : session.mode === 'pending_guardian'
+                  ? text('Verifikasi wali', 'Guardian verification')
+                  : text('Masuk sebagai orang tua', 'Parent sign-in')}
             </h2>
             <p>
-              {session.mode === 'pending_guardian'
+              {trial
                 ? text(
-                    'Akses keluarga menunggu metode verifikasi wali yang disetujui. Email terverifikasi belum memberikan akses profil anak.',
-                    'Family access requires an approved guardian verification method. A verified email alone does not unlock child profiles.',
+                    'Masukkan nama panggilan dan buat karakter sendiri. Karaktermu tersimpan di akun orang tua.',
+                    'Enter a nickname and design your own character. Your character is saved to the parent account.',
                   )
-                : text(
-                    'Gunakan akun orang tua Luminova untuk mengakses ruang keluarga.',
-                    'Use your Luminova parent account to access the family space.',
-                  )}
+                : session.mode === 'pending_guardian'
+                  ? text(
+                      'Akses keluarga menunggu metode verifikasi wali yang disetujui. Email terverifikasi belum memberikan akses profil anak.',
+                      'Family access requires an approved guardian verification method. A verified email alone does not unlock child profiles.',
+                    )
+                  : text(
+                      'Gunakan akun orang tua Luminova untuk mengakses ruang keluarga.',
+                      'Use your Luminova parent account to access the family space.',
+                    )}
             </p>
+            {trial && (
+              <>
+                <DemoProfiles
+                  list={designs}
+                  text={text}
+                  edit={(profile) => {
+                    setNotice('')
+                    customize({ profile, key: crypto.randomUUID() })
+                    window.scrollTo(0, 0)
+                  }}
+                />
+                <p>
+                  {text(
+                    'Profil anak nyata tetap memerlukan verifikasi wali.',
+                    'Real child profiles still require guardian verification.',
+                  )}
+                </p>
+              </>
+            )}
             <a href="/masuk">
               {text('Ke halaman masuk dan keamanan akun', 'Sign-in and account security')}
             </a>
-            {session.mode === 'pending_guardian' && session.emailVerified && (
+            {!trial && session.mode === 'pending_guardian' && session.emailVerified && (
               <SecondaryButton disabled={busy} onClick={() => beginGate('enter')}>
                 {text('Periksa verifikasi wali', 'Check guardian verification')}
               </SecondaryButton>
@@ -523,40 +610,33 @@ function Family() {
                   aria-label={text('Pilih profil', 'Select a profile')}
                 >
                   {profiles.map((profile) => (
-                    <article key={profile.id} data-enter>
-                      <ProfileCard
-                        title={profile.alias}
-                        detail={text('Pilih profil', 'Select profile')}
-                        art={<img alt="" src={art(profile.avatar)} width="96" height="96" />}
-                        disabled={busy}
-                        onClick={() =>
-                          run(async (signal) => {
-                            await mutate('/children/' + profile.id + '/activate', signal, 'POST')
-                            if (!signal.aborted) {
-                              clear()
-                              channel.current?.postMessage('changed')
-                              await load(signal)
-                            }
-                          })
-                        }
-                      />
-                      <SecondaryButton
-                        icon="settings"
-                        disabled={busy}
-                        onClick={() =>
-                          run(async (signal) => {
-                            const data = await request<{
-                              settings: Preferences
-                              settingsVersion: number
-                            }>('/children/' + profile.id + '/settings', signal)
-                            if (!signal.aborted)
-                              edit({ profile, ...data, key: crypto.randomUUID() })
-                          })
-                        }
-                      >
-                        {text('Pengaturan', 'Settings')} · {profile.alias}
-                      </SecondaryButton>
-                    </article>
+                    <CharacterCard
+                      key={profile.id}
+                      profile={profile}
+                      text={text}
+                      detail={text('Pilih profil', 'Select profile')}
+                      disabled={busy}
+                      onPlay={() =>
+                        run(async (signal) => {
+                          await mutate('/children/' + profile.id + '/activate', signal, 'POST')
+                          if (!signal.aborted) {
+                            clear()
+                            channel.current?.postMessage('changed')
+                            await load(signal)
+                          }
+                        })
+                      }
+                      onEdit={() =>
+                        run(async (signal) => {
+                          const data = await request<{
+                            settings: Preferences
+                            settingsVersion: number
+                          }>('/children/' + profile.id + '/settings', signal)
+                          if (!signal.aborted)
+                            edit({ profile, ...data, key: crypto.randomUUID() })
+                        })
+                      }
+                    />
                   ))}
                   <ProfileCard
                     title={text('Tambah Profil Anak', 'Add Child Profile')}
@@ -691,7 +771,7 @@ function Family() {
             open
             title={
               editor.profile
-                ? text('Pengaturan profil', 'Profile settings')
+                ? text('Edit Profil Anak', 'Edit Child Profile')
                 : text('Tambah Profil Anak', 'Add Child Profile')
             }
             closeLabel={text('Tutup', 'Close')}

@@ -22,10 +22,12 @@ test('ten portal cycles keep one renderer, one avatar and recover map focus', as
   })
   const original = await canvas.elementHandle()
   const memory: string[] = []
+  // Compare the same island before and after each trip. The six models have different meshes.
+  await page.getByRole('button', { name: 'Pulau sebelumnya' }).click()
+  await expect(canvas).toHaveAttribute('data-destination', 'color-kingdom')
   const baseline = (await canvas.getAttribute('data-resource-count'))!
   for (let i = 0; i < 10; i++) {
     await color.click()
-    await page.getByRole('button', { name: 'Masuk Color Kingdom' }).click()
     await expect(page.getByRole('heading', { name: 'Color Kingdom', exact: true })).toBeFocused()
     await expect(canvas).toHaveAttribute('data-adventure-scene', 'garden')
     if (i === 0)
@@ -44,6 +46,7 @@ test('ten portal cycles keep one renderer, one avatar and recover map focus', as
     await expect(canvas).toHaveAttribute('data-avatar', '0-0-1')
     await expect(canvas).toHaveAttribute('data-adventure-scene', 'map')
     await expect(canvas).toHaveAttribute('data-garden-releases', String(i + 1))
+    await expect(canvas).toHaveAttribute('data-destination', 'color-kingdom')
     const memoryNow = (await canvas.getAttribute('data-resource-count'))!
     const [baseGeometry, baseTextures] = baseline.split(':').map(Number)
     const [geometry, textures] = memoryNow.split(':').map(Number)
@@ -79,10 +82,13 @@ test('mobile map stays usable with reduced motion and a missing avatar asset', a
   await page.route('**/adventure/rig/base-0-low.glb', (route) => route.abort())
   await page.goto('/dev/adventure')
   await expect(page.getByText('Pratinjau 3D tidak tersedia.', { exact: false })).toBeVisible()
-  await page.getByRole('button', { name: 'Logic Land Segera hadir' }).tap()
-  await expect(page.getByRole('button', { name: 'Masuk Color Kingdom' })).toHaveCount(0)
+  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Pulau berikutnya' }).tap()
+  await page.getByRole('button', { name: 'Logic Land Portal tersedia' }).tap()
+  await expect(page.getByRole('heading', { name: 'Logic Land' })).toBeFocused()
+  await page.getByRole('button', { name: 'Kembali ke peta' }).tap()
+  await expect(page.locator('.aw-track')).toHaveAttribute('data-center', '5')
+  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Pulau sebelumnya' }).tap()
   await page.getByRole('button', { name: 'Color Kingdom Portal tersedia' }).tap()
-  await page.getByRole('button', { name: 'Masuk Color Kingdom' }).tap()
   await page.getByRole('button', { name: 'Kebun Lentera · Pratinjau' }).tap()
   await expect(page.getByRole('button', { name: 'Main sekarang' })).toBeEnabled()
   await page.getByRole('button', { name: 'Kembali ke Color Kingdom' }).tap()
@@ -161,7 +167,6 @@ test('version mismatch and withdrawn stage block preview without leaking previou
   await expect(page.getByText('Ceria', { exact: true })).toBeVisible()
   await expect(page.getByText('Lumi menemani', { exact: false })).toBeVisible()
   await page.getByRole('button', { name: 'Color Kingdom Portal tersedia' }).click()
-  await page.getByRole('button', { name: 'Masuk Color Kingdom' }).click()
   await expect(
     page.getByRole('alert').filter({ hasText: 'Versi aktivitas berubah' }),
   ).toBeVisible()
@@ -292,4 +297,83 @@ test('peta memiliki nama tombol yang sesuai dan lolos audit aksesibilitas otomat
     const audit = await new AxeBuilder({ page }).include('.aw').analyze()
     expect(audit.violations).toEqual([])
   }
+})
+
+test('islands share a horizontal row and open directly from the keyboard or arrows', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/dev/adventure')
+  const islands = page.locator('.aw-island')
+  await expect(islands).toHaveCount(6)
+  expect(
+    await islands.evaluateAll(
+      (items) => new Set(items.map((item) => item.getBoundingClientRect().top)).size,
+    ),
+  ).toBe(1)
+  await expect(
+    page.getByText(/Pilih pulau|Perbesar|Perkecil|Reset kamera|Geser pandangan/),
+  ).toHaveCount(0)
+  await page.getByRole('button', { name: 'Pulau berikutnya' }).click()
+  await expect(islands.nth(3)).toBeInViewport({ ratio: 0.98 })
+  await islands.nth(3).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(islands.nth(4)).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Coding City' })).toBeFocused()
+  await page.goBack()
+  await expect(islands.nth(4)).toBeFocused()
+  await expect(islands.nth(4)).toBeInViewport({ ratio: 0.98 })
+})
+
+test('Lumi lands above both ends without a visible scrollbar', async ({ page }) => {
+  await page.goto('/dev/adventure/luna')
+  const row = page.locator('.aw-track')
+  await expect(row).toHaveCSS('scrollbar-width', 'none')
+  await expect(row).toHaveAttribute('data-center', '1')
+  const canvas = page.locator('.aw-canvas canvas')
+  await expect(canvas).toHaveCount(1)
+  const centered = async (index: number) => {
+    await expect(canvas).toHaveAttribute('data-destination', data.worlds[index]!.id)
+    await expect(row.locator('button').nth(index)).toHaveAttribute('aria-current', 'true')
+    await expect
+      .poll(() =>
+        row.evaluate((el, i) => {
+          const island = el.querySelectorAll('button')[i]!.getBoundingClientRect()
+          const avatar = document.querySelector('.aw-canvas')!.getBoundingClientRect()
+          return Math.abs(island.left + island.width / 2 - avatar.left - avatar.width / 2)
+        }, index),
+      )
+      .toBeLessThan(1.5)
+  }
+  await centered(1)
+  await page.getByRole('button', { name: 'Pulau sebelumnya' }).click()
+  await centered(0)
+  for (let index = 1; index <= 5; index++) {
+    await page.getByRole('button', { name: 'Pulau berikutnya' }).click()
+    await centered(index)
+  }
+  await expect(canvas).toHaveAttribute('data-lift', '0')
+  await page.locator('.aw-island').last().click()
+  await expect(page.getByRole('heading', { name: 'Logic Land' })).toBeFocused()
+})
+
+test('the full scene accepts a swipe without entering the world, then a tap opens it', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/dev/adventure/luna')
+  const canvas = page.locator('.aw-canvas canvas')
+  await expect(canvas).toHaveAttribute('data-destination', 'color-kingdom')
+  expect(await canvas.boundingBox()).toMatchObject({ width: 390, height: 844 })
+  await page.mouse.move(310, 373)
+  await page.mouse.down()
+  await page.mouse.move(91, 376, { steps: 5 })
+  await page.mouse.up()
+  await expect(canvas).toHaveAttribute('data-destination', 'number-island')
+  await expect(canvas).toHaveAttribute('data-lift', '0')
+  await expect(page).not.toHaveURL(/world=/)
+  await page.getByRole('button', { name: 'Masuk ke Number Island' }).click()
+  await expect(page.getByRole('heading', { name: 'Number Island' })).toBeFocused()
 })

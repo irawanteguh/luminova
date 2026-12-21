@@ -16,7 +16,7 @@ test('atlas preserves the shared catalog and only accepts access restrictions', 
     poster: '/adventure/world-0.webp',
   })
   expect(() => readAtlas({ version: 'other', worlds })).toThrow('manifest')
-  worlds[0] = { ...worlds[0]!, status: 'available' }
+  worlds[0] = { ...worlds[0]!, status: 'unknown' }
   expect(() => readAtlas({ version: catalog.version, worlds })).toThrow('manifest')
 })
 

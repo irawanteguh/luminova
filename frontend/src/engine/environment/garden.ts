@@ -37,6 +37,13 @@ function ribbon(n: number, path: (u: number) => [number, number, number, number]
   geo.computeVertexNormals()
   return geo
 }
+export function gardenPalette() {
+  return {
+    grass: surface('Rumput'),
+    foliage: surface('Daun'),
+    blossom: surface('Daun'),
+  }
+}
 export function garden(
   scope: Resources,
   parent: T.Object3D,
@@ -44,6 +51,7 @@ export function garden(
   profile: Profile,
   seed: number,
   distant = true,
+  atlas?: ReturnType<typeof gardenPalette>,
 ) {
   const rand = seeded(seed),
     d = profile.detail,
@@ -83,7 +91,7 @@ export function garden(
     ].map(([x, y]) => new T.Vector2(x, y)),
     80,
   )
-  mesh(parent, lawn, surface('Rumput', '#a2da53'), [0, 0, 0], [1, 1, 0.92])
+  mesh(parent, lawn, atlas?.grass ?? surface('Rumput', '#a2da53'), [0, 0, 0], [1, 1, 0.92])
   for (let i = 0; i < 26; i++) {
     const a = (i * tau) / 26,
       x = Math.sin(a),
@@ -183,9 +191,12 @@ export function garden(
     form([0, 0.84, 0], [0.22, 1.12, 0.21], '#9a533e', [0, 0, 0.07])
     form([-0.25, 1.32, 0], [0.135, 0.58, 0.14], '#ad6444', [0, 0, 0.66])
     form([0.31, 1.29, 0], [0.128, 0.66, 0.14], '#b26949', [0, 0, -0.82])
-    const palette = pink
-      ? ['#e85782', '#ff86a0', '#ff7794', '#ffabc2']
-      : ['#069e85', '#24c99b', '#2cd6a2', '#63e2ac']
+    const crown = atlas ? batch(trunk, ball, pink ? atlas.blossom : atlas.foliage, 6) : form
+    const palette = atlas
+      ? ['#e3eaff', '#fffbe0', '#fff6f1', '#ffffff']
+      : pink
+        ? ['#e85782', '#ff86a0', '#ff7794', '#ffabc2']
+        : ['#069e85', '#24c99b', '#2cd6a2', '#63e2ac']
     const crowns: Triple[] = [
       [0, 1.98, 0],
       [-0.61, 1.93, 0.09],
@@ -196,7 +207,7 @@ export function garden(
     ]
     for (const [i, [a, b, c]] of crowns.entries()) {
       const r = i === 0 ? 0.89 : i === 3 ? 0.76 : 0.61
-      form([a, b, c], [r, r * (i === 3 ? 1.06 : 0.94), r * 0.91], palette[i % 4]!)
+      crown([a, b, c], [r, r * (i === 3 ? 1.06 : 0.94), r * 0.91], palette[i % 4]!)
     }
     for (let i = 0; i < 9; i++) {
       const a = rand() * 1.44 - 0.72,
@@ -204,9 +215,9 @@ export function garden(
       form([a, b, 0.77 - Math.abs(a) * 0.2], [0.073, 0.09, 0.075], i % 3 ? '#fff0ac' : '#ffffff')
     }
   }
-  tree(2.67, -0.83, 0.99, true)
-  tree(-2.66, -0.98, 1.06)
-  tree(-2.94, 0.7, 0.6)
+  tree(atlas ? 3.1 : 2.67, -0.83, atlas ? 0.88 : 0.99, true)
+  tree(atlas ? -3.17 : -2.66, -0.98, atlas ? 0.79 : 1.06)
+  tree(atlas ? -3.26 : -2.94, 0.7, atlas ? 0.47 : 0.6)
   tree(2.92, 0.63, 0.52, true)
   for (let i = 0; i < 36; i++) {
     const a = rand() * tau,

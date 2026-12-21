@@ -1,5 +1,5 @@
 {
-  "version": "adventure-1",
+  "version": "adventure-11a",
   "worlds": [
     {
       "id": "color-kingdom",
@@ -20,8 +20,8 @@
       "id": "number-island",
       "title": "Number Island",
       "landmark": {
-        "id": "Dermaga Perahu",
-        "en": "Boat Dock"
+        "id": "Dermaga Buah",
+        "en": "Fruit Pier"
       },
       "theme": {
         "id": "Angka",
@@ -29,14 +29,14 @@
       },
       "accent": "sky",
       "poster": "/adventure/world-1.webp",
-      "status": "coming_soon"
+      "status": "available"
     },
     {
       "id": "alphabet-forest",
       "title": "Alphabet Forest",
       "landmark": {
-        "id": "Pohon Huruf",
-        "en": "Letter Tree"
+        "id": "Pohon Berbisik",
+        "en": "Whispering Tree"
       },
       "theme": {
         "id": "Huruf",
@@ -44,14 +44,14 @@
       },
       "accent": "mint",
       "poster": "/adventure/world-2.webp",
-      "status": "coming_soon"
+      "status": "available"
     },
     {
       "id": "math-mountain",
       "title": "Math Mountain",
       "landmark": {
-        "id": "Jembatan Batu",
-        "en": "Stone Bridge"
+        "id": "Jembatan Bentuk",
+        "en": "Shape Bridge"
       },
       "theme": {
         "id": "Matematika",
@@ -59,14 +59,14 @@
       },
       "accent": "sun",
       "poster": "/adventure/world-3.webp",
-      "status": "coming_soon"
+      "status": "available"
     },
     {
       "id": "coding-city",
       "title": "Coding City",
       "landmark": {
-        "id": "Bengkel Robot",
-        "en": "Robot Workshop"
+        "id": "Bengkel robot",
+        "en": "Robot workshop"
       },
       "theme": {
         "id": "Pemrograman",
@@ -74,14 +74,14 @@
       },
       "accent": "magic",
       "poster": "/adventure/world-4.webp",
-      "status": "coming_soon"
+      "status": "available"
     },
     {
       "id": "logic-land",
       "title": "Logic Land",
       "landmark": {
-        "id": "Taman Labirin",
-        "en": "Maze Garden"
+        "id": "Jalan Ubin",
+        "en": "Tile Trail"
       },
       "theme": {
         "id": "Logika",
@@ -89,7 +89,7 @@
       },
       "accent": "peach",
       "poster": "/adventure/world-5.webp",
-      "status": "coming_soon"
+      "status": "available"
     }
   ],
   "stages": [
@@ -112,6 +112,166 @@
       },
       "prerequisites": [],
       "poster": "/adventure/world-0.webp"
+    },
+    {
+      "id": "dermaga-buah",
+      "world": "number-island",
+      "version": "count-1",
+      "status": "preview",
+      "title": {
+        "id": "Dermaga Buah",
+        "en": "Fruit Pier"
+      },
+      "description": {
+        "id": "Hitung buah untuk kapal Lumi.",
+        "en": "Count fruit for Lumi’s boat."
+      },
+      "accessibility": {
+        "id": "Bisa dimainkan tanpa suara, seret, atau WebGL.",
+        "en": "Play without sound, dragging or WebGL."
+      },
+      "prerequisites": [],
+      "poster": "/adventure/world-1.webp"
+    },
+    {
+      "id": "pohon-berbisik",
+      "world": "alphabet-forest",
+      "version": "letter-1",
+      "status": "preview",
+      "title": {
+        "id": "Pohon Berbisik",
+        "en": "Whispering Tree"
+      },
+      "description": {
+        "id": "Cari huruf di antara dedaunan.",
+        "en": "Find letters among the leaves."
+      },
+      "accessibility": {
+        "id": "Bisa dimainkan tanpa suara, seret, atau WebGL.",
+        "en": "Play without sound, dragging or WebGL."
+      },
+      "prerequisites": [],
+      "poster": "/adventure/world-2.webp"
+    },
+    {
+      "id": "jembatan-bentuk",
+      "world": "math-mountain",
+      "version": "shape-1",
+      "status": "preview",
+      "title": {
+        "id": "Jembatan Bentuk",
+        "en": "Shape Bridge"
+      },
+      "description": {
+        "id": "Lengkapi jembatan dengan kepingan bentuk.",
+        "en": "Complete the bridge with shapes."
+      },
+      "accessibility": {
+        "id": "Bisa dimainkan tanpa suara, seret, atau WebGL.",
+        "en": "Play without sound, dragging or WebGL."
+      },
+      "prerequisites": [],
+      "poster": "/adventure/world-3.webp"
+    },
+    {
+      "id": "robo-rules",
+      "world": "coding-city",
+      "version": "robo-rules-1",
+      "status": "preview",
+      "title": {
+        "id": "RoboRules",
+        "en": "RoboRules"
+      },
+      "description": {
+        "id": "Susun blok perintah untuk memandu Lumi ke bintang. Jelajahi 20 misi di papan 10 × 10.",
+        "en": "Program Lumi to reach the star. Explore 20 missions on a 10 × 10 board."
+      },
+      "accessibility": {
+        "id": "Gunakan ketukan atau keyboard. Papan 2D juga tersedia tanpa suara dan WebGL.",
+        "en": "Use taps or the keyboard. A 2D board is also available without sound or WebGL."
+      },
+      "prerequisites": [],
+      "poster": "/adventure/world-4.webp"
+    },
+    {
+      "id": "jalan-ubin",
+      "world": "logic-land",
+      "version": "pattern-1",
+      "status": "preview",
+      "title": {
+        "id": "Jalan Ubin",
+        "en": "Tile Trail"
+      },
+      "description": {
+        "id": "Temukan ubin berikutnya dalam pola.",
+        "en": "Find the next tile in the pattern."
+      },
+      "accessibility": {
+        "id": "Bisa dimainkan tanpa suara, seret, atau WebGL.",
+        "en": "Play without sound, dragging or WebGL."
+      },
+      "prerequisites": [],
+      "poster": "/adventure/world-5.webp"
+    },
+    {
+      "id": "eco-pipeline",
+      "world": "coding-city",
+      "version": "eco-pipeline-soon",
+      "status": "coming_soon",
+      "title": {
+        "id": "Eco Pipeline",
+        "en": "Eco Pipeline"
+      },
+      "description": {
+        "id": "Segera hadir",
+        "en": "Coming Soon"
+      },
+      "accessibility": {
+        "id": "Belum dapat dimainkan",
+        "en": "Not playable yet"
+      },
+      "prerequisites": [],
+      "poster": "/adventure/world-4.webp"
+    },
+    {
+      "id": "laser-bounce",
+      "world": "coding-city",
+      "version": "laser-bounce-soon",
+      "status": "coming_soon",
+      "title": {
+        "id": "Laser Bounce",
+        "en": "Laser Bounce"
+      },
+      "description": {
+        "id": "Segera hadir",
+        "en": "Coming Soon"
+      },
+      "accessibility": {
+        "id": "Belum dapat dimainkan",
+        "en": "Not playable yet"
+      },
+      "prerequisites": [],
+      "poster": "/adventure/world-4.webp"
+    },
+    {
+      "id": "scale-balance",
+      "world": "coding-city",
+      "version": "scale-balance-soon",
+      "status": "coming_soon",
+      "title": {
+        "id": "Scale Balance",
+        "en": "Scale Balance"
+      },
+      "description": {
+        "id": "Segera hadir",
+        "en": "Coming Soon"
+      },
+      "accessibility": {
+        "id": "Belum dapat dimainkan",
+        "en": "Not playable yet"
+      },
+      "prerequisites": [],
+      "poster": "/adventure/world-4.webp"
     }
   ]
 }

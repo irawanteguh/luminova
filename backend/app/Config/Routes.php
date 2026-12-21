@@ -45,11 +45,17 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
             $verb === 'get' ? [] : ['filter' => 'identityRequest']);
     }
     if (ENVIRONMENT === 'development') {
-        $demo = 'dev/children/preview/learning-sessions';
-        $routes->get($demo . '/(current|[a-f0-9]{32})', 'Api\V1\PracticeController::handle/read/$1');
-        $routes->post($demo, 'Api\V1\PracticeController::handle/start', ['filter'=>'identityRequest']);
+        $designs = 'dev/family/designs';
+        $one = $designs.'/([a-f0-9]{32})';
+        $routes->get($designs, 'Api\V1\FamilyController::handle/design-list');
+        $routes->get($one, 'Api\V1\FamilyController::handle/design-view/$1');
+        $routes->post($designs, 'Api\V1\FamilyController::handle/design-create', ['filter'=>'identityRequest']);
+        $routes->put($one, 'Api\V1\FamilyController::handle/design-edit/$1', ['filter'=>'identityRequest']);
+        $demo = 'dev/children/(preview|luna|sora|[a-f0-9]{32})/learning-sessions';
+        $routes->get($demo . '/(current|[a-f0-9]{32})', 'Api\V1\PracticeController::handle/read/$1/$2');
+        $routes->post($demo, 'Api\V1\PracticeController::handle/start/$1', ['filter'=>'identityRequest']);
         $routes->post($demo . '/([a-f0-9]{32})/(attempts|events|hints)',
-            'Api\V1\PracticeController::handle/$2/$1', ['filter'=>'identityRequest']);
+            'Api\V1\PracticeController::handle/$3/$1/$2', ['filter'=>'identityRequest']);
         $routes->get('status', [SystemController::class, 'status']);
     }
 });

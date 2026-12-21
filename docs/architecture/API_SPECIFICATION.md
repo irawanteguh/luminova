@@ -1,5 +1,15 @@
 # Luminova · Kontrak REST v1
 
+## Desain karakter DEV
+
+GET/POST `/api/v1/dev/family/designs` untuk daftar atau buat dan GET/PUT pada akhiran ID publik 32 digit heksadesimal untuk baca atau ubah. Hanya akun aktif terverifikasi pada sesi pending_guardian. Pemilik ditentukan dari sesi server. Muatan hanya alias, selections, manifestVersion dan rigVersion. CSRF, Idempotency-Key saat membuat, If-Match versi avatar saat mengubah. Versi usang menghasilkan 412 dan profil milik keluarga lain menghasilkan 404. GET tidak memberi akses ke anak aktif.
+
+## Phase 11A · Coding City
+
+Katalog adventure-11a menampilkan robo-rules-1 dan tiga entri coming_soon. Start robot-1 atau versi tanpa template mengembalikan 410. GET current menyertakan roboBest dan retired saat sesi lama ditutup. POST start menerima stageVersionId robo-rules-1 dengan practiceLevel opsional berupa integer 1 sampai roboBest. Sesi latihan memakai taskMode practice. Snapshot challenge.arena menyertakan grid, links, allowed, name, instruction, tip, maxMoves dan maxBlocks tanpa solusi.
+
+POST attempts menggunakan challengeId, sequence dan answer.program berupa daftar string datar, contoh ["x9","M","end"]. Maksimal 4096 byte, 128 token termasuk penutup, 64 blok dan batas level [sesuai template](../engine/GAME_TEMPLATE.md). Struktur JSON salah ditolak dengan 400, instruksi tak sah dengan 422. Program sah yang gagal menghasilkan retry. Gunakan CSRF, Idempotency-Key dan If-Match seperti sebelumnya.
+
 Nama aplikasi mengikuti [identitas bersama](../../config/brand.json). Peralihan merek mempertahankan path v1 dan format JSON. Probe memeriksa database tujuan di konfigurasi lokal tanpa menyebut identitas infrastruktur dalam respons. Cookie sesi yang disiapkan bernama `luminova_session`. Belum ada sesi login aktif pada Phase 01.
 
 Base path `/api/v1`, JSON UTF-8. Loopback HTTP khusus development. Target deployment memakai HTTPS satu origin. Semua ID di jaringan opaque. Waktu ISO 8601 UTC, interval `from` inklusif dan `to` eksklusif. Gunakan `locale=id-ID` untuk contoh. Seluruh endpoint privat dan bootstrap mengirim `Cache-Control: no-store`.
@@ -24,7 +34,7 @@ Keduanya menolak query parameter tambahan dengan 400, memakai ID permintaan acak
 | POST `/auth/login` | `email, password`. 200 authenticated atau 401 generik. |
 | POST `/auth/google/start` | `intent` bernilai login bagi tamu, reauth atau link untuk pemilik sesi. 200 dengan `authorizationUrl` jika Google aktif. Alur aktif maksimal 600 detik. |
 | GET `/auth/google/callback` | `state` dan tepat satu dari `code` atau `error`. Kembali dengan 303 ke `/masuk` tanpa query. Periksa sesi untuk hasil. |
-| POST `/auth/reauthenticate` | `password` dari pemilik sesi lokal. 200 authenticated. Batas absolut tetap. |
+| POST `/auth/reauthenticate` | `password` dari pemilik sesi lokal. 200 authenticated. Sesi dirotasi sesuai kebijakan masa berlaku. |
 | POST `/auth/add-password` | `password, confirmation, accepted=true`. Akun Google terverifikasi dengan sesi baru dan tanpa kredensial lokal. 200 linked. |
 | POST `/auth/resend-verification`, `/auth/forgot-password` | `email`. 202 generik. Tautan verifikasi berlaku 24 jam, reset 30 menit. |
 | POST `/auth/verify-email` | `token` sekali pakai. 200 verified atau 410. |
@@ -78,6 +88,10 @@ Semua path berikut relatif ke `/children/{child}`, mode A. GET katalog dan kolek
 | POST `/learning-sessions/{session}/events` | kind heartbeat, pause, resume atau abandon → status, waktu efektif, ETag. Penyelesaian hanya dari evaluator |
 | GET `/progress`, `/rewards`, `/inventory`, `/achievements` | Snapshot per profil dan riwayat berhalaman |
 | GET, PUT `/home` dan `/pets` | Fase lanjutan. Penempatan dan pilihan pose hanya atas item yang dimiliki |
+
+## Ekstensi Phase 11
+
+Kelima stage baru menerima taskMode visual dan [answer.pieces](../engine/GAME_TEMPLATE.md) pada endpoint yang sama. Body menerima satu tingkat tambahan untuk daftar ID. Katalog adventure-2 mempertahankan versi lantern-1 dan payload optionId. Tidak ada endpoint baru.
 
 ## Implementasi lokal Phase 10
 

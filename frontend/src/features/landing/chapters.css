@@ -60,8 +60,7 @@
   gap: var(--space-xl) var(--space-xs);
   padding-block: var(--space-l);
 }
-.la-map > svg,
-.la-steps > svg {
+.la-map > svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -88,7 +87,6 @@
 .la-preset,
 .la-filter button,
 .la-choices button,
-.la-steps button,
 .la-prize b {
   font: 550 var(--text-button)/1.2 var(--font-display);
 }
@@ -283,59 +281,17 @@
   background: linear-gradient(var(--background), var(--color-sky-100), var(--color-cream));
 }
 .la-steps {
-  margin: var(--section-gap) auto var(--space-xl);
+  margin: clamp(1.5rem, 3.4vw, 3rem) auto var(--space-xl);
   max-width: 76rem;
 }
-.la-steps > svg {
-  top: -16%;
-  height: 86%;
-}
-.la-steps ol {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  position: relative;
-  align-items: start;
+.la-steps .lv-trail {
+  --stop: clamp(6rem, 12vw, 10rem);
 }
 .la-steps li:nth-child(odd) {
-  margin-top: 5.5rem;
+  margin-top: clamp(3rem, 6vw, 5.25rem);
 }
 .la-steps button {
-  color: var(--title);
-  display: inline-grid;
-  justify-items: center;
-  align-content: start;
-  gap: var(--space-m);
-  padding: var(--space-xs);
-  border-radius: var(--radius-control);
-}
-.la-steps button span {
-  display: grid;
-  place-items: center;
-  position: relative;
-  border-radius: 50%;
-  width: 5.35rem;
-  aspect-ratio: 1;
-  background: color-mix(in srgb, var(--isle) 60%, var(--highlight));
-  box-shadow:
-    inset 0 var(--unit) var(--unit) var(--surface),
-    0 var(--space-xs) 0 var(--isle),
-    var(--shadow-soft);
-  transition: transform var(--enter) var(--ease-spring);
-}
-.la-steps button[aria-pressed='true'] span {
-  outline: var(--unit) solid var(--brand-ink);
-  outline-offset: var(--space-xs);
-  transform: translateY(-0.35rem);
-}
-.la-steps button b {
-  position: absolute;
-  right: -0.3rem;
-  bottom: -0.35rem;
-  background: var(--title);
-  color: var(--highlight);
-  font-size: var(--text-body);
-  padding: 0.2em 0.5em;
-  border-radius: 50%;
+  gap: 0.86rem;
 }
 .la .la-milestone {
   background: var(--surface);
@@ -482,8 +438,7 @@
   padding-block: var(--space-s);
   min-height: 2.85rem;
 }
-.la[data-still='true']
-  :is(.la-map button img, .la-steps button span, .la-preset, .la-choices button) {
+.la[data-still='true'] :is(.la-map button img, .la-preset, .la-choices button) {
   transition: none;
 }
 @media (max-width: 68rem) {
@@ -666,39 +621,28 @@
   .la .la-steps {
     margin-block: var(--space-xl) var(--space-m);
   }
+  .la .la-steps .lv-trail {
+    --stop: 4.85rem;
+  }
   .la .la-steps ol {
     grid-template-columns: 1fr;
-    gap: var(--space-s);
-  }
-  .la .la-steps > svg {
-    display: none;
-  }
-  .la .la-steps ol:before {
-    content: '';
-    position: absolute;
-    top: 4%;
-    bottom: 4%;
-    left: 20%;
-    border-left: var(--unit) dashed var(--color-magic);
+    gap: var(--space-m);
   }
   .la .la-steps li {
-    margin: 0 0 0 12%;
+    margin: 0;
     text-align: left;
   }
   .la .la-steps button {
     display: flex;
-    flex-direction: row;
     align-items: center;
+    gap: var(--space-m);
+    text-align: left;
   }
-  .la .la-steps button span {
-    width: 3.35rem;
+  .la .la-steps .lv-stop {
     flex-shrink: 0;
   }
-  .la .la-steps button span svg {
-    width: 1.7rem;
-  }
-  .la .la-steps button b {
-    font-size: 0.78rem;
+  .la .la-steps b {
+    font-size: 0.8rem;
   }
   .la .la-milestone {
     font-size: var(--text-body);

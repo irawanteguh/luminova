@@ -4,6 +4,19 @@ Status draf untuk ditinjau pendidik anak usia dini, ahli materi, pendamping akse
 
 Phase 10 menguji [matching](../engine/GAME_TEMPLATE.md) secara sintetis. Mode simbol dicatat terpisah. Usia adalah panduan. D11 tetap menahan interpretasi mastery dan adaptasi lintas sesi.
 
+## Rubrik sintetis enam dunia
+
+| Skill | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| color.match | Contoh dan dua opsi | Ganti target | Tiga opsi |
+| number.count | 1–3 apel | 1–5 apel | 1–10 apel |
+| letter.visual | Kenali glif | Cocokkan huruf yang sama | Petunjuk visual dengan gaya huruf berbeda |
+| geometry.match | Bentuk dasar | Siluet | Susun tiga keping |
+| coding.sequence | Satu arah | Dua langkah | Perbaiki tiga langkah |
+| logic.pattern | AB | AAB | ABC |
+
+Fakta yang dicatat terbatas pada aktivitas dan hasil percobaan. Pengenalan glif tidak membuktikan kemampuan fonem. Tidak ada audio fonem sintetis. Tingkat kesulitan, bahasa dan kesetaraan metode menunggu D11. Tidak ada adaptasi lintas sesi atau klasifikasi anak.
+
 ## Struktur dan contoh observasi
 
 Kurikulum memiliki versi, locale dan status persetujuan. Tiap skill memiliki tujuan yang bisa diamati, contoh dan noncontoh, prasyarat, strategi bantuan, kondisi pengamatan, rubrik berversi serta padanan aksesibel. Stage mengurutkan level yang mengacu pada skill. Sebuah level menetapkan satu tujuan primer agar hasil dapat ditafsirkan.

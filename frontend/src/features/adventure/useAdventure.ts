@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { apiPath } from '@/app/environment'
+import { compatible, designsPath, type Design } from '../family/demoProfiles'
 import { storageKey } from '@/app/brand'
 import { acceptsAvatar, catalog as avatarCatalog, starter } from '@/features/avatar/catalog'
 import type { Lumi } from '@/engine/character/config'
 import { catalog, readAtlas, type Atlas, type Language, type World } from './catalog'
 
 type Child = {
+  version?: number
   id: string
   alias: string
   avatar: number
@@ -69,8 +71,22 @@ export async function adventureRequest<T>(path: string, signal: AbortSignal, csr
   return (await response.json()).data as T
 }
 
-export function useAdventure(demo: boolean, paused: boolean) {
-  const [state, setState] = useState<Context | null>(demo ? fixture : null)
+export function useAdventure(demo: boolean, paused: boolean, trial?: string) {
+  const custom = !!demo && !!trial && /^[a-f0-9]{32}$/.test(trial)
+  const [state, setState] = useState<Context | null>(() => {
+    if (!demo || custom) return null
+    if (trial !== 'luna' && trial !== 'sora') return fixture
+    return {
+      ...fixture,
+      child: {
+        ...fixture.child,
+        id: trial,
+        alias: trial === 'luna' ? 'Luna' : 'Sora',
+        avatar: trial === 'luna' ? 0 : 1,
+      },
+      avatar: trial === 'luna' ? starter : { ...starter, hair: 2, skin: 3, fabric: 1 },
+    }
+  })
   const [problem, fail] = useState('')
   const [generation, reload] = useState(0)
   const [suspended, suspend] = useState(false)
@@ -79,7 +95,7 @@ export function useAdventure(demo: boolean, paused: boolean) {
     pause.current = paused
   }, [paused])
   useEffect(() => {
-    if (demo) return
+    if (demo && !custom) return
     const abort = new AbortController()
     const signal = abort.signal
     let timer = 0
@@ -98,6 +114,32 @@ export function useAdventure(demo: boolean, paused: boolean) {
       checking = true
       window.clearTimeout(timer)
       try {
+        if (custom && trial) {
+          const profile = await adventureRequest<Design>(designsPath + '/' + trial, signal)
+          if (signal.aborted) return
+          const look = compatible(profile)
+          if (profile.id !== trial || !look) {
+            stop('restricted')
+            return
+          }
+          setState((old) =>
+            old && old.child.version === profile.version
+              ? old
+              : {
+                  ...fixture,
+                  child: {
+                    ...fixture.child,
+                    id: profile.id,
+                    alias: profile.alias,
+                    version: profile.version,
+                  },
+                  avatar: look,
+                },
+          )
+          fail('')
+          suspend(document.hidden)
+          return
+        }
         const identity = await adventureRequest<Bootstrap>('/session', signal)
         if (identity.mode !== 'child') {
           stop('restricted')
@@ -197,7 +239,7 @@ export function useAdventure(demo: boolean, paused: boolean) {
       window.removeEventListener('pageshow', page)
       window.removeEventListener('online', visibility)
     }
-  }, [demo, generation])
+  }, [demo, generation, custom, trial])
   return {
     state: suspended ? null : state,
     suspended,

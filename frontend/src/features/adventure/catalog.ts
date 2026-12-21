@@ -42,7 +42,7 @@ export function readStages(value: StageList, world: string): Stage[] {
     if (
       !expected ||
       seen.has(item.id) ||
-      !['preview', 'unavailable'].includes(item.status) ||
+      (item.status !== expected.status && item.status !== 'unavailable') ||
       (item.version !== expected.version && item.status !== 'unavailable')
     )
       throw Error('manifest')

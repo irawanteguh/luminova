@@ -1,8 +1,12 @@
 # Luminova · Model data MariaDB dan rancangan logis
 
+## Desain profil DEV · D41
+
+`children` menyimpan alias dan ID publik dengan status preview serta parent_id dari sesi. `avatars` menyimpan selections_json, versi katalog, rig dan revisi. Satu FK sekaligus PK child_id. Kedua tabel ditulis dalam satu transaksi dengan kunci pada induk. Tidak ada baris child_settings untuk desain preview. Riwayat permainan DEV tidak disatukan dengan desain.
+
 ## Implementasi Phase 10
 
-[Migrasi 000004](../../backend/app/Database/Migrations/2026-12-19-000004_CreateLearning.php) diuji di SQLite. Tidak diterapkan pada MariaDB. Katalog dunia dan stage tetap di konfigurasi bersama. Registri versi, template dan aturan hadiah berada di kode server, sehingga tabel master usulan di bawah belum diperlukan.
+[Migrasi 000004](../../backend/app/Database/Migrations/2026-12-19-000004_CreateLearning.php) diuji di SQLite dan diterapkan di MariaDB development pada batch 3. Katalog dunia dan stage tetap di konfigurasi bersama. Registri versi, template dan aturan hadiah berada di kode server, sehingga tabel master usulan di bawah belum diperlukan.
 
 | Tabel | Batas integritas dan isi |
 |---|---|
@@ -13,7 +17,7 @@
 | reward_ledger | PK profil dan source_key, FK gabungan profil dan sesi, satu baris per bintang, rule_version dan waktu |
 | learning_requests | PK profil dan hash kunci, sidik SHA-256 muatan, sesi, revisi dan hasil untuk rekonsiliasi |
 
-Periksa metadata aktual, izin, backup dan pemulihan sebelum migrasi development. Setelah timeout awal, pemeriksaan baca-saja 19 Desember 2026 mengonfirmasi 12 tabel pada luminova di 10.12.120.58. Hanya migrasi 000001 dan 000002 yang sudah diterapkan. Migrasi avatar 000003 memiliki izin terpisah yang belum diberikan. Jangan menjalankan semua migrasi sekaligus.
+20 Desember 2026 WIB · MariaDB development `luminova` di `10.12.120.58` memiliki 19 tabel. Migrasi 000003 CreateAvatars dan 000004 CreateLearning selesai pada batch 3. Keempat migrasi tercatat. Jangan mengulang migrasi.
 
 Phase 08 memakai desain `avatars`, dengan `child_id` sebagai PK/FK dan waktu UTC. [Status penerapan](../management/PHASE_08_REPORT.md#penyimpanan).
 

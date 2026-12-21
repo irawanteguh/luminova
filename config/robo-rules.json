@@ -1,0 +1,719 @@
+[
+  {
+    "name": {
+      "id": "Garis Lurus Panjang",
+      "en": "The Long Runway"
+    },
+    "tip": {
+      "id": "Hitung petak di depan Lumi sampai bintang.",
+      "en": "Count the tiles ahead of Lumi up to the star."
+    },
+    "maxMoves": 9,
+    "maxBlocks": 64,
+    "allowed": [
+      "M"
+    ],
+    "grid": [
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      "R........*",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      ".........."
+    ],
+    "links": [],
+    "instruction": {
+      "id": "Susun langkah maju sampai bintang emas.",
+      "en": "Line up moves to reach the gold star."
+    }
+  },
+  {
+    "name": {
+      "id": "Belokan Sudut",
+      "en": "Corner Turn"
+    },
+    "tip": {
+      "id": "Maju ke ujung baris dahulu, lalu hadap ke bawah.",
+      "en": "Go to the end of the row first, then face down."
+    },
+    "maxMoves": 17,
+    "maxBlocks": 64,
+    "allowed": [
+      "M",
+      "R"
+    ],
+    "grid": [
+      "..........",
+      "R.........",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      ".........*",
+      ".........."
+    ],
+    "links": [],
+    "instruction": {
+      "id": "Belok kanan untuk turun ke bintang.",
+      "en": "Turn right to go down to the star."
+    }
+  },
+  {
+    "name": {
+      "id": "Ubin Sensor Pertama",
+      "en": "The Blue Guide"
+    },
+    "tip": {
+      "id": "Periksa biru saat Lumi berada di B, bukan sebelum tiba.",
+      "en": "Check for blue when Lumi stands on B."
+    },
+    "maxMoves": 12,
+    "maxBlocks": 64,
+    "allowed": [
+      "M",
+      "B:R"
+    ],
+    "grid": [
+      "..........",
+      "R...B.....",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      "....*.....",
+      ".........."
+    ],
+    "links": [],
+    "instruction": {
+      "id": "Gunakan Jika untuk berbelok di ubin B.",
+      "en": "Use If to turn on the B tile."
+    }
+  },
+  {
+    "name": {
+      "id": "Zigzag Sensor Ganda",
+      "en": "Double Color Zigzag"
+    },
+    "tip": {
+      "id": "Di B belok kanan. Di O belok kiri.",
+      "en": "Turn right on B and left on O."
+    },
+    "maxMoves": 14,
+    "maxBlocks": 64,
+    "allowed": [
+      "M",
+      "B:R",
+      "O:L"
+    ],
+    "grid": [
+      "R.B.......",
+      "..........",
+      "..........",
+      "..O......*",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      ".........."
+    ],
+    "links": [],
+    "instruction": {
+      "id": "Ikuti dua warna untuk mencapai bintang.",
+      "en": "Follow both colours to the star."
+    }
+  },
+  {
+    "name": {
+      "id": "Menghindari Tembok",
+      "en": "Find the Gap"
+    },
+    "tip": {
+      "id": "Cari celah di baris 3 agar tidak perlu memutar jauh.",
+      "en": "Look for a gap in row 3 to shorten the trip."
+    },
+    "maxMoves": 20,
+    "maxBlocks": 64,
+    "allowed": [
+      "M",
+      "R",
+      "L"
+    ],
+    "grid": [
+      "R....X....",
+      ".....X....",
+      ".....X....",
+      "..........",
+      ".....X....",
+      ".....X....",
+      ".....X....",
+      ".....X....",
+      ".....X...*",
+      ".........."
+    ],
+    "links": [],
+    "instruction": {
+      "id": "Temukan celah di antara tembok ungu.",
+      "en": "Find the opening in the purple wall."
+    }
+  },
+  {
+    "name": {
+      "id": "Dorong Kotak Penghalang",
+      "en": "The Box Pusher"
+    },
+    "tip": {
+      "id": "Dorong peti ke ceruk, lalu belok kanan di bekas tempatnya.",
+      "en": "Push the crate into the recess, then turn right where it stood."
+    },
+    "maxMoves": 12,
+    "maxBlocks": 64,
+    "allowed": [
+      "M",
+      "C:P",
+      "R"
+    ],
+    "grid": [
+      "XXXXXXXXXX",
+      "XXXXXXXXXX",
+      "XXXXXXXXXX",
+      "R...C.XXXX",
+      "XXXX.XXXXX",
+      "XXXX.XXXXX",
+      "XXXX.XXXXX",
+      "XXXX.XXXXX",
+      "XXXX*XXXXX",
+      "XXXXXXXXXX"
+    ],
+    "links": [],
+    "instruction": {
+      "id": "Geser peti agar Lumi bisa berbelok.",
+      "en": "Move the crate so Lumi can turn."
+    }
+  },
+  {
+    "name": {
+      "id": "Mengisi Lubang Parit",
+      "en": "Bridge Over Pit"
+    },
+    "tip": {
+      "id": "Berhenti tepat di depan peti. Dorong untuk membuat jembatan.",
+      "en": "Stop just before the crate. Push it to make a bridge."
+    },
+    "maxMoves": 13,
+    "maxBlocks": 64,
+    "allowed": [
+      "M",
+      "C:P"
+    ],
+    "grid": [
+      "R..CH....*",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      ".........."
+    ],
+    "links": [],
+    "instruction": {
+      "id": "Buat jembatan dari peti di depan Lumi.",
+      "en": "Make a bridge from the crate ahead."
+    }
+  },
+  {
+    "name": {
+      "id": "Tombol Pembuka Gerbang",
+      "en": "Switch and Gate"
+    },
+    "tip": {
+      "id": "Turun dari kolom 4 dan aktifkan tombol sebelum gerbang.",
+      "en": "Move down column 4 and activate the switch before the gate."
+    },
+    "maxMoves": 17,
+    "maxBlocks": 64,
+    "allowed": [
+      "M",
+      "R",
+      "L",
+      "S:A"
+    ],
+    "grid": [
+      "R....XXXXX",
+      "XXXX.XXXXX",
+      "XXXXSXXXXX",
+      "XXXX.XXXXX",
+      "XXXX.XXXXX",
+      "XXXXD....*",
+      "XXXXXXXXXX",
+      "XXXXXXXXXX",
+      "XXXXXXXXXX",
+      "XXXXXXXXXX"
+    ],
+    "links": [
+      {
+        "id": 1,
+        "button": 24,
+        "gate": 54
+      }
+    ],
+    "instruction": {
+      "id": "Buka gerbang dengan tombol bernomor sama.",
+      "en": "Open the gate with the matching button."
+    }
+  },
+  {
+    "name": {
+      "id": "Sensor Warna Tiga Arah",
+      "en": "Three Sensors"
+    },
+    "tip": {
+      "id": "Urutkan pemeriksaan B, O, lalu G. Hitung jarak antarwarna.",
+      "en": "Check B, O, then G. Count the tiles between colors."
+    },
+    "maxMoves": 18,
+    "maxBlocks": 64,
+    "allowed": [
+      "M",
+      "B:R",
+      "O:L",
+      "G:R"
+    ],
+    "grid": [
+      "R.B.......",
+      "..........",
+      "..O......G",
+      "..........",
+      ".........*",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      ".........."
+    ],
+    "links": [],
+    "instruction": {
+      "id": "Gunakan ketiga sensor untuk berbelok.",
+      "en": "Turn using all three sensors."
+    }
+  },
+  {
+    "name": {
+      "id": "Lorong Labirin Berliku",
+      "en": "Zigzag Corridor"
+    },
+    "tip": {
+      "id": "Rencanakan satu belokan tiap kali. Perhatikan arah wajah Lumi.",
+      "en": "Plan one corner at a time. Check which way Lumi faces."
+    },
+    "maxMoves": 24,
+    "maxBlocks": 64,
+    "allowed": [
+      "M",
+      "R",
+      "L"
+    ],
+    "grid": [
+      "XXXXXXXXXX",
+      "XR.....XXX",
+      "XXXXXX.XXX",
+      "XXXXXX.XXX",
+      "XXX....XXX",
+      "XXX.XXXXXX",
+      "XXX.XXXXXX",
+      "XXX.XXXXXX",
+      "XXX.....*X",
+      "XXXXXXXXXX"
+    ],
+    "links": [],
+    "instruction": {
+      "id": "Temukan jalan keluar dari lorong ungu.",
+      "en": "Find the way out of the purple maze."
+    }
+  },
+  {
+    "name": {
+      "id": "Pengulangan Jarak Jauh",
+      "en": "Loop the Runway"
+    },
+    "tip": {
+      "id": "Letakkan satu Maju di dalam Ulangi. Berapa petak ke bintang?",
+      "en": "Put one Move inside Repeat. How far is the star?"
+    },
+    "maxMoves": 9,
+    "maxBlocks": 3,
+    "allowed": [
+      "M",
+      "REPEAT"
+    ],
+    "grid": [
+      "R........*",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      ".........."
+    ],
+    "links": [],
+    "instruction": {
+      "id": "Capai bintang dengan paling banyak tiga blok.",
+      "en": "Reach the star with at most three blocks."
+    }
+  },
+  {
+    "name": {
+      "id": "Pola Tangga Berulang",
+      "en": "Staircase Loop"
+    },
+    "tip": {
+      "id": "Satu anak tangga bergerak ke kanan lalu ke bawah. Kembali menghadap kanan.",
+      "en": "One step goes right, then down. Face right again."
+    },
+    "maxMoves": 32,
+    "maxBlocks": 5,
+    "allowed": [
+      "M",
+      "R",
+      "L",
+      "REPEAT"
+    ],
+    "grid": [
+      "R.XXXXXXXX",
+      "X..XXXXXXX",
+      "XX..XXXXXX",
+      "XXX..XXXXX",
+      "XXXX..XXXX",
+      "XXXXX..XXX",
+      "XXXXXX..XX",
+      "XXXXXXX..X",
+      "XXXXXXXX*X",
+      "XXXXXXXXXX"
+    ],
+    "links": [],
+    "instruction": {
+      "id": "Ulangi pola untuk menuruni tangga.",
+      "en": "Repeat a pattern down the stairs."
+    }
+  },
+  {
+    "name": {
+      "id": "Sensor Warna Berulang",
+      "en": "Sensor Loop"
+    },
+    "tip": {
+      "id": "Ulangi satu langkah dan pemeriksaan biru untuk setiap petak.",
+      "en": "Repeat a move and a blue check on every tile."
+    },
+    "maxMoves": 10,
+    "maxBlocks": 4,
+    "allowed": [
+      "M",
+      "REPEAT",
+      "B:R"
+    ],
+    "grid": [
+      "..........",
+      "..........",
+      "..R.B.....",
+      "..*.......",
+      "..B.B.....",
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      ".........."
+    ],
+    "links": [],
+    "instruction": {
+      "id": "Ulangi pemeriksaan warna sambil maju.",
+      "en": "Keep checking the colour as you move."
+    }
+  },
+  {
+    "name": {
+      "id": "Dorong Multi-Kotak",
+      "en": "Multiple Box Delivery"
+    },
+    "tip": {
+      "id": "Dorong sebelum berbelok. Setiap dorongan juga memajukan Lumi.",
+      "en": "Push before turning. Each push moves Lumi forward too."
+    },
+    "maxMoves": 18,
+    "maxBlocks": 64,
+    "allowed": [
+      "M",
+      "R",
+      "L",
+      "C:P"
+    ],
+    "grid": [
+      "XXXXXXXXXX",
+      "XR..C.XXXX",
+      "XXXX.XXXXX",
+      "XXXX.XXXXX",
+      "XXXX.XXXXX",
+      "XXXXC....*",
+      "XXXX.XXXXX",
+      "XXXXXXXXXX",
+      "XXXXXXXXXX",
+      "XXXXXXXXXX"
+    ],
+    "links": [],
+    "instruction": {
+      "id": "Singkirkan kedua peti yang menghalangi jalan.",
+      "en": "Clear both crates from the path."
+    }
+  },
+  {
+    "name": {
+      "id": "Operasi Tombol Berantai",
+      "en": "Linked Switches"
+    },
+    "tip": {
+      "id": "Aktifkan tombol 1 lalu tombol 2 untuk membuka gerbang bernomor sama.",
+      "en": "Use switches 1 and 2 in order to open the matching gates."
+    },
+    "maxMoves": 20,
+    "maxBlocks": 64,
+    "allowed": [
+      "M",
+      "R",
+      "L",
+      "A",
+      "S:A"
+    ],
+    "grid": [
+      "R...SXXXXX",
+      "XXXX.XXXXX",
+      "XXXX.XXXXX",
+      "XXXXDXXXXX",
+      "XXXX.XXXXX",
+      "XXXXS..D.*",
+      "XXXXXXXXXX",
+      "XXXXXXXXXX",
+      "XXXXXXXXXX",
+      "XXXXXXXXXX"
+    ],
+    "links": [
+      {
+        "id": 1,
+        "button": 4,
+        "gate": 34
+      },
+      {
+        "id": 2,
+        "button": 54,
+        "gate": 57
+      }
+    ],
+    "instruction": {
+      "id": "Buka kedua gerbang secara berurutan.",
+      "en": "Open both gates in order."
+    }
+  },
+  {
+    "name": {
+      "id": "Labirin Spiral",
+      "en": "Giant Spiral"
+    },
+    "tip": {
+      "id": "Kelompokkan ruas sepanjang 8, 6, 4, lalu 2 petak. Gunakan Ulangi di dalam Ulangi.",
+      "en": "Group the runs of 8, 6, 4, then 2 tiles. Nest one Repeat inside another."
+    },
+    "maxMoves": 56,
+    "maxBlocks": 16,
+    "allowed": [
+      "M",
+      "R",
+      "REPEAT"
+    ],
+    "grid": [
+      "R........X",
+      "XXXXXXXX.X",
+      ".......X.X",
+      ".XXXXX.X.X",
+      ".X..*X.X.X",
+      ".X.XXX.X.X",
+      ".X.....X.X",
+      ".XXXXXXX.X",
+      ".........X",
+      "XXXXXXXXXX"
+    ],
+    "links": [],
+    "instruction": {
+      "id": "Susun pengulangan bertingkat menuju pusat spiral.",
+      "en": "Nest repeats to reach the spiral centre."
+    }
+  },
+  {
+    "name": {
+      "id": "Jembatan Kotak Jarak Jauh",
+      "en": "Remote Box Bridge"
+    },
+    "tip": {
+      "id": "Putari tembok agar Lumi bisa mendorong dari kiri peti.",
+      "en": "Go around the wall to push from the left side of the crate."
+    },
+    "maxMoves": 22,
+    "maxBlocks": 64,
+    "allowed": [
+      "M",
+      "R",
+      "L",
+      "C:P"
+    ],
+    "grid": [
+      "XXXXXXXXXX",
+      "XXXXXXXXXX",
+      "XXXXXXXXXX",
+      "XXXXXXXXXX",
+      "XX..CH..*X",
+      "XX.XXXXXXX",
+      "XX.XXXR.XX",
+      "XX.XXXX.XX",
+      "XX......XX",
+      "XXXXXXXXXX"
+    ],
+    "links": [],
+    "instruction": {
+      "id": "Cari sisi peti yang tepat untuk membuat jembatan.",
+      "en": "Approach the crate from the right side to build a bridge."
+    }
+  },
+  {
+    "name": {
+      "id": "Cabang Bersyarat",
+      "en": "Conditional Junction"
+    },
+    "tip": {
+      "id": "Di hijau, belok kanan. Dorong peti ke lubang.",
+      "en": "Turn right on green. Push the crate into the pit."
+    },
+    "maxMoves": 24,
+    "maxBlocks": 64,
+    "allowed": [
+      "M",
+      "B:R",
+      "O:L",
+      "G:R",
+      "C:P"
+    ],
+    "grid": [
+      "XXXXXXXXXX",
+      "R..BXXXXXX",
+      "XXX.XXXXXX",
+      "XXX.XXXXXX",
+      "XXXO..GXXX",
+      "XXXXXXCXXX",
+      "XXXXXXHXXX",
+      "XXXXXX*XXX",
+      "XXXXXXXXXX",
+      "XXXXXXXXXX"
+    ],
+    "links": [],
+    "instruction": {
+      "id": "Ikuti tiga sensor lalu buat jembatan.",
+      "en": "Follow three sensors, then build a bridge."
+    }
+  },
+  {
+    "name": {
+      "id": "Pengulangan Bersyarat",
+      "en": "Nested Logic Loop"
+    },
+    "tip": {
+      "id": "Ulangi Maju, cek peti, lalu cek biru. Dorongan sudah termasuk satu gerakan.",
+      "en": "Repeat a move, a crate check, then a blue check. Pushing also advances Lumi."
+    },
+    "maxMoves": 18,
+    "maxBlocks": 6,
+    "allowed": [
+      "M",
+      "REPEAT",
+      "B:R",
+      "C:P"
+    ],
+    "grid": [
+      "XXXXXXXXXX",
+      "XR.CHBXXXX",
+      "X*XXX.XXXX",
+      "X.XXXCXXXX",
+      "X.XXXHXXXX",
+      "XBHC.BXXXX",
+      "XXXXXXXXXX",
+      "XXXXXXXXXX",
+      "XXXXXXXXXX",
+      "XXXXXXXXXX"
+    ],
+    "links": [],
+    "instruction": {
+      "id": "Buat satu pola untuk menyeberangi ketiga lubang.",
+      "en": "Make one pattern to cross all three pits."
+    }
+  },
+  {
+    "name": {
+      "id": "Sirkuit Terakhir",
+      "en": "Grand Finale"
+    },
+    "tip": {
+      "id": "Hubungkan dua tombol dengan gerbangnya. Cari jembatan di antara B dan O.",
+      "en": "Match each switch to its gate. Look for a bridge between B and O."
+    },
+    "maxMoves": 26,
+    "maxBlocks": 64,
+    "allowed": [
+      "M",
+      "B:R",
+      "O:L",
+      "C:P",
+      "S:A",
+      "P",
+      "A",
+      "REPEAT"
+    ],
+    "grid": [
+      "R.BXXXXXXX",
+      "XX.XXXXXXX",
+      "XXSXXX.XXX",
+      "..DXXX.XXX",
+      "XXCX*.OXXX",
+      "XXHXXX.XXX",
+      "XX.XXXDXXX",
+      "XXO.S.O...",
+      "XXXXXXXXXX",
+      "XXXXXXXXXX"
+    ],
+    "links": [
+      {
+        "id": 1,
+        "button": 22,
+        "gate": 32
+      },
+      {
+        "id": 2,
+        "button": 74,
+        "gate": 66
+      }
+    ],
+    "instruction": {
+      "id": "Ikuti sensor, buka kedua gerbang dan buat jembatan.",
+      "en": "Follow the sensors, open both gates and build a bridge."
+    }
+  }
+]

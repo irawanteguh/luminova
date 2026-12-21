@@ -1,6 +1,6 @@
 # Enam dunia dalam satu universe
 
-[Peta Phase 09](../management/PHASE_09_REPORT.md) membuka portal Color Kingdom dan pratinjau Kebun Lentera. Phase 10 menambahkan tombol Main sekarang dan Main dengan simbol dari pratinjau. Lima dunia lain tampil sebagai Segera Hadir. Katalog versi di `config/adventure.json` mengatur status server dan tautan aset Phase 05.
+[Phase 11](../management/PHASE_11_REPORT.md) membuka enam portal dalam katalog adventure-2. Setiap pulau memiliki satu permainan sintetis, tiga level dan satu bintang pertama per profil. Kolom jalur di bawah mencakup ide perluasan yang belum diterapkan.
 
 Kepulauan dihubungkan oleh jalur benih cahaya. Setiap landmark menjelaskan aksi yang akan dilakukan sebelum anak perlu membaca. Semua dunia memakai peta, HUD, gerbang orang tua, rig dan [komponen yang sama](../design/COMPONENT_LIBRARY.md). Aksen mengacu ke token pusat. Urutan berikut adalah hipotesis pengembangan konten.
 
@@ -17,11 +17,11 @@ Kepulauan dihubungkan oleh jalur benih cahaya. Setiap landmark menjelaskan aksi 
 
 - **Kebun Lentera** memakai matching untuk memasangkan cahaya dan tudung. Motif bunga memperlihatkan kemajuan. Jalur simbol alternatif mendapat label rubrik tersendiri.
 - **Dermaga Buah** memakai counting dengan objek terpisah dan stabil. Setiap pilihan mengisi perahu sekali. Jangan mengandalkan ukuran visual sebagai ukuran banyaknya.
-- **Pohon Berbisik** memakai matching antara bunyi dan glif. Bila suara tidak tersedia, tawarkan bentuk ke bentuk dengan catatan tujuan berbeda.
-- **Jembatan Bentuk** memakai puzzle. Bagian boleh diputar tanpa batas dan dapat diletakkan dengan tombol.
-- **Paket untuk Robot** memakai maze. Anak menata langkah di depan, menjalankan, menghentikan lalu mengubah satu instruksi. Tampilkan arah relatif dengan contoh.
+- **Pohon Berbisik** memakai bentuk huruf, pasangan yang sama dan petunjuk visual di balik daun. Tidak ada tugas fonem.
+- **Jembatan Bentuk** memakai bentuk dasar, siluet dan susunan tiga batu dari kiri ke kanan.
+- **RoboRules** menggantikan Paket untuk Robot pada adventure-11a. Lumi menghadap timur pada papan 10×10. B, O dan G menandai sensor biru, oranye dan hijau. Nomor menghubungkan gerbang dan tombol. Eco Pipeline, Laser Bounce dan Scale Balance hanya informasi. Usia 7–12 memandu konten tanpa batas akses usia. [QA](../management/PHASE_11A_VISUAL_QA.md).
 - **Jalan Ubin** memakai sorting dan pola. Terima semua solusi yang memenuhi aturan. Tolak konfigurasi dengan ambiguitas yang tidak dapat dijelaskan.
 
 ## Strategi rilis
 
-Bangun Kebun Lentera lebih dulu. Setelah gerbang MVP lolos, pilih satu stage representatif per dunia untuk membuktikan penggunaan ulang engine dan jalur aksesibel. Buka tambahan materi hanya setelah review pendidikan, bahasa, biaya aset, dan pengujian perangkat. Akses dunia tidak harus linear. Kunci hanya untuk prasyarat belajar yang disetujui. Jangan mengiklankan konten yang belum ada.
+Semua stage awal dapat dimasuki tanpa batas umur. Penambahan materi berikutnya menunggu tinjauan pendidikan, bahasa dan perangkat. Jangan memberikan skor pembelajaran dari contoh otomatis.

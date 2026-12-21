@@ -1,14 +1,42 @@
 # Status Luminova Learning Adventure
 
-**Phase 10 · IN REVIEW · READY WITH LIMITATIONS**
+**Phase 11 · IN REVIEW · READY WITH LIMITATIONS**
+
+**Phase 11A · 20 Desember 2026 · IN REVIEW · READY WITH LIMITATIONS**
+
+21 Desember 2026 · Tombol Profil anak di kiri atas peta utama membuka kembali [ruang keluarga](http://127.0.0.1:5173/keluarga). Di layar sempit tombol tampil sebagai panah dengan nama aksesibel.
+
+21 Desember 2026 · Peta [RoboRules](http://127.0.0.1:5173/dev/adventure/luna?world=coding-city&stage=robo-rules) dan [jejak beranda](http://127.0.0.1:5173/#journey) menampilkan 25 miniatur 3D tanpa hover. Fokus keyboard, tanda bintang, level aktif dan kunci tetap tersedia.
+
+21 Desember 2026 · [Peta Petualangan](http://127.0.0.1:5173/dev/adventure/luna) dan pilihan aktivitas keenam dunia memenuhi layar. Setiap pulau menampilkan Lumi, portal, air terjun, palet dan objek tematik. Gestur geser berpindah pulau dan ketukan membuka pilihan aktif. Pratinjau lokal memakai profil sintetis.
+
+21 Desember 2026 · Kamera RoboRules kini sejajar wajah Lumi pada semua close-up. Uji arah kamera mencakup 20 level untuk kemenangan, langkah kurang, keluar papan dan lubang. Perayaan level 2 diperiksa di Chrome desktop dan simulasi ponsel.
+
+21 Desember 2026 · RoboRules menghapus tombol Jeda saat program berjalan dan pembaruan sesi setiap 11 detik. Pilihan level membuka atau memperbarui sesi. Hasil dan bantuan tetap dicatat saat digunakan. Satu Langkah tetap menyediakan Lanjut.
+
+21 Desember 2026 · [RoboRules](../engine/GAME_TEMPLATE.md) mendekatkan kamera saat Lumi jatuh dari papan atau masuk lubang. Lumi kembali dengan wajah murung dan petunjuk sebelum kamera kembali menampilkan papan. Jika langkah kurang, kamera turun sejajar wajah Lumi yang bingung dan menggaruk kepala, lalu kembali ke papan. Uji level 1 dengan 10 kali Maju lalu urungkan satu langkah dan jalankan lagi. Setelah server menerima kemenangan, kamera mendekat sesuai ukuran layar, Lumi mengangkat satu tangan di tengah bintang dan level berikutnya terbuka otomatis. Level 20 tetap menampilkan hasil akhir.
+
+21 Desember 2026 · [Papan RoboRules](http://127.0.0.1:5173/dev/adventure/luna?world=coding-city&stage=robo-rules) memenuhi layar dengan jalur kristal pastel, langit berbintang, toolbar buram dan kartu perintah mengambang. Lumi memakai animasi jalan. Ketika gagal, Lumi menoleh ke pemain dengan ekspresi bingung dan petunjuk sesuai penyebabnya. Simulasi dan progres tetap sama.
+
+21 Desember 2026 · [RoboRules](http://127.0.0.1:5173/dev/adventure/luna?world=coding-city&stage=robo-rules) menampilkan seluruh 20 level dalam satu jalur berkelok tanpa pergantian halaman. Bintang emas menandai level yang telah selesai berdasarkan `roboBest`. Hadiah dan aturan progres tetap sama. Setiap baris berisi lima level di desktop dan dua di layar kecil.
+
+21 Desember 2026 · [Peta Petualangan](http://127.0.0.1:5173/dev/adventure/luna) menampilkan enam pulau dalam satu baris tanpa garis penghubung, bilah gulir atau kontrol kamera. Geser atau gunakan panah untuk memindahkan Lumi sampai ke kedua ujung. Satu klik membuka aktivitas pulau. Mode gerakan terbatas meniadakan lompatan. [Coding City](http://127.0.0.1:5173/dev/adventure/luna?world=coding-city) memakai deretan yang sama. RoboRules langsung membuka pilihan level, tiga game lain masih terkunci.
+
+[Uji RoboRules](http://127.0.0.1:5173/dev/adventure/luna?world=coding-city&stage=robo-rules) · [Laporan 11A](PHASE_11A_REPORT.md) · [QA visual](PHASE_11A_VISUAL_QA.md). D40 membuka 20 level lokal. Lima permainan lain tetap masing-masing tiga level. D10/D11 tetap tertunda. Berhenti sebelum Phase 12.
+
+## Uji keluarga lokal · 20 Desember 2026
+
+Di [ruang keluarga](http://127.0.0.1:5173/keluarga), akun DEV dengan email terverifikasi dan mode pending_guardian dapat membuat hingga enam desain sendiri. Masukkan nama panggilan, pilih tampilan Lumi dan simpan. Nama dan konfigurasi terikat akun di MariaDB. Masuk dari perangkat lain harus mengakses server yang sama. URL loopback hanya untuk mesin lokal. Progres permainan DEV tetap terpisah di SQLite per sesi. Profil aktif, data anak lain, consent, D10 dan D11 tidak berubah.
+
+20 Desember 2026 WIB · MariaDB development `luminova` di `10.12.120.58` memiliki 19 tabel. Migrasi 000003 CreateAvatars dan 000004 CreateLearning selesai pada batch 3. Keempat migrasi tercatat. Jangan mengulang migrasi.
 
 ## Progres pengembangan per fase
 
-**19 Desember 2026 · Phase 10 dalam tinjauan.** Kebun Lentera dapat dimainkan dengan profil sintetis. [Laporan](PHASE_10_REPORT.md) · [Mesin pembelajaran](../engine/LEARNING_ENGINE.md).
+**19 Desember 2026 · Phase 11 dalam tinjauan.** Baseline sebelum 11A dengan 18 level sintetis. [Hasil](PHASE_11_REPORT.md) · [Pemeriksaan visual](PHASE_11_VISUAL_QA.md).
 
 | Selesai sesuai lingkup | Menunggu penerimaan fase awal | Dalam tinjauan aktif | Belum dibuka |
 |---|---|---|---|
-| **3** · 00–02 | **3** · 03–05 | **5** · 06–10 | **5** · 11–15 |
+| **3** · 00–02 | **3** · 03–05 | **6** · 06–11 | **4** · 12–15 |
 
 Hitungan mencakup 16 fase pada [roadmap](ROADMAP.md). Setiap fase dihitung satu kali tanpa pembobotan waktu atau biaya. QA 01 merupakan pemeriksaan lintas fase. Hasilnya tercatat di [serah terima](HANDOVER.md), di luar hitungan 16 fase.
 
@@ -25,11 +53,15 @@ Hitungan mencakup 16 fase pada [roadmap](ROADMAP.md). Setiap fase dihitung satu 
 | 08 | Pembuat karakter 3D | Dalam tinjauan | Editor Lumi, katalog terbatas dan avatar per profil. [Hasil dan batas](PHASE_08_REPORT.md). |
 | 09 | Peta petualangan | Dalam tinjauan | Peta 3D dan kartu, Color Kingdom, pratinjau Kebun Lentera dan batas sesi. [Hasil](PHASE_09_REPORT.md). |
 | 10 | Mesin belajar dan tahapan | Dalam tinjauan | Tiga level, bantuan, checkpoint, bintang dan ringkasan lokal. MariaDB serta validasi nyata belum selesai. [Hasil](PHASE_10_REPORT.md). |
-| 11 | Enam dunia edukasi | Belum dibuka | Setelah tinjauan demo Phase 10, sediakan minimal satu aktivitas terverifikasi di tiap dunia. |
+| 11 | Enam dunia edukasi | Dalam tinjauan | Lima portal masing-masing tiga level dan Coding City 20 level, progres dan satu bintang per profil per stage. [Bukti](PHASE_11_REPORT.md). |
 | 12 | Hadiah dan gamifikasi | Belum dibuka | Validasi pemberian, pencatatan, dan penukaran hadiah tanpa duplikasi. |
 | 13 | Rumah virtual dan peliharaan | Belum dibuka | Simpan rumah, koleksi, dan interaksi peliharaan sesuai kepemilikan profil. |
 | 14 | Dasbor orang tua | Belum dibuka | Cocokkan ringkasan aktivitas, durasi, dan progres per anak dengan data uji. |
 | 15 | Uji akhir dan rilis | Belum dibuka | Selesaikan regresi, pemulihan, keamanan, privasi, dan persetujuan rilis. |
+
+### Bukti Phase 11 pada 19 Desember 2026
+
+Katalog adventure-2 memakai lantern-1 dan lima rilis baru. E09, soal, evaluator, replay dan isolasi diperiksa di SQLite. Simulasi Chrome dan rincian bukti berada di [laporan](PHASE_11_REPORT.md). Tidak ada migrasi baru.
 
 ### Bukti Phase 10 pada 19 Desember 2026
 
@@ -68,7 +100,7 @@ Catatan berikut mendahului integrasi formulir dan uji penyimpanan. Gunakan tabel
 
 **Pemeriksaan pendukung.** Vitest lulus 52/52 dan pemeriksaan tipe tidak melaporkan kesalahan. Pemeriksaan dokumen lulus 1/5. Tautan internal valid. Empat uji masih memerlukan berkas tata kelola, panduan kontribusi, dan templat yang belum tersedia. Hasil Chrome lengkap dan regresi visual pada [laporan awal Phase 06](PHASE_06_REPORT.md) mendahului perluasan akun email.
 
-**Urutan berikutnya.** Periksa ulang [dialog masuk](../../frontend/src/features/landing/ParentSignIn.tsx), buktikan penyimpanan dan pemulihan akun, lalu catat hasil integrasi nyata serta keputusan wali. Demo permainan utuh pertama ditargetkan pada Phase 10. Membuka fase selanjutnya tetap memerlukan keputusan PO.
+**Urutan berikutnya.** Tinjau materi, pemeriksaan visual dan hasil perangkat sasaran. Phase 12 tetap menunggu mandat Teguh.
 
 ## Arsip uji awal Google · 19 Desember 2026
 

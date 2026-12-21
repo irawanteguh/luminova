@@ -3,7 +3,8 @@ import { useSearchParams } from 'react-router'
 import { PrimaryButton, SecondaryButton } from '@/components/ui'
 import { useScene } from '@/engine/animation/experience'
 import { learningClient, lights, type GardenPlay, type Snapshot, type Tone } from './learning'
-import type { Language, Stage } from './catalog'
+import { PuzzlePanel, lessons } from './PuzzlePanel'
+import { catalog, type Language, type Stage } from './catalog'
 import './lantern.css'
 
 type Props = {
@@ -57,16 +58,25 @@ export default function LanternGame({
   const q = row?.challenge
   const paused = row?.status === 'paused'
   const done = row?.status === 'completed'
-  const title = text(
-    'Halo, teman kecil! Yuk, bantu Lumi menyalakan lentera ajaib!',
-    'Hello, friend! Help Lumi light the magic lanterns!',
+  const other = catalog.stages.find(
+    (s) => s.version === row?.stageVersion && s.version !== stage.version,
   )
+  const kind = (stage.id === 'kebun-lentera' ? undefined : stage.version.split('-')[0]) as
+    import('./learning').PuzzleKind | undefined
+  const lesson = kind ? lessons[kind][lang] : null
+  const title = lesson
+    ? stage.title[lang]
+    : text(
+        'Halo, teman kecil! Yuk, bantu Lumi menyalakan lentera ajaib!',
+        'Hello, friend! Help Lumi light the magic lanterns!',
+      )
   const instruction = text(
     'Pilih cahaya yang sama dengan lentera.',
     'Choose the light that matches the lantern.',
   )
-  const names =
-    lang === 'id'
+  const names = lesson
+    ? lesson.names
+    : lang === 'id'
       ? ['Temukan Cahaya', 'Pasangkan Cahaya', 'Lentera Ajaib']
       : ['Find the Light', 'Match the Light', 'Magic Lantern']
   const hint =
@@ -102,6 +112,14 @@ export default function LanternGame({
       if (!mounted.current) return
       lastInput.current = Date.now()
       if (current) {
+        if (
+          current.stageVersion !== stage.version &&
+          !resultId &&
+          catalog.stages.some((s) => s.version === current.stageVersion)
+        ) {
+          setRow(current)
+          return
+        }
         accept(current)
         introduce(false)
         show('')
@@ -134,7 +152,12 @@ export default function LanternGame({
       const next = await client.write(source, op, body, key)
       if (!mounted.current) return
       if (next.status === 'abandoned') {
-        if (action === 'restart') {
+        if (action === 'switch') {
+          setRow(null)
+          window.setTimeout(() => {
+            if (mounted.current) void load()
+          }, 0)
+        } else if (action === 'restart') {
           location()
           setRow(null)
           introduce(true)
@@ -204,7 +227,7 @@ export default function LanternGame({
   const event = (kind: string, action = '') =>
     void send('events', { kind }, row, undefined, action)
   const pulse = useEffectEvent((stop: boolean) => {
-    if (row?.status !== 'active' || error || pending.current) return
+    if (other || row?.status !== 'active' || error || pending.current) return
     if (stop || Date.now() - lastInput.current > 60000) event('pause')
     else event('heartbeat')
   })
@@ -256,19 +279,21 @@ export default function LanternGame({
   const pick = useEffectEvent((id: string) => choose(id))
   const place = useEffectEvent(() => submit())
   useEffect(() => {
-    if (!row || error || paused) {
+    if (!row || error || paused || other) {
       scene(null)
       return
     }
     scene({
+      kind,
+      cue: lit?.cue ?? q?.cue,
       target: lit?.target ?? q?.target ?? 'sun',
       options: intro ? [] : (lit?.options ?? q?.options ?? []),
       selected,
-      result: done ? 'completed' : feedback,
+      result: done ? 'completed' : feedback || (kind && q?.hint ? 'hint' : ''),
       choose: (id) => pick(id),
       submit: () => place(),
     })
-  }, [row, scene, q, intro, selected, lit, done, feedback, error, paused])
+  }, [row, scene, q, intro, selected, lit, done, feedback, error, paused, kind, other])
   function describe(tone: Tone) {
     const value = lights[tone]
     return value[lang === 'id' ? 1 : 2] + (q?.taskMode === 'symbol' ? ' ' + value[3] : '')
@@ -307,7 +332,23 @@ export default function LanternGame({
         {back}
       </>
     )
-  if (!row) return <p role="status">{text('Menyiapkan lentera…', 'Preparing lanterns…')}</p>
+  if (!row) return <p role="status">{text('Menyiapkan permainan…', 'Preparing the game…')}</p>
+  if (other)
+    return (
+      <>
+        {heading(text('Permainan masih terbuka', 'Game in progress'))}
+        <p>{other.title[lang]}</p>
+        <PrimaryButton
+          onClick={() => route({ world: other.world, stage: other.id, play: row.taskMode })}
+        >
+          {text('Kembali bermain', 'Continue playing')}
+        </PrimaryButton>
+        <SecondaryButton disabled={busy} onClick={() => event('abandon', 'switch')}>
+          {text('Simpan progres dan pindah', 'Keep progress and switch')}
+        </SecondaryButton>
+        {back}
+      </>
+    )
   if (done)
     return (
       <div className="lv-stack lantern-summary">
@@ -331,11 +372,14 @@ export default function LanternGame({
         ) : (
           <>
             <p>
-              {row.checkpoint} {text('lentera menyala', 'lanterns lit')}
+              {row.checkpoint}{' '}
+              {lesson
+                ? text('level selesai', 'levels completed')
+                : text('lentera menyala', 'lanterns lit')}
             </p>
             {names.map((n) => (
               <strong key={n} className="lantern-level">
-                <span aria-hidden="true" /> {n}
+                {lesson ? '✓' : <span aria-hidden="true" />} {n}
               </strong>
             ))}
             <PrimaryButton
@@ -385,7 +429,31 @@ export default function LanternGame({
         </SecondaryButton>
       </div>
       {heading(intro ? title : names[(lit?.levelId ?? q.levelId) - 1]!)}
-      {intro ? (
+      {lesson && kind ? (
+        <PuzzlePanel
+          key={q.id}
+          question={q}
+          kind={kind}
+          lang={lang}
+          busy={busy}
+          intro={intro}
+          start={() => introduce(false)}
+          feedback={feedback}
+          next={() => {
+            light(null)
+            show('')
+          }}
+          hint={() => void send('hints', { challengeId: q.id })}
+          answer={(pieces) =>
+            void send('attempts', { challengeId: q.id, sequence: q.sequence, answer: { pieces } })
+          }
+          interact={() => {
+            lastInput.current = Date.now()
+            play('select')
+            show('')
+          }}
+        />
+      ) : intro ? (
         <>
           <p>
             {text(
@@ -432,10 +500,10 @@ export default function LanternGame({
                   submit(e.dataTransfer.getData('text/plain'))
                 }}
               >
-                <span style={{ background: lights[q.target][0] }}>
-                  {q.taskMode === 'symbol' ? lights[q.target][3] : ''}
+                <span style={{ background: lights[q.target!][0] }}>
+                  {q.taskMode === 'symbol' ? lights[q.target!][3] : ''}
                 </span>
-                {text('Lentera', 'Lantern')} {describe(q.target)}
+                {text('Lentera', 'Lantern')} {describe(q.target!)}
               </button>
               <div className="lantern-orbs" data-retry={feedback === 'retry' && !reduced}>
                 {q.options.map((o) => (
@@ -463,10 +531,10 @@ export default function LanternGame({
                     }}
                     onClick={() => choose(o.id)}
                   >
-                    <span style={{ backgroundColor: lights[o.ref][0] }}>
-                      {q.taskMode === 'symbol' ? lights[o.ref][3] : ''}
+                    <span style={{ backgroundColor: lights[o.ref as Tone][0] }}>
+                      {q.taskMode === 'symbol' ? lights[o.ref as Tone][3] : ''}
                     </span>
-                    {describe(o.ref)}
+                    {describe(o.ref as Tone)}
                   </button>
                 ))}
               </div>
@@ -490,7 +558,8 @@ export default function LanternGame({
           )}
         </>
       )}
-      {sound &&
+      {!lesson &&
+        sound &&
         narration &&
         window.speechSynthesis
           ?.getVoices()

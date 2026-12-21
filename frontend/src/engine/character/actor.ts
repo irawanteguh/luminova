@@ -35,6 +35,9 @@ export class PerformanceState {
       throw Error('Pustaka klip')
     this.play('Idle', true, 0)
   }
+  register(clip: T.AnimationClip) {
+    this.animator.register(clip)
+  }
   play(name: Clip, loop: boolean, fade: number, after?: Clip) {
     this.next = undefined
     this.queued = after
@@ -251,6 +254,7 @@ export async function assemble(
       head.scale.setScalar(bodies[config.body]!.head)
       helper.visible = showRig
       if (!still) {
+        if (input.expression === 'Bingung') head.rotateX(-0.38 * input.intensity)
         const idle = animation.current === 'Idle'
         if (idle) {
           head.rotateX(0.018 * Math.sin(time * 1.35))

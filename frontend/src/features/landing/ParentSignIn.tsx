@@ -288,10 +288,22 @@ export function ParentSignIn({ t, lang }: { t: Words; lang: Language }) {
       {view === 'account' ? (
         <>
           <h3>{w.security}</h3>
-          <p role="status">{t.pendingGuardian}</p>
+          <p role="status">
+            {import.meta.env.DEV && session.emailVerified
+              ? lang === 'id'
+                ? 'Akun siap untuk membuat karakter. Data keluarga lainnya tetap memerlukan verifikasi wali.'
+                : 'Create a character with this account. Other family data still requires guardian verification.'
+              : t.pendingGuardian}
+          </p>
           <p className="la-note">{session.emailVerified ? w.verified : w.unverified}</p>
           <a className="la-link" href="/keluarga">
-            {lang === 'id' ? 'Ruang keluarga' : 'Family space'}
+            {import.meta.env.DEV && session.emailVerified
+              ? lang === 'id'
+                ? 'Buat atau pilih karakter'
+                : 'Create or choose a character'
+              : lang === 'id'
+                ? 'Ruang keluarga'
+                : 'Family space'}
           </a>
           {!session.emailVerified && nav('resend-verification', w.resend)}
           {session.hasLocal ? nav('reauthenticate', w.reauth) : nav('add-password', w.add)}

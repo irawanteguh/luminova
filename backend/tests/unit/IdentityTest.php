@@ -304,7 +304,7 @@ final class IdentityTest extends CIUnitTestCase
         self::assertSame(0, $this->identityDb->table('consents')->countAll());
     }
 
-    public function testIdleAbsoluteExpiryAndDisabledAccount(): void
+    public function testActiveSessionRenewsButIdleRevokedAndDisabledSessionsDoNot(): void
     {
         $now = time();
         $key = hash('sha256', 'synthetic-session');
@@ -315,7 +315,20 @@ final class IdentityTest extends CIUnitTestCase
         for ($delta = 0; $delta < IdentityRepository::LIFETIME; $delta += 1200) {
             self::assertNotNull($this->store->active($another, $now + $delta));
         }
-        self::assertNull($this->store->active($another, $now + IdentityRepository::LIFETIME));
+        $renewed = $this->store->active($another, $now + IdentityRepository::LIFETIME);
+        self::assertNotNull($renewed);
+        self::assertSame($now + 2 * IdentityRepository::LIFETIME, strtotime($renewed['expires_at'] . ' UTC'));
+        $this->store->revoke($another, $now + IdentityRepository::LIFETIME);
+        self::assertNull($this->store->active($another, $now + IdentityRepository::LIFETIME + 1));
+        $child = hash('sha256', 'child-session');
+        $this->store->issue('synthetic-owner', null, $child, $now);
+        $this->identityDb->table('family_sessions')->where('session_digest', $child)->update([
+            'mode' => 'child', 'last_seen_at' => gmdate('Y-m-d H:i:s', $now + IdentityRepository::LIFETIME - 120),
+        ]);
+        $childSession = $this->store->active($child, $now + IdentityRepository::LIFETIME - 60);
+        self::assertNotNull($childSession);
+        self::assertSame($now + IdentityRepository::LIFETIME, strtotime($childSession['expires_at'] . ' UTC'));
+        self::assertNull($this->store->active($child, $now + IdentityRepository::LIFETIME));
         $this->identityDb->table('parents')->update(['status' => 'disabled']);
         self::assertNull($this->store->active($key, $now));
         $this->denied(fn () => $this->store->issue('synthetic-owner', null, hash('sha256', 'new'), $now));

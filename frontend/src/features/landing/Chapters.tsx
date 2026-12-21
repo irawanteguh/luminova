@@ -1,7 +1,15 @@
 import { useState, type CSSProperties } from 'react'
 import { motion } from 'motion/react'
 import { brand } from '@/app/brand'
-import { Icon, Jewel, SecondaryButton, PlayButton, RewardReveal } from '@/components/ui'
+import {
+  Icon,
+  Jewel,
+  SecondaryButton,
+  PlayButton,
+  RewardReveal,
+  TrailPath,
+  TrailModel,
+} from '@/components/ui'
 import { useScene, motionTransition } from '@/engine/animation/experience'
 import type { Lumi } from '@/engine/character/config'
 import { swatches } from '@/engine/character/config'
@@ -28,7 +36,6 @@ type Props = {
 }
 const tones = ['coral', 'sky', 'mint', 'sun', 'magic', 'peach']
 const accents = (i: number) => ({ '--isle': 'var(--color-' + tones[i] + ')' }) as CSSProperties
-const glyphs = ['avatar', 'map', 'puzzle', 'flag', 'star'] as const
 const photo = (i: number) => '/adventure/portrait-' + i + '.webp'
 const photos = (i: number) => '/adventure/portrait-' + i + '-sm.webp 384w, ' + photo(i) + ' 793w'
 const miniature = (i: number) => '/adventure/world-' + i + '.webp'
@@ -264,17 +271,7 @@ function Trail({ t, paused, chime }: Pick<Props, 't' | 'paused' | 'chime'>) {
           <h2 id="path-head">{t.journey}</h2>
           <p>{t.roadmap}</p>
           <div className="la-steps">
-            <svg aria-hidden="true" viewBox="0 0 1000 180" preserveAspectRatio="none">
-              <path
-                d="M90 126 C245 126 157 37 305 37 S362 126 500 126 S565 37 700 37 S755 126 910 126"
-                stroke="var(--accent)"
-                strokeWidth="5"
-                strokeDasharray="7 14"
-                strokeLinecap="round"
-                fill="none"
-              />
-            </svg>
-            <ol>
+            <TrailPath>
               {t.steps.map((name, i) => (
                 <li key={name}>
                   <button
@@ -283,17 +280,13 @@ function Trail({ t, paused, chime }: Pick<Props, 't' | 'paused' | 'chime'>) {
                       chime()
                     }}
                     aria-pressed={selected === i}
-                    style={accents([4, 1, 2, 5, 3][i]!)}
                   >
-                    <span>
-                      <Icon name={glyphs[i]!} size={38} />
-                      <b>{i + 1}</b>
-                    </span>
+                    <TrailModel kind="step" number={i + 1} />
                     {name}
                   </button>
                 </li>
               ))}
-            </ol>
+            </TrailPath>
           </div>
           <p className="la-milestone" aria-live="polite">
             <Icon name="spark" size={21} />

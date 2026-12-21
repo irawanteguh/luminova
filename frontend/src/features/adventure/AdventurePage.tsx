@@ -1,44 +1,55 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { useLocation, useSearchParams } from 'react-router'
+import { Bot, Leaf, Zap, Scale, Gamepad2 } from 'lucide-react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Experience, configure, useExperience, useScene } from '@/engine/animation/experience'
 import {
+  BackButton,
   GlassPanel,
   IconButton,
-  Icon,
   Modal,
   PrimaryButton,
   SecondaryButton,
   Skeleton,
-  WorldCard,
 } from '@/components/ui'
 import { adventureRequest, useAdventure } from './useAdventure'
-import { worlds as designWorlds } from '@/design/system'
 import { catalog, readStages, type Stage, type StageList, type World } from './catalog'
 import './adventure.css'
 
 import type { GardenPlay } from './learning'
+import type { Board } from './robo'
+import './robo.css'
+const gameIcons: Record<string, typeof Bot> = {
+  'robo-rules': Bot,
+  'eco-pipeline': Leaf,
+  'laser-bounce': Zap,
+  'scale-balance': Scale,
+}
+const RoboRules = lazy(() => import('./RoboRules'))
 const LanternGame = lazy(() => import('./LanternGame'))
 const Scene = lazy(() => import('./AdventureScene'))
 
 export default function AdventurePage() {
   const { pathname } = useLocation()
-  const demo = import.meta.env.DEV && pathname === '/dev/adventure'
+  const demo = import.meta.env.DEV && pathname.startsWith('/dev/adventure')
   return (
     <Experience>
-      <Adventure demo={demo} />
+      <Adventure key={pathname} demo={demo} />
     </Experience>
   )
 }
 
 function Adventure({ demo }: { demo: boolean }) {
   const [params, route] = useSearchParams()
-  const playing = params.has('play') && params.has('stage')
+  const navigate = useNavigate()
+  const [board, setBoard] = useState<Board | null>(null)
+  const retired = params.get('stage') === 'paket-untuk-robot'
+  const playing = !retired && params.has('play') && params.has('stage')
   const [game, setGame] = useState<GardenPlay | null>(null)
   const [gamePaused, setGamePaused] = useState(false)
-  const [focus, setFocus] = useState(-1)
-  const [zoom, setZoom] = useState(1)
-  const [yaw, setYaw] = useState(0)
-  const [intro, showIntro] = useState(true)
+  const lastWorld = useRef<string | undefined>(undefined)
+  const jump = useRef(0)
+  const [selected, select] = useState(0)
+  const track = useRef<HTMLDivElement>(null)
   const [paused, pause] = useState(false)
   const [modal, show] = useState<'settings' | 'parents' | null>(null)
   const [language, setLanguage] = useState<'id' | 'en' | null>(null)
@@ -48,7 +59,13 @@ function Adventure({ demo }: { demo: boolean }) {
   const [stageError, stageFailed] = useState('')
   const [revision, reload] = useState(0)
   const { full, play } = useScene()
-  const { state, problem, suspended, retry } = useAdventure(demo, paused || gamePaused || !!modal)
+  const { pathname } = useLocation()
+  const trial = demo ? pathname.split('/')[3] : undefined
+  const { state, problem, suspended, retry } = useAdventure(
+    demo,
+    paused || gamePaused || !!modal,
+    trial,
+  )
   const lang = language ?? state?.child.settings.language ?? 'id'
   const text = (id: string, en: string) => (lang === 'en' ? en : id)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -56,7 +73,6 @@ function Adventure({ demo }: { demo: boolean }) {
   const world = state?.worlds.find(
     (item) => item.id === params.get('world') && item.status === 'available',
   )
-  const chosen = state?.worlds[focus]
   const stage =
     world && stages?.find((item) => item.id === params.get('stage') && item.status === 'preview')
   const quiet = reduced || !full || !!state?.child.settings.reducedMotion
@@ -68,13 +84,26 @@ function Adventure({ demo }: { demo: boolean }) {
     !gamePaused
   const id = state?.child.id
   const worldId = world?.id
+  const games =
+    world &&
+    !stage &&
+    !retired &&
+    !stageError &&
+    stages?.length &&
+    stages.every((item) => item.world === worldId)
+      ? [...stages].sort(
+          (a, b) => Number(b.id === 'eco-pipeline') - Number(a.id === 'eco-pipeline'),
+        )
+      : null
+  const single = games?.length === 1
+  const carousel = !world || !!games
+  // Keep the island in place while the server confirms which activities are available.
+  const immersive =
+    carousel || (!!world && !params.has('stage') && stages === null && !stageError)
+  const destination = world ?? state?.worlds[selected]
+  const startGame = games?.findIndex((item) => item.status === 'preview')
   const returnFocus = useRef(false)
 
-  useEffect(() => {
-    if (!intro || quiet || !id) return
-    const timer = window.setTimeout(() => showIntro(false), 2400)
-    return () => window.clearTimeout(timer)
-  }, [intro, quiet, id])
   useEffect(() => {
     const prior = useExperience.getState().sound
     configure({ sound })
@@ -109,17 +138,60 @@ function Adventure({ demo }: { demo: boolean }) {
     return () => controller.abort()
   }, [worldId, id, demo, revision])
   const stageId = stage?.id
+  const levelMap = stageId === 'robo-rules' && !playing
   useEffect(() => {
-    if (!returnFocus.current) return
+    if (!worldId && lastWorld.current) {
+      const index = state?.worlds.findIndex((item) => item.id === lastWorld.current)
+      if (index !== undefined) cards.current[index]?.focus({ preventScroll: true })
+    } else if (returnFocus.current) heading.current?.focus()
+    lastWorld.current = worldId
     returnFocus.current = false
-    if (worldId || focus < 0) heading.current?.focus()
-    else cards.current[focus]?.focus()
-  }, [worldId, stageId, focus])
+  }, [worldId, stageId, state?.worlds])
 
-  function pick(index: number) {
-    showIntro(false)
-    setFocus(index)
-    play('select')
+  useLayoutEffect(() => {
+    const row = track.current
+    const first = cards.current[0]
+    if (!row || !first) return
+    const previous =
+      startGame === undefined && lastWorld.current
+        ? (state?.worlds.findIndex((item) => item.id === lastWorld.current) ?? -1)
+        : row.dataset.center
+          ? Number(row.dataset.center)
+          : (startGame ?? -1)
+    let center = previous >= 0 ? previous : row.clientWidth > first.offsetWidth * 2 ? 1 : 0
+    const align = () => {
+      row.scrollTo({ left: first.getBoundingClientRect().width * center, behavior: 'instant' })
+    }
+    const scroll = () => {
+      const position = row.scrollLeft / first.getBoundingClientRect().width
+      center = Math.round(position)
+      row.dataset.center = String(center)
+      select(center)
+      const distance = Math.min(0.5, Math.abs(position - center))
+      jump.current = distance < 0.01 ? 0 : 4 * distance * (1 - distance)
+    }
+    align()
+    scroll()
+    const observer = new ResizeObserver(align)
+    observer.observe(first)
+    observer.observe(row)
+    row.addEventListener('scroll', scroll)
+    return () => {
+      observer.disconnect()
+      row.removeEventListener('scroll', scroll)
+      jump.current = 0
+    }
+  }, [worldId, id, problem, state?.worlds, quiet, paused, startGame])
+
+  const swipe = useRef<number | null>(null)
+  function slide(direction: number) {
+    const row = track.current
+    const width = cards.current[0]?.getBoundingClientRect().width
+    if (!row || !width) return
+    row.scrollTo({
+      left: (Math.round(row.scrollLeft / width) + direction) * width,
+      behavior: quiet || paused ? 'instant' : 'smooth',
+    })
   }
   function go(item?: World, task?: Stage) {
     returnFocus.current = true
@@ -128,7 +200,6 @@ function Adventure({ demo }: { demo: boolean }) {
     else route(task ? { world: item.id, stage: task.id } : { world: item.id })
   }
   function leaveWorld() {
-    if (state && world) setFocus(state.worlds.indexOf(world))
     go()
   }
 
@@ -163,20 +234,47 @@ function Adventure({ demo }: { demo: boolean }) {
     })[item.status]
   return (
     <main
-      className={playing ? 'aw aw-playing' : 'aw'}
+      className={
+        levelMap
+          ? 'aw rr-map'
+          : playing
+            ? 'aw aw-playing'
+            : !immersive || !state || failure
+              ? 'aw'
+              : 'aw aw-map'
+      }
       lang={lang}
       data-contrast={state?.child.settings.contrast}
+      data-world={destination?.id}
     >
+      {immersive && state && !failure && (
+        <div className="aw-sky" aria-hidden="true">
+          {Array.from({ length: 6 }, (_, i) => (
+            <i key={i} />
+          ))}
+        </div>
+      )}
       <div className="aw-shell">
         <header className="aw-hud">
+          {state && !world && !playing && (
+            <BackButton
+              className="aw-profiles"
+              aria-label={text('Kembali ke profil anak', 'Back to child profiles')}
+              onClick={() => navigate('/keluarga')}
+            >
+              <span className="aw-profiles-label">{text('Profil anak', 'Child profiles')}</span>
+            </BackButton>
+          )}
           {state ? (
             <div className="aw-chip">
-              <img
-                src={'/adventure/portrait-' + state.child.avatar + '-sm.webp'}
-                width="44"
-                height="44"
-                alt=""
-              />
+              {!(demo && state.child.version) && (
+                <img
+                  src={'/adventure/portrait-' + state.child.avatar + '-sm.webp'}
+                  width="44"
+                  height="44"
+                  alt=""
+                />
+              )}
               <span>{state.child.alias}</span>
               {state.remaining !== null && state.child.settings.reminder && (
                 <span>
@@ -190,14 +288,27 @@ function Adventure({ demo }: { demo: boolean }) {
           <nav aria-label={text('Kontrol petualangan', 'Adventure controls')} className="aw-row">
             {state && (
               <>
-                {world && !playing && (
-                  <SecondaryButton icon="back" onClick={stage ? () => go(world) : leaveWorld}>
-                    {stage
-                      ? text('Kembali ke Color Kingdom', 'Back to Color Kingdom')
-                      : text('Kembali ke peta', 'Back to map')}
-                  </SecondaryButton>
+                {(immersive && world) || levelMap ? (
+                  <IconButton
+                    icon="back"
+                    label={
+                      levelMap
+                        ? text('Kembali ke Coding City', 'Back to Coding City')
+                        : text('Kembali ke peta', 'Back to map')
+                    }
+                    onClick={levelMap ? () => go(world) : leaveWorld}
+                  />
+                ) : (
+                  world &&
+                  !playing && (
+                    <SecondaryButton icon="back" onClick={stage ? () => go(world) : leaveWorld}>
+                      {stage
+                        ? text('Kembali ke ', 'Back to ') + world.title
+                        : text('Kembali ke peta', 'Back to map')}
+                    </SecondaryButton>
+                  )
                 )}
-                {playing ? (
+                {playing || immersive || levelMap ? (
                   <>
                     <IconButton
                       icon={sound ? 'audio' : 'mute'}
@@ -206,6 +317,13 @@ function Adventure({ demo }: { demo: boolean }) {
                       disabled={!state.child.settings.sound || !state.child.settings.effects}
                       onClick={() => setMute(!mute)}
                     />
+                    {immersive && (
+                      <IconButton
+                        icon={paused ? 'play' : 'pause'}
+                        label={paused ? text('Lanjut', 'Resume') : text('Jeda', 'Pause')}
+                        onClick={() => pause(!paused)}
+                      />
+                    )}
                     <IconButton
                       label={text('Pengaturan', 'Settings')}
                       icon="settings"
@@ -248,7 +366,7 @@ function Adventure({ demo }: { demo: boolean }) {
         <h1 ref={heading} tabIndex={-1} className="aw-heading">
           {stage?.title[lang] ?? world?.title ?? text('Peta Petualangan', 'Adventure World')}
         </h1>
-        {demo && !playing && (
+        {demo && !playing && !state?.child.version && (
           <p>
             {text(
               'Pratinjau lokal dengan profil sintetis.',
@@ -279,140 +397,212 @@ function Adventure({ demo }: { demo: boolean }) {
                 )}
               </p>
             )}
-            <div className="aw-grid">
-              <section
-                aria-label={text('Panggung petualangan', 'Adventure stage')}
-                className="lv-stack"
-              >
-                <Suspense
-                  fallback={
-                    <img width="800" height="450" src="/adventure/arrival-sm.webp" alt="" />
-                  }
+            <div className={board ? 'aw-grid rr-grid' : 'aw-grid'}>
+              {!levelMap && (
+                <section
+                  aria-label={text('Panggung petualangan', 'Adventure stage')}
+                  className="lv-stack aw-stage"
                 >
-                  <Scene
-                    avatar={state.avatar}
-                    focus={focus}
-                    garden={!!world}
-                    zoom={zoom}
-                    yaw={yaw}
-                    intro={intro && !quiet}
-                    game={playing ? game : null}
-                    paused={paused || gamePaused || !!modal}
-                    reduced={quiet}
-                    lang={lang}
-                    select={pick}
-                  />
-                </Suspense>
-                {!world && (
-                  <div className="aw-row">
-                    {intro && !quiet && (
-                      <SecondaryButton onClick={() => showIntro(false)}>
-                        {text('Lewati pembukaan', 'Skip entrance')}
-                      </SecondaryButton>
-                    )}
-                    <SecondaryButton
-                      onClick={() => {
-                        setZoom((n) => Math.max(0.8, n - 0.12))
-                        showIntro(false)
+                  <Suspense
+                    fallback={
+                      !immersive && (
+                        <img width="800" height="450" src="/adventure/arrival-sm.webp" alt="" />
+                      )
+                    }
+                  >
+                    <Scene
+                      jump={jump}
+                      board={board}
+                      avatar={state.avatar}
+                      garden={!!world}
+                      atlas={immersive || (!stage && !playing) ? destination : undefined}
+                      world={world}
+                      game={playing ? game : null}
+                      paused={paused || gamePaused || !!modal}
+                      reduced={quiet}
+                      lang={lang}
+                    />
+                  </Suspense>
+                  {carousel && destination && (
+                    <button
+                      type="button"
+                      className="aw-enter"
+                      aria-label={
+                        text('Masuk ke ', 'Enter ') +
+                        (single
+                          ? destination.title
+                          : (games?.[selected]?.title[lang] ?? destination.title))
+                      }
+                      aria-disabled={
+                        paused ||
+                        (games
+                          ? games[selected]?.status !== 'preview'
+                          : destination.status !== 'available')
+                      }
+                      onPointerDown={(event) => {
+                        swipe.current = event.clientX
+                        event.currentTarget.setPointerCapture(event.pointerId)
                       }}
-                      icon="zoomOut"
-                    >
-                      {text('Perkecil', 'Zoom out')}
-                    </SecondaryButton>
-                    <SecondaryButton
-                      onClick={() => {
-                        setZoom((n) => Math.min(1.25, n + 0.12))
-                        showIntro(false)
+                      onPointerCancel={() => {
+                        swipe.current = null
                       }}
-                      icon="zoomIn"
-                    >
-                      {text('Perbesar', 'Zoom in')}
-                    </SecondaryButton>
-                    <SecondaryButton
-                      icon="orbit"
-                      onClick={() => {
-                        setZoom(1)
-                        setYaw(0)
-                        setFocus(-1)
-                        showIntro(false)
+                      onPointerUp={(event) => {
+                        const distance = (swipe.current ?? event.clientX) - event.clientX
+                        if (Math.abs(distance) > 36) {
+                          slide(Math.sign(distance))
+                          swipe.current = null
+                        }
                       }}
-                    >
-                      {text('Reset kamera', 'Reset camera')}
-                    </SecondaryButton>
-                    <SecondaryButton
-                      icon="rotate"
-                      onClick={() => {
-                        setYaw((v) => (v > 0.16 ? -0.18 : v + 0.12))
-                        showIntro(false)
+                      onKeyDown={(event) => {
+                        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+                          slide(event.key === 'ArrowLeft' ? -1 : 1)
                       }}
-                    >
-                      {text('Geser pandangan', 'Pan camera')}
-                    </SecondaryButton>
-                  </div>
-                )}
-                {paused && (
-                  <p role="status">{text('Petualangan dijeda.', 'Adventure paused.')}</p>
-                )}
-              </section>
-              {!world ? (
-                <GlassPanel className="aw-panel lv-stack" material="solid">
-                  <h2>{text('Pilih pulau', 'Choose an island')}</h2>
-                  <div className="aw-cards">
-                    {state.worlds.map((item, index) => (
-                      <WorldCard
-                        key={item.id}
-                        ref={(el) => {
-                          cards.current[index] = el
-                        }}
-                        world={designWorlds[index]!}
-                        selected={focus === index}
-                        art={
+                      onClick={(event) => {
+                        if (event.detail && swipe.current === null) return
+                        if (event.currentTarget.getAttribute('aria-disabled') !== 'true')
+                          go(destination, games?.[selected])
+                      }}
+                    />
+                  )}
+                  {paused && (
+                    <p role="status">{text('Petualangan dijeda.', 'Adventure paused.')}</p>
+                  )}
+                </section>
+              )}
+              {carousel ? (
+                <div className="aw-islands" data-single={single}>
+                  {!single && (
+                    <IconButton
+                      icon="next"
+                      label={
+                        games
+                          ? text('Game sebelumnya', 'Previous game')
+                          : text('Pulau sebelumnya', 'Previous island')
+                      }
+                      onClick={() => slide(-1)}
+                    />
+                  )}
+                  <div className="aw-track" key={worldId ?? 'map'} ref={track}>
+                    {(games ?? state.worlds).map((item, index) => {
+                      const game = 'world' in item
+                      const title = game ? item.title[lang] : item.title
+                      const available = game
+                        ? item.status === 'preview'
+                        : item.status === 'available'
+                      const status = game
+                        ? available
+                          ? ''
+                          : item.status === 'coming_soon'
+                            ? text('Segera hadir', 'Coming soon')
+                            : text('Tidak tersedia', 'Unavailable')
+                        : label(item)
+                      const Symbol = gameIcons[item.id] ?? Gamepad2
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          className="aw-island"
+                          ref={(el) => {
+                            cards.current[index] = el
+                          }}
+                          aria-label={
+                            single
+                              ? title + ' · ' + (status || text('Pratinjau', 'Preview'))
+                              : [title, status].filter(Boolean).join(' ')
+                          }
+                          data-game={game ? item.id : undefined}
+                          aria-current={selected === index ? 'true' : undefined}
+                          disabled={paused || !available}
+                          onKeyDown={(event) => {
+                            if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+                            event.preventDefault()
+                            const step = event.key === 'ArrowRight' ? 1 : -1
+                            let next = index + step
+                            while (cards.current[next]?.disabled) next += step
+                            cards.current[next]?.focus({ preventScroll: true })
+                            cards.current[next]?.scrollIntoView({
+                              block: 'nearest',
+                              inline: 'center',
+                              behavior: quiet ? 'instant' : 'smooth',
+                            })
+                          }}
+                          onClick={() => (game ? go(world, item) : go(item))}
+                        >
                           <img
-                            loading={index > 1 ? 'lazy' : 'eager'}
-                            width="160"
-                            height="110"
+                            draggable={false}
                             src={item.poster}
+                            width="480"
+                            height="480"
                             alt=""
                           />
-                        }
-                        detail={label(item)}
-                        onClick={() => pick(index)}
-                      />
-                    ))}
+                          <span>
+                            {game && <Symbol aria-hidden="true" size="1.1em" />}
+                            {title}
+                          </span>
+                          {!available && (
+                            <small
+                              className={item.status === 'coming_soon' ? 'rr-soon' : undefined}
+                            >
+                              {status}
+                            </small>
+                          )}
+                        </button>
+                      )
+                    })}
                   </div>
-                  {chosen && (
-                    <div className="lv-stack" aria-live="polite">
-                      <h2>{chosen.title}</h2>
-                      <p>
-                        {chosen.theme[lang]} · {chosen.landmark[lang]}
-                      </p>
-                      {chosen.status === 'available' ? (
-                        <PrimaryButton
-                          icon="adventure"
-                          disabled={paused}
-                          onClick={() => go(chosen)}
-                        >
-                          {text('Masuk Color Kingdom', 'Enter Color Kingdom')}
-                        </PrimaryButton>
-                      ) : (
-                        <p>
-                          <Icon name="info" /> {label(chosen)}
-                        </p>
-                      )}
-                    </div>
+                  {!single && (
+                    <IconButton
+                      icon="next"
+                      label={
+                        games
+                          ? text('Game berikutnya', 'Next game')
+                          : text('Pulau berikutnya', 'Next island')
+                      }
+                      onClick={() => slide(1)}
+                    />
                   )}
-                </GlassPanel>
+                </div>
               ) : (
                 <GlassPanel className="aw-panel lv-stack" material="solid">
-                  {stage && playing ? (
-                    <Suspense fallback={<Skeleton label="Lumi" />}>
-                      <LanternGame
+                  {retired ? (
+                    <>
+                      <p role="status">
+                        {text(
+                          'Paket untuk Robot sudah pensiun. Riwayat dan hadiahmu tetap tersimpan.',
+                          'Robot Delivery has retired. Your progress and rewards are safe.',
+                        )}
+                      </p>
+                      <SecondaryButton onClick={() => go(world)}>Coding City</SecondaryButton>
+                    </>
+                  ) : stage?.id === 'robo-rules' ? (
+                    <Suspense fallback={<Skeleton label="RoboRules" />}>
+                      <RoboRules
                         key={state.child.id}
                         child={state.child.id}
                         demo={demo}
                         lang={lang}
+                        scene={setBoard}
+                        quiet={quiet}
+                        frozen={paused || !!modal || suspended}
+                        pauseScene={setGamePaused}
+                        leave={() => go(world)}
+                      />
+                    </Suspense>
+                  ) : stage && playing ? (
+                    <Suspense fallback={<Skeleton label="Lumi" />}>
+                      <LanternGame
+                        key={state.child.id + stage.version}
+                        child={state.child.id}
+                        demo={demo}
+                        lang={lang}
                         stage={stage}
-                        mode={params.get('play') === 'symbol' ? 'symbol' : 'color'}
+                        mode={
+                          stage.id !== 'kebun-lentera'
+                            ? 'visual'
+                            : params.get('play') === 'symbol'
+                              ? 'symbol'
+                              : 'color'
+                        }
                         resultId={params.get('result')}
                         sound={sound}
                         narration={!!state.child.settings.narration}
@@ -435,23 +625,25 @@ function Adventure({ demo }: { demo: boolean }) {
                       />
                       <p>{stage.description[lang]}</p>
                       <p>{stage.accessibility[lang]}</p>
-                      {(['color', 'symbol'] as const).map((mode) => {
-                        const Button = mode === 'color' ? PrimaryButton : SecondaryButton
-                        return (
-                          <Button
-                            key={mode}
-                            icon="play"
-                            disabled={paused}
-                            onClick={() =>
-                              route({ world: world.id, stage: stage.id, play: mode })
-                            }
-                          >
-                            {mode === 'color'
-                              ? text('Main sekarang', 'Play now')
-                              : text('Main dengan simbol', 'Play with symbols')}
-                          </Button>
-                        )
-                      })}
+                      {(stage.id === 'kebun-lentera' ? ['color', 'symbol'] : ['visual']).map(
+                        (mode) => {
+                          const Button = mode !== 'symbol' ? PrimaryButton : SecondaryButton
+                          return (
+                            <Button
+                              key={mode}
+                              icon="play"
+                              disabled={paused}
+                              onClick={() =>
+                                route({ world: world.id, stage: stage.id, play: mode })
+                              }
+                            >
+                              {mode !== 'symbol'
+                                ? text('Main sekarang', 'Play now')
+                                : text('Main dengan simbol', 'Play with symbols')}
+                            </Button>
+                          )
+                        },
+                      )}
                     </>
                   ) : (
                     <>
@@ -472,24 +664,10 @@ function Adventure({ demo }: { demo: boolean }) {
                         </div>
                       ) : stages === null ? (
                         <Skeleton label={text('Memuat aktivitas', 'Loading activities')} />
-                      ) : stages.length === 0 ? (
+                      ) : (
                         <p>
                           {text('Belum ada aktivitas tersedia.', 'No activities available yet.')}
                         </p>
-                      ) : (
-                        stages.map((item) => (
-                          <SecondaryButton
-                            key={item.id}
-                            icon="flag"
-                            disabled={paused || item.status !== 'preview'}
-                            onClick={() => go(world, item)}
-                          >
-                            {item.title[lang]} ·{' '}
-                            {item.status === 'preview'
-                              ? text('Pratinjau', 'Preview')
-                              : text('Tidak tersedia', 'Unavailable')}
-                          </SecondaryButton>
-                        ))
                       )}
                     </>
                   )}
@@ -517,10 +695,15 @@ function Adventure({ demo }: { demo: boolean }) {
         {modal === 'parents' && (
           <Modal open title={text('Gerbang orang tua', 'Parent gate')} onClose={() => show(null)}>
             <p>
-              {text(
-                'Pergantian profil dan pengaturan keluarga memerlukan verifikasi wali.',
-                'Switching profiles and managing family settings requires guardian verification.',
-              )}
+              {trial
+                ? text(
+                    'Kembali ke ruang keluarga untuk memilih profil uji lain.',
+                    'Return to the family space to select another demo profile.',
+                  )
+                : text(
+                    'Pergantian profil dan pengaturan keluarga memerlukan verifikasi wali.',
+                    'Switching profiles and managing family settings requires guardian verification.',
+                  )}
             </p>
             <a href="/keluarga">{text('Ke ruang keluarga', 'Go to family space')}</a>
           </Modal>

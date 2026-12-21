@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { garden } from './garden'
+import { garden, type gardenPalette } from './garden'
 import { group, mesh, batch, contacts, type Triple } from './forms'
 import { effectAt } from '../effects/effects'
 import { surface } from '../materials/library'
@@ -41,9 +41,10 @@ export function spark(
   fx: boolean,
   kit?: Pick<Kit, 'clone'>,
   welcome = false,
+  atlas?: ReturnType<typeof gardenPalette>,
 ): Content {
   const island = group(scope.root),
-    wind = garden(scope, island, bank, profile, o.seed, !welcome),
+    wind = garden(scope, island, bank, profile, o.seed, !welcome, atlas),
     air = balloon(scope.root, welcome)
   const shade = contacts(scope, profile.texture),
     gold = surface('Emas'),
@@ -94,15 +95,16 @@ export function spark(
         -a,
       ])
   }
+  const steps = group(island, atlas ? [0.96, 0, 0] : [0, 0, 0])
   for (let i = 0; i < 3; i++)
     mesh(
-      island,
+      steps,
       new T.CylinderGeometry(1.32 - 0.12 * i, 1.37 - 0.12 * i, 0.17, 48),
       i === 1 ? gold : cream,
       [0.35, 0.075 + i * 0.155, -0.79],
       [1, 1, 0.75],
     )
-  shade(island, [0.35, 0.014, -0.71], 4, 2.91)
+  shade(steps, [0.35, 0.014, -0.71], 4, 2.91)
   const leaf = batch(portal, new T.SphereGeometry(1, 14, 10), mint, 12)
   for (const dir of [-1, 1])
     for (let i = 0; i < 3; i++)
@@ -134,7 +136,7 @@ export function spark(
     mesh(crystal, geode, lilac, [dir * 0.34, -0.36, 0.01], [0.22, 0.48, 0.23]).rotation.z =
       -dir * 0.37
     if (compact) continue
-    const x = dir * 1.48 + 0.33
+    const x = dir * 1.48 + (atlas ? 1.31 : 0.33)
     mesh(island, geode, glow, [x, 0.69, -0.44], [0.26, 0.57, 0.26])
     mesh(island, new T.CylinderGeometry(0.22, 0.31, 0.42, 8), gold, [x, 0.23, -0.44])
   }

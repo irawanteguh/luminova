@@ -99,7 +99,7 @@ export function lanternScene(low: boolean) {
       const option = game.options[i]
       bulb.visible = !!option && (!won || phase < 1)
       if (!option) return
-      mat.color.set(lights[option.ref][0])
+      mat.color.set(lights[option.ref as keyof typeof lights][0])
       ring.visible = option.id === game.selected
       bulb.position.set(
         0.5 + (i - (game.options.length - 1) / 2) * 0.35,

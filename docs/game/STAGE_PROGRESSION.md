@@ -12,6 +12,10 @@ Implementasi sintetis Phase 10 memakai satu stage `kebun-lentera` versi `lantern
 
 Sediakan label verbal dan jalur simbol yang setara untuk partisipasi. Jika tujuan berubah, bedakan versi rubrik atau mode tugas. Anak tetap boleh menuntaskan stage. Satu contoh otomatis tidak menyelesaikan level. Setelah contoh, minta anak memilih sendiri, dengan bantuan bila perlu.
 
+## Enam dunia Phase 11
+
+Setiap stage memiliki satu versi unik global. Tidak ada prasyarat di enam rilis awal. WorldCatalog memeriksa referensi hilang, ID atau versi ganda dan siklus. Stage menolak versi atau prasyarat yang belum tersedia. Sesi dunia lain perlu dilanjutkan atau ditutup sebelum berpindah. Abandon mempertahankan checkpoint terbaik. Versi lantern-1 tetap sama.
+
 ## Status dan aturan server
 
 - Stage **locked** bila versi tidak tersedia atau prasyarat belum selesai, **available** bila dapat dibuka, **in_progress** sesudah dimulai, **completed** setelah semua level wajib berhasil. Mengulang tidak menurunkan capaian tertinggi. World terbuka bila ada stage masuk yang diizinkan. Tolak dependensi siklik dan rilis tanpa titik masuk.

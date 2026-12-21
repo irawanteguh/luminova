@@ -12,6 +12,7 @@ export const expressions: Record<string, Weights> = {
   Antusias: { BrowUp: 0.68, Open: 0.75, Smile: 0.52, Wide: 0.58 },
   Terkejut: { Round: 0.82, Open: 0.66, Wide: 0.77, BrowUp: 0.65 },
   Bangga: { SmileLeft: 0.56, SmileRight: 0.49, CheekRaise: 0.32, Squint: 0.38 },
+  Murung: { BrowInner: 1, BrowDown: 0.24, Closed: 0.93, Round: 0.58, Squint: 0.22 },
   Bingung: { BrowInner: 0.48, SmileLeft: 0.44, Closed: 0.51, Wide: 0.22 },
   Fokus: { Closed: 0.66, BrowDown: 0.38, Squint: 0.18 },
   Semangat: { Smile: 0.64, Open: 0.37, BrowUp: 0.48, CheekRaise: 0.35 },
@@ -67,6 +68,7 @@ export class FacialRig {
   private rand = seeded(7824)
   private blinkAt = 1.93
   private twice = false
+  private frown = 0
   private lookX = 0
   private lookY = 0
   private targets: { name: string; array: number[]; index: number }[] = []
@@ -139,7 +141,16 @@ export class FacialRig {
         ? w
         : MathUtils.lerp(this.weights[k]!, value, alpha) * (eyes ? 1 - w : 1)
     }
-    for (const target of this.targets) target.array[target.index] = this.weights[target.name]!
+    // Reverse the two mouth-corner offsets without changing lip width or speech.
+    this.frown = MathUtils.lerp(
+      this.frown,
+      f.expression === 'Murung' && f.viseme === 'Diam' ? f.intensity * 2 : 0,
+      alpha,
+    )
+    for (const target of this.targets) {
+      const corner = target.name === 'SmileLeft' || target.name === 'SmileRight'
+      target.array[target.index] = this.weights[target.name]! - (corner ? this.frown : 0)
+    }
   }
   dispose() {
     this.targets.length = 0

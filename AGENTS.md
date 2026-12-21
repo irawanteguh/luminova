@@ -25,6 +25,12 @@ Setiap kontributor wajib mengikuti [panduan kontribusi](CONTRIBUTING.md), [tata 
 
 **Izin Phase 10.** Teguh membuka satu permainan lokal, rubrik contoh dan pengujian sintetis. D10 dan D11 tetap berlaku. Tidak ada izin migrasi aktif maupun Phase 11. [Laporan](docs/management/PHASE_10_REPORT.md).
 
+**Izin Phase 11.** Sesudah tinjauan MVP, Teguh menyetujui enam dunia lokal dengan data sintetis. D10 dan D11 tetap berlaku. [Laporan](docs/management/PHASE_11_REPORT.md). Tidak ada izin migrasi aktif, penggunaan data nyata atau Phase 12.
+
+**Izin Phase 11A.** Teguh menyetujui RoboRules dan pilihan Coding City lokal dengan data sintetis. Ikuti [D40](docs/management/DECISION_LOG.md). Jangan membuka game lain, data nyata, migrasi aktif atau Phase 12–15.
+
+**Pembaruan D41.** PO mengizinkan penyimpanan nama panggilan dan desain per akun untuk profil preview DEV serta migrasi MariaDB development 000003 dan 000004. Keduanya selesai. Jangan mengulangi. D10 tetap berlaku untuk akses keluarga nyata.
+
 ## Batas teknis
 
 - Root `/opt/homebrew/var/www/luminova/`. Gunakan `/opt/homebrew/opt/php@8.4/bin/php` juga untuk Composer, Spark dan PHPUnit. Jangan menyentuh PHP 7.4, symlink, PATH global, konfigurasi macOS, atau proyek lain.

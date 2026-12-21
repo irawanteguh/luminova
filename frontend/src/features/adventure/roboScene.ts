@@ -1,0 +1,451 @@
+import * as T from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { Director } from '@/engine/camera/Director'
+import { Resources } from '@/engine/scene/resources'
+import { mesh, batch, group, contacts } from '@/engine/environment/forms'
+import { rig } from '@/engine/lighting/rig'
+import { surface } from '@/engine/materials/library'
+import type { Arena, Frame } from './robo'
+
+const x = (n: number) => (n % 10) - 4.5,
+  z = (n: number) => Math.floor(n / 10) - 4.5
+export function roboScene(arena: Arena) {
+  const scope = new Resources(),
+    root = scope.root,
+    camera = new Director().ortho
+  const scene = new T.Scene()
+  const sky = document.createElement('canvas')
+  sky.width = 1024
+  sky.height = 768
+  const ctx = sky.getContext('2d')!
+  const gradient = ctx.createLinearGradient(0, 0, 0, 768)
+  gradient.addColorStop(0, '#5145ab')
+  gradient.addColorStop(0.4, '#928aeb')
+  gradient.addColorStop(0.72, '#a7ccff')
+  gradient.addColorStop(1, '#feedf9')
+  ctx.fillStyle = gradient
+  ctx.fillRect(0, 0, 1024, 768)
+  for (let i = 0; i < 164; i++) {
+    const px = (i * 267.43) % 1024,
+      py = (i * i * 41.76) % 710
+    const radius = i % 9 === 0 ? 4 : 1.15
+    ctx.fillStyle = i % 3 === 0 ? '#fff4ac' : '#ffffffc4'
+    ctx.beginPath()
+    for (let j = 0; j < 8; j++) {
+      const angle = (j * Math.PI) / 4,
+        r = j % 2 ? radius * 0.36 : radius
+      ctx.lineTo(px + Math.cos(angle) * r, py + Math.sin(angle) * r)
+    }
+    ctx.fill()
+  }
+  const background = scope.keep(new T.CanvasTexture(sky))
+  background.colorSpace = T.SRGBColorSpace
+  scene.background = background
+  scene.add(root)
+  const grid = arena.grid.join('')
+  const straight = !arena.allowed.some((op) => /(^|:)[LR]$/.test(op))
+  const startRow = Math.floor(grid.indexOf('R') / 10)
+  const maze = arena.grid.some((row) => /^X+$/.test(row))
+  // Only omit cells outside the playable runway or solid maze boundaries.
+  const visible = [...grid].flatMap((c, i) =>
+    (straight && Math.floor(i / 10) !== startRow) || (maze && c === 'X') ? [] : [i],
+  )
+  const bounds = new T.Box3()
+  camera.position.set(-0.66, straight ? 0.86 : 1.35, 1)
+  camera.lookAt(0, 0, 0)
+  const inverse = camera.quaternion.clone().invert()
+  for (const i of visible) {
+    for (const dx of [-0.52, 0.52])
+      for (const dz of [-0.52, 0.52])
+        for (const y of [-1.38, 1.8])
+          bounds.expandByPoint(new T.Vector3(x(i) + dx, y, z(i) + dz).applyQuaternion(inverse))
+  }
+  const center = bounds.getCenter(new T.Vector3())
+  const extent = bounds.getSize(new T.Vector3())
+  camera.position.set(center.x, center.y, 28).applyQuaternion(camera.quaternion)
+  const boardPosition = camera.position.clone()
+  const boardRotation = camera.quaternion.clone()
+  const faceAngle = Math.atan2(-0.66, 1)
+  const frontRotation = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), faceAngle)
+  const pivot = new T.Vector3()
+  const lights = rig(scope, 8)
+  const cube = new T.BoxGeometry()
+  const rounded = new RoundedBoxGeometry(1, 1, 1, 1, 0.15)
+  const tile = batch(root, rounded, surface('Plastik lembut', '#ffffff'), visible.length * 6)
+  const gems = batch(
+    root,
+    new T.OctahedronGeometry(1),
+    surface('Permata', '#ffffff'),
+    visible.length * 3,
+  )
+  const shadow = contacts(scope, 32)
+  function island(a: number, b: number, i: number) {
+    tile([a, -0.32, b], [0.96, 0.36, 0.96], '#7971cf')
+    tile([a, -0.18, b], [0.98, 0.075, 0.98], '#ffcf80')
+    const drop = 0.55 + 0.33 * Math.sin(i * 12.3) ** 2
+    gems([a, -0.56, b], [0.62, drop * 0.6, 0.62], i % 2 ? '#9783ef' : '#7b6cd3', [
+      0,
+      Math.PI / 4,
+      0,
+    ])
+    gems([a + 0.25, -0.63, b + 0.19], [0.16, drop * 0.55, 0.17], i % 3 ? '#74dded' : '#ffb4ee')
+  }
+
+  // Place the distant sky decorations in camera space, behind the live play area.
+  const skyWorld = group(root)
+  skyWorld.position.copy(camera.position)
+  skyWorld.quaternion.copy(camera.quaternion)
+  const sphere = new T.SphereGeometry(1, 24, 16)
+  const planet = group(skyWorld)
+  mesh(planet, sphere, surface('Plastik lembut', '#ffb89d'), [0, 0, 0])
+  mesh(
+    planet,
+    new T.TorusGeometry(1.47, 0.095, 10, 64),
+    surface('Emas', '#ffeab1'),
+    [0, 0, 0],
+  ).rotation.set(1.22, -0.35, 0.2)
+  const clouds = batch(
+    skyWorld,
+    new T.SphereGeometry(1, 16, 10),
+    surface('Awan', '#f0e7ff'),
+    30,
+    false,
+  )
+  for (let i = 0; i < 6; i++) {
+    for (let j = -2; j <= 2; j++) {
+      const r = 1 - Math.abs(j) * 0.22
+      clouds(
+        [
+          ((i % 3) - 1) * 8 + j * 0.97 + (i < 3 ? -2 : 1),
+          i < 3 ? -4.8 + Math.sin(i * 4) : 5.4 + Math.sin(i * 3),
+          -38,
+        ],
+        [1.6 * r, 0.92 * r, 1.4 * r],
+        i < 3 ? '#f4dcff' : '#d3d3ff',
+      )
+    }
+  }
+  const marker = group(root),
+    pawn = group(marker)
+  shadow(marker, [0, 0.025, 0], 1.2, 1)
+  const pointer = mesh(
+    marker,
+    new T.ConeGeometry(0.14, 0.25, 4),
+    surface('Sihir', '#fe427f'),
+    [0, 0.1, 0.52],
+  )
+  pointer.rotation.x = Math.PI / 2
+  const crates: T.Group[] = [],
+    gates = new Map<number, T.Group>(),
+    pits = new Map<number, T.Group>(),
+    pads = new Map<number, T.Mesh>()
+  const star = new T.Shape()
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? 0.23 : 0.49,
+      a = (i * Math.PI) / 5
+    star[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r)
+  }
+  const goal = mesh(
+    root,
+    new T.ExtrudeGeometry(star, {
+      depth: 0.12,
+      bevelThickness: 0.04,
+      bevelSize: 0.025,
+      bevelSegments: 2,
+    }),
+    surface('Emas'),
+    [0, 0.4, 0],
+  )
+
+  const burst = group(root)
+  const colors = [surface('Emas'), surface('Sihir', '#ff93c6'), surface('Sihir', '#83ffe0')]
+  const stars = Array.from({ length: 16 }, (_, i) =>
+    mesh(burst, goal.geometry, colors[i % 3]!, [0, 0, 0]),
+  )
+  const focus = new T.Vector3()
+  const ease = T.MathUtils.smoothstep
+  function label(text: string, i: number, height: number) {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 96
+    const ctx = canvas.getContext('2d')!
+    ctx.font = 'bold 68px sans-serif'
+    ctx.textAlign = 'center'
+    ctx.fillStyle = '#201541'
+    ctx.fillText(text, 48, 72)
+    const map = new T.CanvasTexture(canvas)
+    const gate = gates.get(i)
+    mesh(
+      gate ?? root,
+      new T.PlaneGeometry(0.85, 0.85),
+      new T.MeshBasicMaterial({ map, transparent: true }),
+      gate ? [0, height, 0] : [x(i), height, z(i)],
+    ).rotation.x = -Math.PI / 2
+  }
+
+  const hues: Record<string, string> = { B: '#48aaff', G: '#5cef94', O: '#ffa439' }
+  for (const i of visible) {
+    const c = grid[i]!,
+      a = x(i),
+      b = z(i)
+    if (c !== 'H') {
+      island(a, b, i)
+      tile(
+        [a, -0.075, b],
+        [0.97, 0.16, 0.97],
+        hues[c] ?? ((i + Math.floor(i / 10)) % 2 ? '#c6c3ff' : '#fff0d4'),
+      )
+      if (c === '.') tile([a, 0.012, b], [0.13, 0.012, 0.13], '#aca4dc', [0, Math.PI / 4, 0])
+    } else {
+      tile([a, -0.48, b], [0.96, 0.12, 0.96], '#342b50')
+      for (const side of [-1, 1])
+        tile([a, -0.08, b + side * 0.46], [0.98, 0.15, 0.075], '#f35744')
+    }
+    if (hues[c]) label(c, i, 0.02)
+    if (c === 'X') {
+      tile([a, 0.17, b], [0.98, 0.36, 0.98], '#51348a')
+      tile([a, 0.37, b], [0.84, 0.065, 0.84], '#9167ce')
+    }
+    if (c === '*') {
+      goal.position.set(a, 0.4, b)
+      goal.quaternion.copy(camera.quaternion)
+      shadow(root, [a, 0.018, b], 0.98, 0.8)
+    }
+    if (c === 'H') {
+      const bridge = group(root, [a, 0, b])
+      pits.set(i, bridge)
+      for (let j = -1; j < 2; j++)
+        mesh(bridge, cube, surface('Kayu'), [0, 0.04, j * 0.31], [0.93, 0.08, 0.27])
+    }
+    if (c === 'C') {
+      const box = group(root, [a, 0, b])
+      crates.push(box)
+      shadow(box, [0, 0.015, 0], 1.14, 1.14)
+      mesh(box, cube, surface('Kayu'), [0, 0.32, 0], [0.72, 0.64, 0.72])
+      for (const sign of [-1, 1])
+        mesh(box, cube, surface('Kayu', '#ffcc74'), [0, 0.65, 0], [0.89, 0.04, 0.11]).rotation.y =
+          sign * 0.78
+    }
+    if (c === 'D' || c === 'S') {
+      const link = arena.links.find((v) => v.button === i || v.gate === i)!
+      if (c === 'S')
+        pads.set(
+          i,
+          mesh(root, new T.CylinderGeometry(0.42, 0.44, 0.12, 20), surface('Sihir', '#ff719e'), [
+            a,
+            0.07,
+            b,
+          ]),
+        )
+      else {
+        const gate = group(root, [a, 0, b])
+        gates.set(i, gate)
+        for (const j of [-1, 0, 1])
+          mesh(gate, cube, surface('Permata'), [j * 0.31, 0.28, 0], [0.16, 0.56, 0.79])
+      }
+      label(String(link.id), i, c === 'S' ? 0.15 : 0.59)
+    }
+  }
+  let previous: Frame | undefined
+  const positions = crates.map(
+    (c) => Math.round(c.position.z + 4.5) * 10 + Math.round(c.position.x + 4.5),
+  )
+  const from = new T.Vector3()
+  const head = new T.Vector3()
+  let elapsed = 1,
+    turnFrom = 0
+  function update(
+    frame: Frame,
+    area: { width: number; height: number; left: number; top: number },
+    size: { width: number; height: number },
+    t: number,
+    dt: number,
+    still: boolean,
+  ) {
+    const k = dt && previous && frame.index >= 0 ? Math.min(1, dt * 16) : 1
+    if (frame !== previous) {
+      from.copy(marker.position)
+      turnFrom = marker.rotation.y
+      elapsed = previous && frame.index >= 0 && frame.moves >= previous.moves ? 0 : 1
+      if (frame.index < 0 || !previous || frame.moves < previous.moves) {
+        let j = 0
+        for (const [i, c] of [...frame.grid].entries()) if (c === 'C') positions[j++] = i
+      } else if (previous?.grid[frame.pos] === 'C') {
+        const i = positions.indexOf(frame.pos)
+        if (i >= 0) positions[i] = frame.pos * 2 - previous.pos
+      }
+      previous = frame
+    }
+    for (const [j, box] of crates.entries()) {
+      const i = positions[j]!
+      box.position.x += (x(i) - box.position.x) * k
+      box.position.z += (z(i) - box.position.z) * k
+      box.position.y += ((frame.grid[i] === '=' ? -0.8 : 0) - box.position.y) * k
+    }
+    for (const [i, node] of gates)
+      node.position.y += ((frame.grid[i] === 'd' ? -0.65 : 0) - node.position.y) * k
+    for (const [i, node] of pads)
+      (node.material as T.MeshStandardMaterial).color.set(
+        frame.grid[i] === 's' ? '#63eeb6' : '#ff719e',
+      )
+    for (const [i, node] of pits) node.visible = frame.grid[i] === '='
+    elapsed = still ? 4 : Math.min(4, elapsed + dt)
+    const victory = frame.reason === 'win'
+    const fell = frame.reason === 'edge' || frame.reason === 'hole'
+    const falling = fell && elapsed < 1.04
+    const fallZoom = still ? 1 : ease(elapsed, 0, 0.55) * (1 - ease(elapsed, 3.15, 4))
+    const short = frame.reason === 'short'
+    const portrait = short
+      ? still
+        ? 1
+        : ease(elapsed, 0.37, 1.18) * (1 - ease(elapsed, 3.1, 4))
+      : 0
+    const zoom = short
+      ? portrait
+      : fell
+        ? fallZoom
+        : !victory
+          ? 0
+          : still
+            ? 1
+            : ease(elapsed, 0.24, 1.12)
+    const yaw = ((1 - frame.dir) * Math.PI) / 2
+    const stride = falling ? ease(elapsed, 0, 0.5) * 1.03 : 0
+    // Follow the step over the edge, then glide back to the landing tile.
+    const follow = fell ? ease(elapsed, 0, 0.5) * (1 - ease(elapsed, 0.77, 1.52)) : 0
+    const dip = follow * ease(elapsed, 0.25, 0.88)
+    pivot.set(
+      x(frame.pos) + Math.sin(yaw) * follow,
+      (short ? 1.35 : fell ? 1.29 : 1.22) - 1.7 * dip,
+      z(frame.pos) + Math.cos(yaw) * follow,
+    )
+    focus.copy(pivot).applyQuaternion(inverse).sub(center)
+    // Orbit around Lumi without moving the projected centre of the close-up.
+    camera.quaternion.copy(boardRotation).slerp(frontRotation, zoom)
+    camera.position.copy(boardPosition)
+    if (zoom)
+      camera.position
+        .sub(pivot)
+        .applyQuaternion(inverse)
+        .applyQuaternion(camera.quaternion)
+        .add(pivot)
+    skyWorld.position.copy(camera.position)
+    skyWorld.quaternion.copy(camera.quaternion)
+    const boardUnit = Math.max(extent.y / area.height, extent.x / area.width) * 1.09
+    // Frame Lumi independently of the board size, leaving space for the speech bubble.
+    const portraitUnit = Math.max((short ? 2 : 2.65) / area.height, 1.92 / area.width)
+    const unit = T.MathUtils.lerp(boardUnit, portraitUnit, zoom)
+    camera.left = -(area.left + area.width / 2) * unit + focus.x * zoom
+    camera.right = camera.left + size.width * unit
+    camera.top = (area.top + area.height / 2) * unit + focus.y * zoom
+    camera.bottom = camera.top - size.height * unit
+    planet.position.set(
+      camera.left + area.width * unit * 0.18,
+      camera.top - (area.top + area.height * 0.21) * unit,
+      -40,
+    )
+    planet.scale.setScalar(Math.min(area.height, area.width) * unit * 0.082)
+    camera.updateProjectionMatrix()
+    lights({ look: 'Magical Morning', ambient: 1, sun: 0.94, azimuth: -1.05, shadow: 0 }, t)
+
+    const progress = Math.min(1, elapsed / 0.39)
+    const destinationX = x(frame.pos),
+      destinationZ = z(frame.pos)
+    const moving = progress < 1 && (from.x !== destinationX || from.z !== destinationZ)
+    marker.position.set(
+      T.MathUtils.lerp(from.x, destinationX, progress),
+      0,
+      T.MathUtils.lerp(from.z, destinationZ, progress),
+    )
+    const turn = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
+    marker.rotation.y = turnFrom + turn(turnFrom, yaw) * T.MathUtils.smoothstep(progress, 0, 0.8)
+    const puzzled = !!frame.reason && !victory && !moving && !falling
+    const facing = fell
+      ? ease(elapsed, 0.14, 0.55)
+      : puzzled || victory
+        ? ease(
+            elapsed,
+            victory || from.x !== destinationX || from.z !== destinationZ ? 0.39 : 0,
+            0.83,
+          )
+        : 0
+    // Keep the board anchor on the last valid tile. Only Lumi travels past the edge.
+    const drop = falling ? T.MathUtils.clamp((elapsed - 0.23) / 0.81, 0, 1) : 0
+    const rescue = fell && !falling ? 1 - ease(elapsed, 1.04, 1.62) : 0
+    pawn.position.set(
+      0,
+      0.12 * Math.sin(drop * Math.PI) - 3.9 * drop * drop + 0.74 * rescue,
+      stride,
+    )
+    pawn.scale.setScalar(falling ? 1 - ease(elapsed, 0.8, 1.04) : 1 - rescue)
+    pawn.rotation.set(
+      drop ** 3 * 0.8 - (victory || fell ? 0.25 * facing * (1 - zoom) : 0),
+      turn(marker.rotation.y, faceAngle) * facing,
+      0.35 * Math.sin(drop * Math.PI),
+      'YXZ',
+    )
+    pointer.visible = !frame.reason
+    burst.visible = victory || rescue > 0
+    if (burst.visible) {
+      burst.quaternion.copy(camera.quaternion)
+      burst.position.copy(marker.position)
+      burst.position.y += victory ? 0.93 : 0.25
+      stars.forEach((star, i) => {
+        const angle = i * 2.4
+        const u = still
+          ? 0.48
+          : victory
+            ? T.MathUtils.clamp((elapsed - 0.66 - (i % 4) * 0.13) / 1.65, 0, 1)
+            : 1 - rescue
+        const radius = victory ? (0.59 + u * 0.58) * (1 + (i % 3) * 0.17) : 0.78
+        star.position.set(
+          Math.cos(angle) * radius,
+          Math.sin(angle) * radius + (victory ? 0.55 * u - 1.3 * u * u : u),
+          0.4 + Math.sin(angle * 3) * 0.32,
+        )
+        star.rotation.z = angle + u * 4
+        star.scale.setScalar((victory ? 0.16 + (i % 4) * 0.03 : 0.2) * Math.sin(Math.PI * u))
+      })
+    }
+    head.copy(marker.position)
+    head.y = victory || fell ? 2.08 : 1.8 + 0.09 * portrait
+    camera.updateMatrixWorld()
+    const top = head.project(camera).y
+    head.copy(marker.position).project(camera)
+    goal.visible = frame.grid[frame.pos] !== '*'
+    goal.position.y = 0.67 + Math.sin(t * 3) * 0.08
+    return {
+      moving:
+        moving ||
+        (!frame.reason && elapsed < 0.5 && (from.x !== destinationX || from.z !== destinationZ)),
+      puzzled,
+      falling,
+      fell,
+      portrait,
+      scratch: still
+        ? 0
+        : Math.sin(12 * (elapsed - 1.18)) *
+          ease(elapsed, 1.12, 1.32) *
+          (1 - ease(elapsed, 2.64, 2.97)),
+      faceReady: victory
+        ? zoom >= 0.99
+        : short
+          ? elapsed >= 1.16
+          : fell
+            ? elapsed >= 1.62
+            : facing > 0.82,
+      x: ((head.x + 1) * size.width) / 2,
+      y: ((1 - top) * size.height) / 2,
+      feet: ((1 - head.y) * size.height) / 2,
+    }
+  }
+  return {
+    scene,
+    camera,
+    pawn,
+    update,
+    dispose() {
+      pawn.clear()
+      scope.dispose()
+    },
+  }
+}

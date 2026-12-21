@@ -15,6 +15,7 @@ import { opening, introLength, type Setting } from './story'
 
 export type Cue = { id: number; clip: (typeof motions)[number] }
 export type SceneProps = {
+  portraitFrame?: (canvas: HTMLCanvasElement) => void
   level: Quality
   place: Setting
   look: Lumi
@@ -238,6 +239,7 @@ function View(props: SceneProps) {
       const cpu = performance.now() - before
       out.render(scene, camera, 'Asli', env.shadow)
       const canvas = gl.domElement
+      if (!state.busy && p.portraitFrame) p.portraitFrame(canvas)
       if (state.first) {
         state.first = false
         p.drawn()

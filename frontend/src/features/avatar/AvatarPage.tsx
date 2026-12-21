@@ -2,7 +2,14 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router'
 import { apiPath } from '@/app/environment'
 import { storageKey } from '@/app/brand'
-import { GlassPanel, Modal, PrimaryButton, SecondaryButton, Skeleton } from '@/components/ui'
+import {
+  GlassPanel,
+  Modal,
+  PrimaryButton,
+  SecondaryButton,
+  Skeleton,
+  TextInput,
+} from '@/components/ui'
 import { configure, Experience, useExperience } from '@/engine/animation/experience'
 import {
   type Lumi,
@@ -90,10 +97,32 @@ export default function AvatarPage() {
   )
 }
 
-function Creator({ child, demo }: { child?: string; demo: boolean }) {
-  const [lang, setLang] = useState('id')
-  const [stored, setStored] = useState<Stored | null>(demo ? initial : null)
-  const [steps, setSteps] = useState<Lumi[]>([starter])
+type DesignForm = {
+  alias: string
+  language: string
+  look: Lumi | null
+  busy: boolean
+  error?: string
+  back: () => void
+  submit: (alias: string, look: Lumi) => void
+}
+export function Creator({
+  child,
+  demo,
+  design,
+}: {
+  child?: string
+  demo: boolean
+  design?: DesignForm
+}) {
+  const [lang, setLang] = useState(design?.language ?? 'id')
+  const [alias, setAlias] = useState(design?.alias ?? '')
+  const validAlias = /^\p{L}[\p{L}\p{M} '’-]{0,23}$/u.test(alias.trim())
+  const start = design?.look ?? starter
+  const [stored, setStored] = useState<Stored | null>(
+    demo ? { ...initial, selections: start } : null,
+  )
+  const [steps, setSteps] = useState<Lumi[]>([start])
   const [position, setPosition] = useState(0)
   const [controls, setControls] = useState(initialControls)
   const [category, choose] = useState<Category>('body')
@@ -322,9 +351,15 @@ function Creator({ child, demo }: { child?: string; demo: boolean }) {
           className="la-avatar-row justify-between"
           aria-label={t('Navigasi karakter', 'Character navigation')}
         >
-          <a href={import.meta.env.DEV && demo ? '/dev/character-studio' : '/keluarga'}>
-            {demo ? t('Studio Lumi', 'Lumi Studio') : t('Ruang keluarga', 'Family space')}
-          </a>
+          {design ? (
+            <SecondaryButton disabled={design.busy} onClick={design.back}>
+              {t('Ruang keluarga', 'Family space')}
+            </SecondaryButton>
+          ) : (
+            <a href={import.meta.env.DEV && demo ? '/dev/character-studio' : '/keluarga'}>
+              {demo ? t('Studio Lumi', 'Lumi Studio') : t('Ruang keluarga', 'Family space')}
+            </a>
+          )}
           <SecondaryButton onClick={() => setLang(lang === 'id' ? 'en' : 'id')}>
             {lang === 'id' ? 'English' : 'Bahasa Indonesia'}
           </SecondaryButton>
@@ -356,13 +391,40 @@ function Creator({ child, demo }: { child?: string; demo: boolean }) {
           ))}
         {stored && verified && (
           <>
-            {demo && (
-              <p className="mb-4">
-                {t(
-                  'Pratinjau lokal. Pilihan hanya berlaku selama halaman terbuka.',
-                  'Local preview. Choices last while this page is open.',
-                )}
-              </p>
+            {design ? (
+              <div className="mb-4 lv-stack">
+                <TextInput
+                  label={t('Nama panggilan', 'Nickname')}
+                  autoComplete="off"
+                  required
+                  maxLength={24}
+                  value={alias}
+                  onChange={(e) => setAlias(e.target.value)}
+                  error={
+                    alias && !validAlias
+                      ? t(
+                          'Gunakan huruf, spasi, apostrof atau tanda hubung.',
+                          'Use letters, spaces, apostrophes or hyphens.',
+                        )
+                      : undefined
+                  }
+                />
+                <p>
+                  {t(
+                    'Gunakan nama panggilan saja. Nama dan desain karakter akan disimpan di akun orang tua untuk digunakan di perangkat lain.',
+                    'Use a nickname only. Your nickname and design will be saved to the parent account for use on other devices.',
+                  )}
+                </p>
+              </div>
+            ) : (
+              demo && (
+                <p className="mb-4">
+                  {t(
+                    'Pratinjau lokal. Pilihan hanya berlaku selama halaman terbuka.',
+                    'Local preview. Choices last while this page is open.',
+                  )}
+                </p>
+              )
             )}
             {stored.requiresReview && (
               <p role="status">
@@ -530,9 +592,13 @@ function Creator({ child, demo }: { child?: string; demo: boolean }) {
                 <div className="la-avatar-row">
                   <PrimaryButton
                     icon="check"
-                    loading={busy}
-                    disabled={demo || (version > 0 && !dirty && !stored.requiresReview)}
-                    onClick={() => void save()}
+                    loading={busy || design?.busy}
+                    disabled={
+                      design
+                        ? !validAlias || !acceptsAvatar(value) || design.busy
+                        : demo || (version > 0 && !dirty && !stored.requiresReview)
+                    }
+                    onClick={() => (design ? design.submit(alias.trim(), value) : void save())}
                   >
                     {t('Simpan karakter', 'Save character')}
                   </PrimaryButton>
@@ -540,6 +606,7 @@ function Creator({ child, demo }: { child?: string; demo: boolean }) {
                     {t('Batal', 'Cancel')}
                   </SecondaryButton>
                 </div>
+                {design?.error && <p role="alert">{design.error}</p>}
                 {status && (
                   <p role={notice === 'saved' || notice === 'canceled' ? 'status' : 'alert'}>
                     {status}

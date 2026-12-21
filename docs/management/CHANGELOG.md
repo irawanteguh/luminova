@@ -1,5 +1,47 @@
 # Luminova · Riwayat perubahan
 
+21 Desember 2026 · Menambahkan tombol kembali ke profil anak pada peta utama. Tombol kembali di dalam dunia dan level tetap menuju halaman sebelumnya dalam permainan.
+
+21 Desember 2026 · Ikon lingkaran RoboRules dan jejak beranda diganti dengan miniatur 3D bertema. Efek hover dihapus. Garis jalur mengikuti ukuran layar dan meneruskan progres sampai level yang terbuka.
+
+21 Desember 2026 · Enam pulau imersif dengan istana pelangi, dermaga buah dan mercusuar, pohon alfabet, gunung berhitung, kota robot serta teka-teki bentuk. Pilihan aktivitas memakai panggung yang sama. Miniatur beranda dan gambar cadangan WebGL mengikuti model 3D.
+
+21 Desember 2026 · Kamera RoboRules kini sejajar wajah Lumi pada semua close-up. Uji arah kamera mencakup 20 level untuk kemenangan, langkah kurang, keluar papan dan lubang. Perayaan level 2 diperiksa di Chrome desktop dan simulasi ponsel.
+
+21 Desember 2026 · Lingkaran emas di bawah Lumi dihapus dari papan RoboRules. Bayangan kaki dan panah arah tetap terlihat.
+
+21 Desember 2026 · RoboRules menghapus tombol Jeda saat program berjalan dan pembaruan sesi setiap 11 detik. Pilihan level membuka atau memperbarui sesi. Hasil dan bantuan tetap dicatat saat digunakan. Satu Langkah tetap menyediakan Lanjut.
+
+21 Desember 2026 · [RoboRules](../engine/GAME_TEMPLATE.md) mendekatkan kamera saat Lumi jatuh dari papan atau masuk lubang. Lumi kembali dengan wajah murung dan petunjuk sebelum kamera kembali menampilkan papan. Jika langkah kurang, kamera turun sejajar wajah Lumi yang bingung dan menggaruk kepala, lalu kembali ke papan. Uji level 1 dengan 10 kali Maju lalu urungkan satu langkah dan jalankan lagi. Setelah server menerima kemenangan, kamera mendekat sesuai ukuran layar, Lumi mengangkat satu tangan di tengah bintang dan level berikutnya terbuka otomatis. Level 20 tetap menampilkan hasil akhir.
+
+21 Desember 2026 · [Papan RoboRules](http://127.0.0.1:5173/dev/adventure/luna?world=coding-city&stage=robo-rules) memenuhi layar dengan jalur kristal pastel, langit berbintang, toolbar buram dan kartu perintah mengambang. Lumi memakai animasi jalan. Ketika gagal, Lumi menoleh ke pemain dengan ekspresi bingung dan petunjuk sesuai penyebabnya. Simulasi dan progres tetap sama.
+
+21 Desember 2026 · [RoboRules](http://127.0.0.1:5173/dev/adventure/luna?world=coding-city&stage=robo-rules) menampilkan seluruh 20 level dalam satu jalur berkelok tanpa pergantian halaman. Bintang emas menandai level yang telah selesai berdasarkan `roboBest`. Hadiah dan aturan progres tetap sama. Setiap baris berisi lima level di desktop dan dua di layar kecil.
+
+21 Desember 2026 · [Peta Petualangan](http://127.0.0.1:5173/dev/adventure/luna) menampilkan enam pulau dalam satu baris tanpa garis penghubung, bilah gulir atau kontrol kamera. Geser atau gunakan panah untuk memindahkan Lumi sampai ke kedua ujung. Satu klik membuka aktivitas pulau. Mode gerakan terbatas meniadakan lompatan. [Coding City](http://127.0.0.1:5173/dev/adventure/luna?world=coding-city) memakai deretan yang sama. RoboRules langsung membuka pilihan level, tiga game lain masih terkunci.
+
+## 20 Desember 2026 · [Phase 11A](PHASE_11A_REPORT.md)
+
+- Coding City menawarkan RoboRules, editor blok, 20 level, papan 3D dan alternatif 2D. Eco Pipeline, Laser Bounce dan Scale Balance hanya kartu Coming Soon.
+- Menutup sesi lama saat dibaca dan menolak sesi baru robot-1. Progres dan ledger lama tetap ada. Tidak ada migrasi aktif.
+
+## 20 Desember 2026 · Karakter per akun
+
+- Editor terintegrasi dengan tambah dan edit profil uji. Nama panggilan dan desain disimpan bersama. Tidak ada lagi tautan Coba editor karakter atau pilihan nama tetap. Data lama di tab tidak diunggah otomatis.
+- 20 Desember 2026 WIB · MariaDB development `luminova` di `10.12.120.58` memiliki 19 tabel. Migrasi 000003 CreateAvatars dan 000004 CreateLearning selesai pada batch 3. Keempat migrasi tercatat. Jangan mengulang migrasi.
+
+## 20 Desember 2026 · Akses uji lokal (riwayat sebelum sinkronisasi)
+
+- Kartu profil menampilkan karakter lebih besar, tombol edit terpisah di dalam kartu dan sapaan berdasarkan nama saat hover atau fokus keyboard. Gerakan memakai klip Wave Lumi dalam WebP transparan. Mode gerak terbatas tetap menampilkan sapaan.
+
+- Tambah dan edit profil sintetis dari ruang keluarga. Pilihan nama fiktif, avatar dan bahasa berlaku di tab yang sama. Tombol pengaturan profil orang tua kini berlabel Edit Profil Anak.
+
+- Menyediakan profil latihan Luna dan Sora bagi akun terverifikasi yang menunggu pemeriksaan wali. Profil anak nyata tetap terkunci. Progres latihan terpisah dari data keluarga.
+
+## 19 Desember 2026 · Phase 11 · Enam dunia
+
+- Membuka lima portal baru dengan 15 level, objek 3D dan panel permainan ID/EN. Menjaga Kebun Lentera dan ledger yang sama. Menambah validasi katalog, interpreter empat arah, E09 dan [pengujian lintas dunia](PHASE_11_REPORT.md).
+
 ## 19 Desember 2026 · Phase 10 · Kebun Lentera
 
 - Menghubungkan peta dengan tiga level matching, evaluasi server, bantuan, jeda, pemulihan, ringkasan dan satu bintang. Menambahkan migrasi aditif teruji di SQLite serta [pemeriksaan karakter dan efek](PHASE_10_VISUAL_QA.md). [Batas penggunaan](PHASE_10_REPORT.md).

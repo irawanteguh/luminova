@@ -61,6 +61,7 @@ GLB 2.0 Y-up memakai skala meter, hierarki hero-v1, transform unit dan metadata 
 Berkas runtime publik di `frontend/public/adventure` disertakan dalam proyek. Untuk reproduksi, bangun dahulu sumber Phase 04 dan pastikan `npm run lumi -- validate` lulus.
 
 1. `npm run landing:assets` memeriksa hash dan menyalin 12 modul × tiga LOD, mengekspor bintang dan lima klip dari Blender, lalu menulis `rig/cast.json`.
-2. `npm run landing:worlds` membuat enam diorama dengan Blender dan WebP melalui cwebp lokal.
-3. Dengan server lokal aktif, `npm run landing:posters` memotret kanvas Chrome dalam mode gerak terbatas, mengonversi gambar transparan dan merekam gambar sosial JPEG 1200 × 630. Periksa visual sebelum memperbarui referensi.
-4. `npm run build` lalu `npm run test:production` memeriksa daftar izin, ukuran, SHA-256, klip dan isolasi alat DEV. Jangan menyalin direktori ekspor studio ke public.
+2. Jalankan Vite lokal lalu `npm run landing:worlds`. Chrome merender enam WebP transparan 480 × 480 dari [panggung](../../frontend/src/features/landing/stage.ts) dan [objek tiap dunia](../../frontend/src/features/adventure/atlasLandmark.ts) dalam urutan katalog. [Renderer miniatur](../../frontend/tests/world-posters.ts) tidak memuat profil atau avatar. Tinjau hasil di beranda, di bilah pilihan dan saat WebGL tidak tersedia.
+3. `npm run assets:trail` memakai [Blender Cycles](../../asset-pipeline/scripts/trail.py) dan cwebp lokal untuk membuat 20 miniatur level serta lima miniatur beranda. Setiap WebP transparan 320 × 320 di `frontend/public/adventure/trail` memuat satu objek dan pijakan. Nomor, bintang dan kunci ditampilkan antarmuka agar selalu mengikuti progres.
+4. Dengan server lokal aktif, `npm run landing:posters` memotret kanvas Chrome dalam mode gerak terbatas, mengonversi gambar transparan dan merekam gambar sosial JPEG 1200 × 630. Periksa visual sebelum memperbarui referensi.
+5. `npm run build` lalu `npm run test:production` memeriksa daftar izin, ukuran, SHA-256, klip dan isolasi alat DEV. Jangan menyalin direktori ekspor studio ke public.

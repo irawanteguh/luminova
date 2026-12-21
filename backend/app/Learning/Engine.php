@@ -36,6 +36,8 @@ final class Engine
         }
     }
 
+    private bool $retired = false;
+
     private function find(string $id): ?array
     {
         $query = $this->rows('learning_sessions');
@@ -45,6 +47,7 @@ final class Engine
                 Stage::load($row['release_id']);
                 $expired = $this->now - $row['touched'] >= self::IDLE;
             } catch (DomainException) {
+                $this->retired = $row['release_id'] === 'robot-1';
                 $expired = true;
             }
             if ($expired) {
@@ -80,17 +83,29 @@ final class Engine
     private function start(array $input): array
     {
         $this->check(is_string($input['stageVersionId'] ?? null)
-            && !array_diff(array_keys($input), ['stageVersionId','taskMode','restart']));
+            && !array_diff(array_keys($input), ['stageVersionId','taskMode','restart','practiceLevel']));
         $this->check(!array_key_exists('restart',$input) || is_bool($input['restart']));
-        $mode = $input['taskMode'] ?? 'color';
-        $this->check(in_array($mode, ['color','symbol'], true));
+
         $version = $input['stageVersionId'];
         $spec = Stage::load($version);
+        $mode = $input['taskMode'] ?? ($spec['template']==='matching-1'?'color':'visual');
+        $this->check(in_array($mode, ['color','symbol','visual'], true));
+        $this->check(($spec['template']==='matching-1') === ($mode!=='visual'));
         $this->check(!$this->find('current'), 409);
         $best = $this->progress($version);
+        $checkpoint = (($input['restart'] ?? false) || isset($best['completed_at'])) ? 0 : (int) ($best['checkpoint'] ?? 0);
+        if (array_key_exists('practiceLevel', $input)) {
+            $level = $input['practiceLevel'];
+            $this->check($version === 'robo-rules-1' && is_int($level) && $level >= 1
+                && $level <= ($best['checkpoint'] ?? 0) && !isset($input['restart']));
+            $mode = 'practice';
+            $checkpoint = $level - 1;
+        } elseif ($version === 'robo-rules-1') {
+            $this->check(empty($input['restart']) && !isset($best['completed_at']));
+        }
         $row = ['id'=>bin2hex(random_bytes(16)), 'stage_id'=>$spec['stage'], 'release_id'=>$version,
             'task_mode'=>$mode, 'seed'=>random_int(1, 2147483647), 'status'=>'active', 'open_slot'=>1, 'started_at'=>$this->now,
-            'checkpoint'=>(($input['restart'] ?? false) || isset($best['completed_at'])) ? 0 : (int) ($best['checkpoint'] ?? 0),
+            'checkpoint'=>$checkpoint,
             'version'=>1, 'active_seconds'=>0, 'touched'=>$this->now, 'finished'=>null];
         $this->add('learning_sessions', $row);
         $this->issue($row);
@@ -116,6 +131,11 @@ final class Engine
     private function advance(array &$row, array $spec): void
     {
         $row['checkpoint']++;
+        if ($row['task_mode'] === 'practice') {
+            $row['status'] = 'completed';
+            $row['finished'] = $this->now;
+            return;
+        }
         $done = $row['checkpoint'] === count($spec['levels']);
         $best = $this->progress($row['release_id']);
         $data = ['release_id'=>$row['release_id'], 'checkpoint'=>$row['checkpoint'], 'completed_at'=>$done ? $this->now : null];
@@ -201,7 +221,8 @@ final class Engine
         if ($action === 'read') {
             $row = $this->find($id);
             $this->check($row !== null || $id === 'current',404);
-            return $row ? $this->snapshot($row) : ['session'=>null];
+            return ($row ? $this->snapshot($row) : ['session'=>null]) +
+                ['retired'=>$this->retired,'roboBest'=>(int) ($this->progress('robo-rules-1')['checkpoint'] ?? 0)];
         }
         $this->check((bool) preg_match('/^[A-Za-z0-9_-]{16,96}$/D',$key));
         $hash = hash('sha256',$key);

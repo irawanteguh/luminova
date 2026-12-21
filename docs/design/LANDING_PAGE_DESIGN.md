@@ -3,9 +3,9 @@
 ## Storyboard
 
 1. Langit pagi memberi ruang bagi judul, dua ajakan dan akses masuk. Tampilkan gambar panggung yang sama selama modul 3D dimuat. Kamera bergerak dari panorama ke jembatan lalu Lumi menyapa. Tombol lewati selalu dapat memotong pengantar.
-2. Enam miniatur pulau menghadirkan warna, angka, huruf, matematika, pemrograman dan logika. Memilih pulau menyalakan aksen dan menjelaskan satu kegiatan yang dirancang.
+2. Enam miniatur pulau memakai [model peta petualangan](../engine/ASSET_PIPELINE.md) yang sama untuk warna, angka, huruf, matematika, pemrograman dan logika. Memilih pulau menyalakan aksen dan menjelaskan satu kegiatan yang dirancang.
 3. Kamera mendekat untuk memeriksa perubahan penampilan Lumi. Satu aktor dapat berganti modul tanpa menyimpan profil.
-4. Jejak bintang menghubungkan lima tahap rencana petualangan tanpa membuat data progres.
+4. Lima miniatur 3D dihubungkan oleh jejak berkelok. Klik, ketuk atau gunakan keyboard untuk memilih penjelasan langkah. Melintas dengan kursor tidak mengubah tampilan atau pilihan. Bagian ini tidak menyimpan progres.
 5. Satu perayaan singkat memperlihatkan gagasan hadiah.
 6. Dua petualang mengilustrasikan profil terpisah sambil orang tua membaca tujuan dan batas privasi.
 7. Gerbang senja kembali mengundang pengunjung. Masuk berakhir di keterangan bahwa autentikasi belum tersedia.
