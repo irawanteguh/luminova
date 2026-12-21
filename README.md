@@ -24,6 +24,8 @@ Konsep **Magical Learning Universe** memadukan eksplorasi dan permainan dalam sa
 
 ## Menjalankan di mesin yang sudah disiapkan
 
+Pada Windows yang disiapkan PO, gunakan `C:\nvm4w\nodejs\npm.cmd run dev` dari root. Launcher memilih `E:\runtime\php84\php.exe`; variabel sesi `LUMINOVA_PHP` dapat menunjuk instalasi PHP 8.4 lain. Hentikan dengan `C:\nvm4w\nodejs\npm.cmd run stop`. PHP global tidak diubah. Pemeriksa `verify:env` masih khusus mesin macOS acuan; periksa runtime Windows secara terpisah. Konfigurasi database tetap diperlukan di `backend/.env` untuk fitur akun.
+
 Jalankan perintah dari root proyek. Jika server sudah aktif, buka salah satu tautan studio atau diagnostik di atas. Setelah mengambil versi ini di mesin lain gunakan `npm --prefix frontend ci` agar lockfile Motion, GSAP dan axe terpasang. Untuk pemeriksaan penuh jalankan `npm run lint`, `npm run build`, `npm test`, `npm run test:production` dan `npm run test:visual`. Jalankan `npm run benchmark:studio` terpisah saat mesin tenang. Ikuti [strategi pengujian](docs/standards/TESTING_STRATEGY.md) untuk baseline.
 
 ```sh
@@ -105,3 +107,5 @@ Untuk menelusuri rancangan produk, gunakan urutan berikut.
 ## Status rancangan
 
 Gunakan [status implementasi](docs/management/PROGRESS.md) dan hasil verifikasi untuk membedakan bagian yang tersedia dari rancangan. Materi pendidikan, contoh stage dan fitur lanjutan tetap usulan. Jangan memasukkan informasi akun atau rahasia ke dokumentasi, contoh uji maupun Git.
+
+Untuk uji jaringan yang diizinkan PO, isi FRONTEND_HOST dengan IP komputer di frontend/.env lalu restart. Default tetap 127.0.0.1; hapus pengaturan untuk kembali ke loopback. Akses iPad memerlukan rute VPN serta firewall yang sesuai.

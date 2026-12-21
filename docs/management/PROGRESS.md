@@ -1,5 +1,17 @@
 # Status Luminova Learning Adventure
 
+21 Desember 2026 WIB · PO secara eksplisit mengizinkan HTTPS lokal, sertifikat DEV dan perubahan origin/proxy. Aktivasi selesai: frontend https://10.12.120.58:5173, backend tetap loopback 8080; file TLS 30 hari di .local/tls dan konfigurasi di kedua .env yang diabaikan Git. Trust store dan firewall tidak diubah. Probe HTTPS dengan CA sertifikat lokal eksplisit menghasilkan 200 untuk beranda, health dan session; mode guest serta cookie Secure terverifikasi. Login browser menunggu pemeriksaan Chrome/peninjauan sertifikat oleh PO. Penolakan aktivasi sebelumnya terselesaikan melalui izin spesifik ini; batas D10 tetap berlaku.
+
+21 Desember 2026 WIB · Login Chrome pada origin IP HTTP direproduksi gagal: origin frontend berbeda dari AUTH_WEB_ORIGIN loopback dan kebijakan menolak autentikasi HTTP non-loopback. Dukungan HTTPS Vite, penimpaan header proxy, trust proxy loopback development opt-in, serta generator sertifikat lokal 30 hari disiapkan. Aktivasi konfigurasi/sertifikat ditolak auto-review karena perlu persetujuan eksplisit untuk perubahan batas TLS/proxy/origin; belum diterapkan. Tidak ada trust store atau firewall diubah. Typecheck dan format Vite lulus; PHP lint App lulus. PHPUnit IdentityTest+FoundationTest lulus 27 tes/352 assertion dengan OPENSSL_CONF khusus proses; percobaan awal gagal karena konfigurasi OpenSSL Windows. Login HTTPS/browser dan perangkat iPad belum diuji. Lanjutkan setelah izin PO untuk aktivasi HTTPS, lalu tinjauan sertifikat oleh PO dan uji login ulang. Rincian di AUTHENTICATION_SYSTEM.
+
+21 Desember 2026 WIB · Reset administratif satu akun orang tua development selesai atas permintaan eksplisit PO. Skema InnoDB dan akun lokal diperiksa sebelum transaksi. Hash baru diverifikasi dengan password_verify; sesi lama dicabut dan token reset tertunda dinonaktifkan, audit password_reset dicatat. Status akun, verifikasi wali dan data keluarga tidak diubah. Tidak ada kredensial dalam dokumen. Belum diuji login browser setelah reset; pesan sesi pada origin jaringan masih memerlukan diagnosis jika terulang. Catatan menunggu kata sandi sebelumnya telah terselesaikan.
+
+21 Desember 2026 WIB · Permintaan reset administratif diperiksa pada LocalAccount dan IdentityRepository. Belum ada perubahan DB: kata sandi yang diminta lebih pendek daripada kebijakan minimum 12 karakter. Menunggu pilihan kata sandi yang memenuhi kebijakan; sesi, status akun dan data keluarga tidak diubah. Login melalui origin jaringan sebelumnya ditolak dengan pesan sesi/verifikasi ulang; penyebab belum didiagnosis.
+
+21 Desember 2026 WIB · PO mengizinkan uji akses jaringan. FRONTEND_HOST=10.12.120.58 disimpan hanya di frontend/.env yang diabaikan Git; default tetap loopback. Beranda berhasil dimuat pada Chrome Windows melalui http://10.12.120.58:5173/. Backend tetap 127.0.0.1:8080. Belum diuji dari iPad/VPN; firewall tidak diubah. Izin ini untuk preview lokal, tanpa migrasi atau rilis.
+
+21 Desember 2026 WIB · Startup Windows: dependency lockfile tersedia; launcher memakai PHP 8.4.28 eksplisit dan named pipe Windows. Node 26.15.1. HTTP beranda 5173 dan API health 8080 terverifikasi 200; status DB 503 karena konfigurasi DB kosong. Belum ada verifikasi browser atau fitur akun. `verify:env` masih memakai path macOS; uji dokumentasi 4/5 lulus dengan kegagalan pemeriksa tautan pada path Windows. Rincian pemulihan di HANDOVER. Tidak ada migrasi atau perubahan izin fase.
+
 **Phase 11 · IN REVIEW · READY WITH LIMITATIONS**
 
 **Phase 11A · 20 Desember 2026 · IN REVIEW · READY WITH LIMITATIONS**

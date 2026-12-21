@@ -1,5 +1,11 @@
 # Luminova · Riwayat perubahan
 
+21 Desember 2026 · Dukungan HTTPS preview development disiapkan, belum diaktifkan: sertifikat lokal tanpa perubahan trust store, proxy TLS opt-in loopback, dan origin HTTPS. Perlindungan login HTTP tetap berlaku.
+
+21 Desember 2026 WIB · PO mengizinkan uji akses jaringan. FRONTEND_HOST=10.12.120.58 disimpan hanya di frontend/.env yang diabaikan Git; default tetap loopback. Beranda berhasil dimuat pada Chrome Windows melalui http://10.12.120.58:5173/. Backend tetap 127.0.0.1:8080. Belum diuji dari iPad/VPN; firewall tidak diubah. Izin ini untuk preview lokal, tanpa migrasi atau rilis.
+
+21 Desember 2026 · Launcher development mendukung PHP 8.4 eksplisit dan named pipe Windows, dengan override `LUMINOVA_PHP`. README memuat perintah npm.cmd Windows. Startup HTTP beranda dan health terverifikasi; koneksi DB belum disiapkan.
+
 21 Desember 2026 · Menambahkan tombol kembali ke profil anak pada peta utama. Tombol kembali di dalam dunia dan level tetap menuju halaman sebelumnya dalam permainan.
 
 21 Desember 2026 · Ikon lingkaran RoboRules dan jejak beranda diganti dengan miniatur 3D bertema. Efek hover dihapus. Garis jalur mengikuti ukuran layar dan meneruskan progres sampai level yang terbuka.

@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
 import { fileURLToPath } from 'node:url'
 import { readFile } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
 import { apiPath, portNumber } from './src/app/environment.ts'
 
 const smoke: Plugin = {
@@ -61,12 +62,18 @@ export default defineConfig(({ mode }) => {
   apiPath(env.VITE_API_BASE)
   const backend = portNumber(env.BACKEND_PORT, 8080)
   const frontend = portNumber(env.FRONTEND_PORT, 5173)
+  const tlsKey = env.LUMINOVA_TLS_KEY
+  const tlsCert = env.LUMINOVA_TLS_CERT
+  if (Boolean(tlsKey) !== Boolean(tlsCert)) throw new Error('HTTPS memerlukan key dan sertifikat')
+  const https =
+    tlsKey && tlsCert ? { key: readFileSync(tlsKey), cert: readFileSync(tlsCert) } : undefined
   if (backend === frontend) throw new Error('Port frontend dan backend harus berbeda')
   return {
     plugins: [react(), tailwind(), brandPlugin(), smoke],
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     server: {
-      host: '127.0.0.1',
+      host: env.FRONTEND_HOST || '127.0.0.1',
+      https,
       port: frontend,
       strictPort: true,
       cors: false,
@@ -77,7 +84,20 @@ export default defineConfig(({ mode }) => {
           fileURLToPath(new URL('../config/brand.json', import.meta.url)),
         ],
       },
-      proxy: { '/api/': { target: 'http://127.0.0.1:' + backend, changeOrigin: true } },
+      proxy: {
+        '/api/': {
+          target: 'http://127.0.0.1:' + backend,
+          changeOrigin: true,
+          configure(proxy) {
+            proxy.on('proxyReq', (outgoing, incoming) => {
+              // Timpa header klien; hanya koneksi TLS Vite yang ditandai HTTPS.
+              outgoing.setHeader('X-Forwarded-Proto', https ? 'https' : 'http')
+              outgoing.setHeader('X-Forwarded-For', incoming.socket.remoteAddress || '127.0.0.1')
+              outgoing.removeHeader('Front-End-Https')
+            })
+          },
+        },
+      },
     },
     build: { sourcemap: false },
     test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'], css: true },

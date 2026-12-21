@@ -49,6 +49,16 @@ Google opsional. Gunakan klien web OIDC, origin HTTPS terisolasi dan [adapter ba
 
 ## Diagnosis
 
+### Preview HTTPS jaringan development (memerlukan izin PO)
+
+Login HTTP melalui IP LAN ditolak oleh kebijakan origin; `AUTH_WEB_ORIGIN` beralamat IP HTTP tidak membuka akses tersebut. Jangan menghapus pemeriksaan origin, CSRF atau Secure cookie. Jalur HTTPS opsional pada Vite diaktifkan di lingkungan Windows pada 21 Desember 2026 setelah persetujuan spesifik PO. Pengujian browser dan kepercayaan sertifikat perangkat tetap harus diverifikasi terpisah.
+
+Pada PowerShell modern, `./scripts/dev-certificate.ps1 -Address IP_KOMPUTER` membuat sertifikat DEV 30 hari beserta private key di `.local/tls/` yang diabaikan Git. Script tidak memasang sertifikat pada trust store. Gunakan sertifikat terpercaya untuk penggunaan nyata. Persetujuan/peringatan sertifikat di browser dilakukan sendiri oleh PO.
+
+Untuk aktivasi yang telah diizinkan, `frontend/.env` memuat `FRONTEND_HOST`, `LUMINOVA_TLS_KEY=../.local/tls/dev-key.pem` dan `LUMINOVA_TLS_CERT=../.local/tls/dev-cert.pem`. Atur `app.baseURL` backend ke origin HTTPS frontend dengan garis miring akhir dan `AUTH_WEB_ORIGIN` ke origin yang sama. `LUMINOVA_DEV_TLS_PROXY=true` hanya mengaktifkan kepercayaan proxy loopback di development dengan baseURL HTTPS. Backend tetap terikat 127.0.0.1. Vite menimpa header forwarded proto/IP berdasarkan koneksi sebenarnya; jangan meneruskan nilai dari klien. Restart layanan setelah perubahan. Tanpa flag serta berkas TLS lokal, perilaku default Mac tetap loopback HTTP.
+
+Pemulihan: hapus kedua variabel TLS frontend dan flag proxy backend, pulihkan `app.baseURL=http://127.0.0.1:8080/` serta `AUTH_WEB_ORIGIN=http://127.0.0.1:5173`, lalu restart. Origin jaringan HTTP hanya untuk preview halaman, bukan login.
+
 | Gejala | Langkah aman |
 |---|---|
 | Google belum tersedia | Periksa pengaturan HTTPS dan callback. Email tetap dapat digunakan. |

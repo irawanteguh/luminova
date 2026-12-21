@@ -6,7 +6,9 @@ import { portNumber } from '../frontend/src/app/environment.ts'
 
 process.chdir(resolve(import.meta.dirname, '..'))
 if (existsSync('frontend/.env')) process.loadEnvFile('frontend/.env')
-const php = '/opt/homebrew/opt/php@8.4/bin/php'
+const php = process.env.LUMINOVA_PHP ?? (process.platform === 'win32'
+  ? 'E:/runtime/php84/php.exe'
+  : '/opt/homebrew/opt/php@8.4/bin/php')
 const host = '127.0.0.1'
 const web = portNumber(process.env.FRONTEND_PORT, 5173)
 const api = portNumber(process.env.BACKEND_PORT, 8080)
@@ -29,7 +31,9 @@ const services = {
   ],
   frontend: [web, process.execPath, ['node_modules/vite/bin/vite.js']],
 }
-const socketPath = (name) => resolve('.local', name + '.sock')
+const socketPath = (name) => process.platform === 'win32'
+  ? '\\\\.\\pipe\\luminova-' + Buffer.from(process.cwd()).toString('hex') + '-' + name
+  : resolve('.local', name + '.sock')
 const sockets = []
 const children = new Set()
 let stopping = false
@@ -63,7 +67,8 @@ async function start(name) {
   const [port, cmd, args] = services[name]
   if (await contact(name)) throw new Error(name + ' proyek sudah berjalan')
   const check = createServer()
-  await listen(check, { host, port })
+  const serviceHost = name === 'frontend' ? process.env.FRONTEND_HOST || host : host
+  await listen(check, { host: serviceHost, port })
   await new Promise((done) => check.close(done))
   const path = socketPath(name)
   if (existsSync(path)) unlinkSync(path)
@@ -82,7 +87,7 @@ async function start(name) {
   })
   await listen(ctl, path)
   sockets.push(ctl)
-  chmodSync(path, 0o600)
+  if (process.platform !== 'win32') chmodSync(path, 0o600)
   const child = spawn(cmd, args, {
     cwd: name,
     stdio: ['ignore', 'inherit', name === 'backend' ? 'pipe' : 'inherit'],
@@ -102,7 +107,8 @@ async function start(name) {
     children.delete(child)
     if (!stopping) stop(code ?? 1)
   })
-  console.log(name + ' → http://' + host + ':' + port)
+  const scheme = name === 'frontend' && process.env.LUMINOVA_TLS_KEY && process.env.LUMINOVA_TLS_CERT ? 'https' : 'http'
+  console.log(name + ' → ' + scheme + '://' + serviceHost + ':' + port)
 }
 mkdirSync('.local', { recursive: true, mode: 0o700 })
 if (mode === 'stop') {

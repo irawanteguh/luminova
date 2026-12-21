@@ -6,6 +6,17 @@ use CodeIgniter\Config\BaseConfig;
 
 class App extends BaseConfig
 {
+    public function __construct()
+    {
+        parent::__construct();
+        // Hanya proxy TLS development yang diaktifkan secara eksplisit di mesin ini.
+        if (ENVIRONMENT === 'development'
+            && filter_var(env('LUMINOVA_DEV_TLS_PROXY', false), FILTER_VALIDATE_BOOLEAN)
+            && str_starts_with($this->baseURL, 'https://')) {
+            $this->proxyIPs = ['127.0.0.1' => 'X-Forwarded-For'];
+        }
+    }
+
     /**
      * --------------------------------------------------------------------------
      * Base Site URL
