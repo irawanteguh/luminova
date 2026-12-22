@@ -43,6 +43,7 @@ const MathBattle = lazy(() => import('./MathBattle.tsx'))
 const MathSingle = lazy(() => import('./MathSingle'))
 const RoboRules = lazy(() => import('./RoboRules'))
 const PuzzleGame = lazy(() => import('./PuzzleGame'))
+const AnimalPicnic = lazy(() => import('./AnimalPicnic'))
 const Scene = lazy(() => import('./AdventureScene'))
 
 export default function AdventurePage() {
@@ -88,9 +89,10 @@ function Adventure({ demo }: { demo: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null)
   const cards = useRef<(HTMLButtonElement | null)[]>([])
   const requested = params.get('world') ?? ''
-  const legacy = preschool.members.includes(requested)
-    ? requested
-    : oldStages.get(params.get('stage') ?? '')
+  const legacy =
+    preschool.members.includes(requested) && requested !== 'animals'
+      ? requested
+      : oldStages.get(params.get('stage') ?? '')
   const inPreschool = !!legacy || params.get('group') === preschool.id
   const focusIsland = inPreschool ? (legacy ?? params.get('focus')) : null
   const islands = useMemo(
@@ -124,6 +126,14 @@ function Adventure({ demo }: { demo: boolean }) {
   const menuReady =
     world && !stage && !retired && !stageError && stages?.every((item) => item.world === worldId)
   const playing = !!stage && params.has('play')
+  const roboPlaying =
+    !inPreschool &&
+    requested === 'coding-city' &&
+    params.get('stage') === 'robo-rules' &&
+    params.has('play')
+  const animalPicnic = stage?.id === 'animal-picnic'
+  const loadingPicnic =
+    worldId === 'animals' && params.get('stage') === 'animal-picnic' && stages === null
   const mathSingle = stage?.id === 'math-single'
   const mathBattle = stage?.id === 'math-battle'
   const mathPlaying = mathSingle && playing
@@ -142,7 +152,8 @@ function Adventure({ demo }: { demo: boolean }) {
   const carousel = !world || !!games
   // Keep the island in place while the server confirms which activities are available.
   const immersive =
-    carousel || (!!world && !params.has('stage') && stages === null && !stageError)
+    !roboPlaying &&
+    (carousel || (!!world && !params.has('stage') && stages === null && !stageError))
   const destination = world ?? islands[selected] ?? islands[0]
   const mapId = inPreschool ? preschool.id : worldId
   const startGame = games?.findIndex((item) => item.status === 'preview')
@@ -182,7 +193,8 @@ function Adventure({ demo }: { demo: boolean }) {
     return () => controller.abort()
   }, [worldId, id, demo, revision])
   const stageId = stage?.id
-  const levelMap = (mathSingle || mathBattle || stageId === 'robo-rules') && !playing
+  const levelMap =
+    (mathSingle || mathBattle || animalPicnic || stageId === 'robo-rules') && !playing
   useEffect(() => {
     if (!worldId && (lastWorld.current || focusIsland)) {
       const index = islands.findIndex((item) => item.id === (focusIsland || lastWorld.current))
@@ -245,7 +257,11 @@ function Adventure({ demo }: { demo: boolean }) {
     else route(task ? { world: item.id, stage: task.id } : { world: item.id })
   }
   function leaveWorld() {
-    go()
+    if (worldId === 'animals') {
+      returnFocus.current = true
+      play('navigate')
+      route({ group: preschool.id, focus: worldId })
+    } else go()
   }
 
   const failure = {
@@ -283,7 +299,7 @@ function Adventure({ demo }: { demo: boolean }) {
       className={
         levelMap
           ? 'aw rr-map'
-          : playing
+          : playing || roboPlaying
             ? 'aw aw-playing'
             : !immersive || !state || failure
               ? 'aw'
@@ -447,7 +463,7 @@ function Adventure({ demo }: { demo: boolean }) {
         )}
         {state && !failure && (
           <>
-            {state.fallback && (
+            {state.fallback && !(animalPicnic && playing) && (
               <p role="status">
                 {text(
                   'Lumi menemani petualangan sementara avatar profil belum tersedia.',
@@ -457,47 +473,60 @@ function Adventure({ demo }: { demo: boolean }) {
             )}
             <div
               className={
-                mathBattle && playing
-                  ? 'aw-grid mb-grid'
-                  : mathPlaying
-                    ? 'aw-grid ms-grid'
-                    : board
-                      ? 'aw-grid rr-grid'
-                      : 'aw-grid'
+                animalPicnic
+                  ? 'aw-grid ap-grid'
+                  : mathBattle && playing
+                    ? 'aw-grid mb-grid'
+                    : mathPlaying
+                      ? 'aw-grid ms-grid'
+                      : roboPlaying
+                        ? 'aw-grid rr-grid'
+                        : 'aw-grid'
               }
             >
-              {!levelMap && !mathBattle && (
+              {!levelMap && !mathBattle && !animalPicnic && !loadingPicnic && (
                 <section
                   aria-label={text('Panggung petualangan', 'Adventure stage')}
                   className="lv-stack aw-stage"
                 >
                   <Suspense
                     fallback={
-                      !immersive && (
+                      !immersive &&
+                      !roboPlaying && (
                         <img width="800" height="450" src="/adventure/arrival-sm.webp" alt="" />
                       )
                     }
                   >
-                    <Scene
-                      jump={jump}
-                      board={board}
-                      avatar={state.avatar}
-                      garden={!!world}
-                      atlas={immersive || (!stage && !playing) ? destination : undefined}
-                      world={world}
-                      game={playing ? game : null}
-                      math={mathPlaying ? reaction : undefined}
-                      paused={paused || gamePaused || !!modal}
-                      reduced={quiet}
-                      lang={lang}
-                    />
+                    {roboPlaying && !board ? (
+                      <div className="rr-board-loading" role="status">
+                        {text('Memuat arena RoboRules…', 'Loading the RoboRules arena…')}
+                      </div>
+                    ) : (
+                      <Scene
+                        jump={jump}
+                        board={roboPlaying ? board : null}
+                        avatar={state.avatar}
+                        garden={!roboPlaying && !!world}
+                        atlas={
+                          !roboPlaying && (immersive || (!stage && !playing))
+                            ? destination
+                            : undefined
+                        }
+                        world={roboPlaying ? undefined : world}
+                        game={playing ? game : null}
+                        math={mathPlaying ? reaction : undefined}
+                        paused={paused || gamePaused || !!modal}
+                        reduced={quiet}
+                        lang={lang}
+                      />
+                    )}
                   </Suspense>
-                  {carousel && destination && (
+                  {!roboPlaying && carousel && destination && (
                     <button
                       type="button"
                       className="aw-enter"
                       aria-label={
-                        inPreschool
+                        inPreschool && destination.status !== 'available'
                           ? text('Pulau ', 'Island ') +
                             destination.title +
                             ' · ' +
@@ -543,7 +572,7 @@ function Adventure({ demo }: { demo: boolean }) {
                   )}
                 </section>
               )}
-              {carousel ? (
+              {carousel && !roboPlaying ? (
                 <div
                   className="aw-islands"
                   data-preschool={inPreschool || undefined}
@@ -665,6 +694,18 @@ function Adventure({ demo }: { demo: boolean }) {
                       </p>
                       <SecondaryButton onClick={() => go(world)}>Coding City</SecondaryButton>
                     </>
+                  ) : animalPicnic ? (
+                    <Suspense fallback={<Skeleton label="Animals" />}>
+                      <AnimalPicnic
+                        key={state.child.id}
+                        child={state.child.id}
+                        demo={demo}
+                        lang={lang}
+                        frozen={paused || !!modal || suspended}
+                        quiet={quiet}
+                        leave={() => go(world)}
+                      />
+                    </Suspense>
                   ) : mathBattle ? (
                     <Suspense fallback={<Skeleton label="Math Battle" />}>
                       <MathBattle

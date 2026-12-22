@@ -143,11 +143,11 @@ final readonly class IdentityRepository
         return $row;
     }
 
-    public function recordActivity(string $digest, array $session, int $now): string
+    public function recordActivity(string $digest, array $session, int $now, bool $playing = false): string
     {
         $date = self::utc($now);
         $expiry = $session['expires_at'];
-        if ($session['account_status'] === 'active' && $session['mode'] !== 'child') {
+        if ($session['account_status'] === 'active' && ($session['mode'] !== 'child' || $playing)) {
             $expiry = max($expiry, self::utc($now + self::LIFETIME));
         }
         $this->write($this->db->table('family_sessions')

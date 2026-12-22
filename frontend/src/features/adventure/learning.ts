@@ -4,7 +4,11 @@ export type PuzzleKind = 'shape' | 'robot' | 'pattern'
 export type MathCard = { id: string; text: { id: string; en: string } }
 export type MathReaction = 'idle' | 'select' | 'retry' | 'matched' | 'correct'
 export type Challenge = {
+  matched?: Record<string, string>
+  replacementHint?: string | null
   round?: number
+  animals?: string[]
+  animalClue?: 'whole' | 'piece' | 'similar' | 'group' | 'silhouette'
   questions?: MathCard[]
   answers?: MathCard[]
   arena?: import('./robo').Arena
@@ -28,11 +32,12 @@ export type Snapshot = {
   best: number
   checkpoint: number
   status: 'active' | 'paused' | 'completed' | 'expired' | 'abandoned'
-  outcome: 'matched' | 'correct' | 'retry' | 'hint' | null
+  outcome: 'matched' | 'correct' | 'retry' | 'replaced' | 'hint' | null
   star: boolean
   newStar: boolean
   challenge: Challenge | null
   replayed?: boolean
+  mathStars?: number[]
   taskMode: 'visual' | 'practice'
 }
 export type GardenPlay = {
@@ -58,7 +63,13 @@ export function learningClient(child: string, demo: boolean) {
   }
   return {
     async overview(): Promise<
-      { id?: string; roboBest: number; mathRounds: number; retired?: boolean } & Partial<Snapshot>
+      {
+        id?: string
+        roboBest: number
+        mathRounds: number
+        animalRounds: number
+        retired?: boolean
+      } & Partial<Snapshot>
     > {
       return read(base + '/current')
     },

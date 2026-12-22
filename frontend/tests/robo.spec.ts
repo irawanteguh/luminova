@@ -53,11 +53,32 @@ for (const mobile of [false, true])
         })
         continue
       }
+      if (i === 10 && !mobile) {
+        await p.reload()
+        await expect(p.getByRole('heading', { name: /^Level 11 ·/ })).toBeVisible()
+        await p.getByLabel('Ulangi', { exact: true }).selectOption('9')
+        await button(p, 'Ulangi').click()
+        await button(p, 'Maju').click()
+        await expect(p.locator('.rr-code button')).toHaveText(['Maju', '↻ Ulangi ×9'])
+        await button(p, 'Jalankan').click()
+        await expect(p.getByRole('heading', { name: /^Level 12 ·/ })).toBeVisible({
+          timeout: 30000,
+        })
+        continue
+      }
       if (i === 11 && !mobile) {
         await p.getByLabel('Ulangi', { exact: true }).selectOption('8')
         await button(p, 'Ulangi').click()
-        await button(p, '3 · Selesai').click()
-        for (const op of ['Kanan', 'Maju', 'Kiri']) await button(p, op).click()
+        await expect(button(p, 'Jalankan')).toBeDisabled()
+        await expect(p.locator('.rr-code button')).toHaveText(['Tambah perintah · Ulangi ×8'])
+        for (const op of ['Maju', 'Kanan', 'Maju', 'Kiri']) await button(p, op).click()
+        await expect(p.locator('.rr-code button')).toHaveText([
+          'Maju',
+          'Kanan',
+          'Maju',
+          'Kiri',
+          '↻ Ulangi ×8',
+        ])
         await button(p, 'Jalankan').click()
         await expect(p.getByRole('heading', { name: /^Level 13 ·/ })).toBeVisible({
           timeout: 30000,
@@ -174,7 +195,7 @@ test('RoboRules fallback and reset', async ({ page: p }) => {
   await button(p, 'Jalankan').press('Enter')
   await expect(p.getByText(/Tambah blok agar/)).toBeVisible()
   await button(p, 'Reset').click()
-  await expect(button(p, '1 · Maju')).toBeVisible()
+  await expect(p.locator('.rr-code [data-command-index="0"]')).toBeVisible()
   await button(p, 'Urungkan').click()
   await expect(button(p, 'Jalankan')).toBeDisabled()
 })
@@ -280,7 +301,7 @@ test('mobile program follows the latest command and keeps Lumi visible', async (
   await button(page, '1').click()
   for (let i = 0; i < 9; i++) await button(page, 'Maju').click()
   await expect(page.locator('.rr-editor legend')).toContainText('· 9')
-  await expect(button(page, '9 · Maju')).toBeInViewport({ ratio: 0.95 })
+  await expect(page.locator('.rr-code [data-command-index="8"]')).toBeInViewport({ ratio: 0.95 })
   await expect(button(page, 'Jalankan')).toBeInViewport({ ratio: 0.95 })
   await expect(page.locator('.aw-canvas canvas')).toHaveAttribute('data-adventure-scene', 'robo')
   await button(page, 'Urungkan').click()
@@ -445,4 +466,59 @@ test('help lowers only linked gates on every switch level', async ({ page }) => 
     },
     { levels, programs },
   )
+})
+
+test('RoboRules direct play never renders the old garden while the arena loads or advances', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(path + '&stage=robo-rules')
+  await button(page, '1').click()
+  await expect(page.locator('.rr-editor')).toBeVisible()
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route(
+    '**/learning-sessions/current',
+    async (route) => {
+      await gate
+      await route.continue()
+    },
+    { times: 1 },
+  )
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  try {
+    await expect(page.getByText('Memuat arena RoboRules…')).toBeVisible()
+    await expect(page.locator('.rr-grid')).toHaveCount(1)
+    await expect(
+      page.locator('.rr-grid .aw-stage img, .rr-grid canvas, .aw-islands'),
+    ).toHaveCount(0)
+  } finally {
+    release()
+  }
+  const canvas = page.locator('.aw-canvas canvas')
+  await expect(canvas).toHaveAttribute('data-adventure-scene', 'robo')
+  await page.evaluate(() => {
+    document.body.dataset.oldRoboView = '0'
+    const observer = new MutationObserver(() => {
+      if (
+        document.querySelector(
+          '.rr-grid [data-adventure-scene="garden"], .rr-grid [data-adventure-scene="map"], .rr-grid .aw-stage img',
+        )
+      )
+        document.body.dataset.oldRoboView = '1'
+    })
+    observer.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['data-adventure-scene'],
+    })
+  })
+  for (let i = 0; i < 9; i++) await button(page, 'Maju').click()
+  await button(page, 'Jalankan').click()
+  await expect(page.getByRole('heading', { name: /^Level 2 ·/ })).toBeVisible({ timeout: 20000 })
+  await expect(canvas).toHaveAttribute('data-adventure-scene', 'robo')
+  await expect(page.locator('body')).toHaveAttribute('data-old-robo-view', '0')
 })

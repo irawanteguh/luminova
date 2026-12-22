@@ -1,5 +1,19 @@
 # Status Luminova Learning Adventure
 
+22 Desember 2026 · Piknik Hewan 3D · Lima ronde pertama berhasil dimainkan dengan seret langsung di Google Chrome macOS pada profil uji Sora. Pilihan keliru dapat diperbaiki dan level 2 terbuka otomatis. Uji sentuh dan ukuran tablet/HP memakai emulasi Chrome. Belum diuji pada perangkat fisik. Kontrak server dan penyimpanan progres tetap sama.
+
+Animals aktif di Preschool dengan Piknik Hewan. Lima ronde per level untuk 20 level dan progres server melalui release animals-1. Jalur uji langsung di /dev/adventure/luna?world=animals&stage=animal-picnic. Tidak ada migrasi baru.
+
+RoboRules memakai layout arena dari URL bermain, termasuk saat data level belum siap. Layar muat arena menggantikan pratinjau pulau pada jalur tersebut. Peta tetap tersedia saat kembali memilih dunia atau permainan.
+
+Editor RoboRules menampilkan Ulangi di akhir urutan yang diulang. Membuat pengulangan otomatis membuka posisi untuk mengisi perintah. Penutup internal tidak ditampilkan dan pengulangan kosong belum bisa dijalankan.
+
+Math Single menyimpan pasangan dan percobaan per soal. Salah dua kali memunculkan petunjuk dan soal setara. Level bisa selesai dengan atau tanpa bintang. Bintang per level membutuhkan satu permainan bersih pada kedua babak. SQLite DEV menambahkan kolom nullable math_state secara aditif. Migrasi MariaDB development 000005 terpasang pada 22 Desember 2026 sebagai batch 4. Metadata MariaDB mengonfirmasi attempts.math_state bertipe TEXT dan menerima NULL.
+
+Sesi anak yang masih sah diperpanjang saat mulai bermain dan saat menerima aktivitas yang diizinkan. Math Battle DEV menyegarkan sesi saat kartu dipilih, paling sering sekali per menit. Batas waktu bermain dan timer ronde tetap berlaku. Uji backend mencakup sesi mendekati kedaluwarsa dan penolakan sesi yang sudah habis.
+
+22 Desember 2026 · Peta Preschool tersedia lokal. Ketiga rilis lama ditolak dengan HTTP 410 dan riwayat tetap terbaca. Regresi peta dan permainan lulus 46 skenario Chrome serta dua uji tambahan untuk sentuhan dan HTTP 410. Satu acuan visual beranda gagal dengan hasil render identik pada kondisi awal.
+
 22 Desember 2026 · [Math Battle](../engine/GAME_TEMPLATE.md) mendukung dua posisi duduk, menu ringkas dan hasil akhir tanpa panel putih. Kamera memperhitungkan tinggi tombol agar Lumi terlihat utuh. Lima skenario Battle dan satu regresi Single lulus di Chrome, termasuk pertandingan 2–1 dengan pemenang yang kalah pada ronde terakhir, pemulihan, main ulang dan seri sintetis dengan gerakan terbatas. Lint dan build lulus. Ukuran HP dan tablet diuji lewat emulasi.
 
 22 Desember 2026 · [Math Battle](../engine/GAME_TEMPLATE.md) tersedia di DEV untuk dua profil berbeda. Uji Chrome sintetis mencakup satu profil, tiga ronde, hasil akhir, main ulang, sentuhan dan 15 soal tanpa WebGL. PHPUnit lulus 46 tes dengan 1.760 asersi. Belum diuji di perangkat fisik atau akun pribadi.

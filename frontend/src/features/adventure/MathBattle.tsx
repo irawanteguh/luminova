@@ -54,6 +54,10 @@ export default function MathBattle({ host, avatar, lang, quiet, frozen, controls
   const [sides, render] = useState([empty(), empty()])
   const latest = useRef(sides)
   const locked = useRef(false)
+  const lastServerContact = useRef(0)
+  const playCsrf = useRef<string | undefined>(undefined)
+  const keepAlive = useRef<Promise<BattleData | null> | null>(null)
+  const touchedCards = useRef(new WeakSet<HTMLButtonElement>())
   const abort = useRef<AbortController | null>(null)
   const { play } = useScene()
   const playing = params.has('play')
@@ -61,6 +65,8 @@ export default function MathBattle({ host, avatar, lang, quiet, frozen, controls
   const facing = playing && params.has('seats') ? params.get('seats') === 'face' : faceToFace
   const t = (id: string, en: string) => (lang === 'en' ? en : id)
   function accept(result: BattleData) {
+    lastServerContact.current = Date.now()
+    playCsrf.current = result.csrf
     const time = result.game?.deadline
     const left = time ? Math.max(0, time - result.now) : 0
     setExpiry(time ? Date.now() + left * 1000 : 0)
@@ -94,7 +100,12 @@ export default function MathBattle({ host, avatar, lang, quiet, frozen, controls
         ? { action, level, rounds, questions, timed, opponent, ...options }
         : { action, id: game?.id, round: game?.round, ...options }
     try {
-      const result = await battleRequest(host, signal, { csrf: data.csrf, body })
+      await keepAlive.current
+      if (signal.aborted) return
+      const result = await battleRequest(host, signal, {
+        csrf: playCsrf.current ?? data.csrf,
+        body,
+      })
       if (signal.aborted) return
       accept(result)
       if (action === 'finish') {
@@ -129,7 +140,7 @@ export default function MathBattle({ host, avatar, lang, quiet, frozen, controls
     const timer = window.setInterval(clock, 200)
     return () => window.clearInterval(timer)
   }, [expiry, game?.status, error])
-  function choose(index: number, id: string) {
+  function choose(index: number, renderedBatch: number, id: string) {
     if (
       frozen ||
       panel ||
@@ -140,9 +151,24 @@ export default function MathBattle({ host, avatar, lang, quiet, frozen, controls
       return
     const side = latest.current[index]!
     const batch = Math.floor(count(side) / 5)
+    if (batch !== renderedBatch) return
     const deck = game.decks[batch]
     const pairs = side.sets[batch] ?? {}
     if (!deck || pairs[id] || Object.values(pairs).includes(id)) return
+    const signal = abort.current?.signal
+    // Refresh the browser session during play without restoring or resetting either board.
+    if (signal && !keepAlive.current && Date.now() - lastServerContact.current >= 60_000) {
+      lastServerContact.current = Date.now()
+      keepAlive.current = battleRequest(host, signal)
+        .then((result) => {
+          if (!signal.aborted) playCsrf.current = result.csrf
+          return result
+        })
+        .catch(() => null)
+        .finally(() => {
+          keepAlive.current = null
+        })
+    }
     const updated = { ...side }
     if (!side.selected || side.selected[0] === id[0]) {
       updated.selected = side.selected === id ? '' : id
@@ -151,8 +177,9 @@ export default function MathBattle({ host, avatar, lang, quiet, frozen, controls
     } else {
       const left = id[0] === 'q' ? id : side.selected,
         right = id[0] === 'a' ? id : side.selected
-      const question = deck.questions.find((c) => c.id === left)!
-      const answer = deck.answers.find((c) => c.id === right)!
+      const question = deck.questions.find((c) => c.id === left)
+      const answer = deck.answers.find((c) => c.id === right)
+      if (!question || !answer) return
       if (fits(question.text.id, answer.text.id)) {
         updated.sets = [...side.sets.slice(0, batch), { ...pairs, [left]: right }]
         updated.selected = ''
@@ -415,15 +442,28 @@ export default function MathBattle({ host, avatar, lang, quiet, frozen, controls
               data-paired={paired}
               aria-pressed={side.selected === id}
               disabled={paired || busy || frozen || !!panel}
-              onPointerDown={(e) => {
-                if (e.pointerType === 'touch') {
-                  e.preventDefault()
-                  choose(index, id)
+              onPointerDown={(event) => {
+                const button = event.currentTarget
+                if (event.pointerType !== 'touch') {
+                  touchedCards.current.delete(button)
+                  return
                 }
+                event.preventDefault()
+                touchedCards.current.add(button)
+                choose(index, batch, id)
               }}
-              onClick={(e) => {
-                if (e.detail === 0 || (e.nativeEvent as PointerEvent).pointerType !== 'touch')
-                  choose(index, id)
+              onClick={(event) => {
+                // Some browsers send a compatibility click after the touch pointer event.
+                const click = event.nativeEvent as PointerEvent & {
+                  sourceCapabilities?: { firesTouchEvents?: boolean }
+                }
+                if (
+                  event.detail === 0 ||
+                  (click.pointerType !== 'touch' &&
+                    !click.sourceCapabilities?.firesTouchEvents &&
+                    !touchedCards.current.has(event.currentTarget))
+                )
+                  choose(index, batch, id)
               }}
             >
               <span>{text[lang]}</span>

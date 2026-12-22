@@ -1,5 +1,5 @@
 {
-  "version": "adventure-11a-preschool",
+  "version": "adventure-11a-animals",
   "groups": [
     {
       "id": "preschool",
@@ -82,7 +82,7 @@
       },
       "accent": "mint",
       "poster": "/adventure/animals.webp",
-      "status": "coming_soon"
+      "status": "available"
     },
     {
       "id": "math-mountain",
@@ -278,6 +278,26 @@
       },
       "prerequisites": [],
       "poster": "/adventure/world-4.webp"
+    },
+    {
+      "id": "animal-picnic",
+      "world": "animals",
+      "version": "animals-1",
+      "status": "preview",
+      "title": {
+        "id": "Piknik Hewan",
+        "en": "Animal Picnic"
+      },
+      "description": {
+        "id": "Cocokkan makanan dengan petunjuk setiap hewan.",
+        "en": "Match food to each animal’s clue."
+      },
+      "accessibility": {
+        "id": "Ketuk atau seret. Bisa dimainkan dengan keyboard dan tanpa suara.",
+        "en": "Tap or drag. Works with a keyboard and without sound."
+      },
+      "prerequisites": [],
+      "poster": "/adventure/animals.webp"
     }
   ]
 }

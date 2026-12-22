@@ -1,0 +1,798 @@
+/* The picnic uses the same typography and controls as Adventure. */
+.ap-grid.aw-grid {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.ap-grid .aw-panel {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  min-width: 0;
+}
+.ap-map {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  gap: clamp(0.65rem, 2vw, 1rem);
+  padding-inline: clamp(0.75rem, 2.5vw, 1.7rem);
+  border: 1px solid #fff9;
+  border-radius: var(--radius-card);
+  color: var(--color-midnight);
+  overflow: clip;
+  justify-items: center;
+  background: linear-gradient(155deg, #e1faed, #fff3d7);
+  padding-block: clamp(1rem, 3vw, 2.25rem);
+}
+.ap-map h2,
+.ap-hud h2,
+.ap-phase h3 {
+  font-family: var(--font-display);
+  margin: 0;
+}
+.ap-phase {
+  width: min(100%, 36rem);
+  padding: 0.75rem;
+  background: #ffffffc9;
+  border-radius: var(--radius-card);
+  text-align: center;
+}
+.ap-levels,
+.ap-progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ap-levels button,
+.ap-bowl,
+.ap-plate {
+  font: inherit;
+  font-weight: 800;
+  color: inherit;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+.ap-levels button {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  min-width: 3rem;
+  margin-top: 0.55rem;
+  padding: 0.35rem;
+  background: #ede3ff;
+  border-radius: 1rem;
+}
+.ap-levels button[aria-current='step'] {
+  background: #ffe493;
+  border-color: #845423;
+}
+.ap-levels button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+/* Keep the adventure controls reachable, above the picnic rather than in the scene. */
+.aw-playing:has(.ap-game) .aw-shell {
+  width: 100%;
+  padding: 0;
+  position: relative;
+  --ap-edge: clamp(0.45rem, 1.65vmin, 1.35rem);
+  --ap-key: clamp(2.75rem, 6.25vmin, 4.25rem);
+  --ap-wood:
+    repeating-linear-gradient(175deg, #ffc57900 0 8px, #9053280c 9px 10px),
+    linear-gradient(#ffda99, #ebad68 65%, #d58b4c);
+  --ap-lip: inset 0 3px 0 #ffebbd, inset 0 -3px 0 #d78a4b, 0 4px 0 #98552c, 0 8px 12px #69391442;
+}
+.aw-playing:has(.ap-game) .aw-heading,
+.aw-playing:has(.ap-game) .aw-chip :is(img, span:first-of-type) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  margin: 0;
+}
+.aw-playing:has(.ap-game) .aw-hud {
+  position: absolute;
+  inset: var(--ap-edge) var(--ap-edge) auto auto;
+  z-index: 3;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: end;
+  gap: 0.55rem;
+}
+.aw-playing:has(.ap-game) .aw-chip span:not(:first-of-type) {
+  padding: 0.18em 0.5em;
+  background: #fff6df;
+  border-radius: 1em;
+}
+.aw-playing:has(.ap-game) .aw-hud nav,
+.ap-tools,
+.ap-sign {
+  display: flex;
+  align-items: center;
+  background: var(--ap-wood);
+  border: 2px solid #99562e;
+  padding: clamp(0.25rem, 0.67vmin, 0.5rem);
+  box-shadow: var(--ap-lip);
+  border-radius: clamp(1rem, 2.55vmin, 1.75rem);
+  gap: clamp(0.24rem, 0.72vw, 0.75rem);
+  flex-wrap: nowrap;
+}
+.aw-playing:has(.ap-game) .aw-hud .lv-btn,
+.ap-tools .lv-btn {
+  --button-height: var(--ap-key);
+  color: #81441f;
+  background: linear-gradient(#fffcde, #ffda9c);
+  border: 2px solid #a45e37;
+  border-radius: 30%;
+  box-shadow:
+    inset 0 2px #fff9e5,
+    0 2px 0 #8f4c25;
+}
+.ap-tools .lv-btn,
+.aw-playing:has(.ap-game) .aw-hud .lv-btn[aria-pressed='true'] {
+  color: white;
+  background: linear-gradient(#68cfff, #2986d8);
+  border-color: #245d91;
+  box-shadow:
+    inset 0 2px #bcf0ff,
+    0 2px 0 #265c88;
+}
+.ap-grid:has(.ap-game) .aw-panel {
+  border-radius: 0;
+  backdrop-filter: none;
+  margin: 0;
+  overflow: visible;
+}
+.ap-game {
+  width: 100%;
+  height: 100dvh;
+  min-height: 20rem;
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+  background: linear-gradient(#77caf1, #defaff 48%, #badf72 49%, #96cc56);
+  font-family: var(--font-display);
+  color: #603220;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+.ap-scenery {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.ap-scenery:not([data-state='ready']) {
+  visibility: hidden;
+}
+.ap-hud {
+  position: absolute;
+  inset: var(--ap-edge) var(--ap-edge) auto;
+  z-index: 2;
+  pointer-events: none;
+}
+.ap-tools {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+}
+.ap-progress {
+  background: linear-gradient(#99542c, #ba733e);
+  color: #723d21;
+  box-shadow:
+    inset 0 3px 5px #622d1d77,
+    0 2px #ffe9a1;
+  padding: 0.62vmin 0.7vw;
+  border-radius: 1.35vmin;
+  gap: 0.32vw;
+  flex-wrap: nowrap;
+}
+.ap-progress svg {
+  width: clamp(1.1rem, 3.55vmin, 2.65rem);
+  height: auto;
+  fill: currentColor;
+  stroke-width: 1.25;
+  filter: drop-shadow(0 1px 0 #ffd39077);
+}
+.ap-progress [data-done='true'] {
+  color: #ffef93;
+  fill: #ffcf22;
+  filter: drop-shadow(0 2px 2px #75300b);
+}
+.ap-progress [data-current='true'] {
+  color: #ffe29a;
+  fill: none;
+  stroke-width: 2;
+}
+.ap-grid .ap-sign {
+  margin: 0 auto;
+  width: max-content;
+  position: relative;
+  flex-direction: column;
+  font-size: clamp(1.42rem, min(4.98dvh, 3.45vw), 4.3rem);
+  padding: 0.17em 0.68em 0.35em;
+  border-radius: 17% 17% 14% 14% / 44% 44% 32% 32%;
+}
+.ap-title {
+  display: block;
+  white-space: pre;
+  line-height: 1.07;
+  color: #ffcf49;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  text-shadow:
+    0 0.055em #763e23,
+    0 0.1em 0.04em #8c472f73;
+  -webkit-text-stroke: 0.084em #7b4129;
+  paint-order: stroke fill;
+  text-transform: uppercase;
+}
+.ap-title span:nth-child(4n + 1) {
+  color: #87ddff;
+}
+.ap-title span:nth-child(4n + 2) {
+  color: #ff91a4;
+}
+.ap-title span:nth-child(4n + 3) {
+  color: #b3e664;
+}
+.ap-round {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 72%);
+  min-width: 64%;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 0.493em;
+  color: #65321a;
+  background: linear-gradient(#fff5de, #ffdd9b);
+  border: 2px solid #aa653a;
+  padding: 0.12em 0.7em 0.17em;
+  border-radius: 1.2em;
+  box-shadow: 0 3px #a45b30;
+  font-weight: 650;
+}
+.ap-message {
+  position: absolute;
+  left: 25%;
+  top: 49%;
+  transform: translate(-50%, -50%) rotate(-3deg);
+  display: flex;
+  align-items: center;
+  gap: 0.42em;
+  z-index: 1;
+  font-size: clamp(1.04rem, min(2.05vw, 3.36dvh), 2.33rem);
+  font-weight: 600;
+  width: max-content;
+  max-width: min(22%, 13em);
+  padding: 0.5em 0.75em;
+  margin: 0;
+  border: 2px solid #fff;
+  border-radius: 1em;
+  line-height: 1.18;
+  background: #fffdf2f5;
+  box-shadow:
+    0 0.14em 0 #edc68d,
+    0 0.25em 0.69em #2b5b4330;
+  text-align: center;
+  pointer-events: none;
+}
+.ap-message svg {
+  width: 1.18em;
+  height: 1.18em;
+  flex: none;
+  stroke: #a4561c;
+  fill: #ffd067;
+  transform: rotate(-28deg);
+}
+.ap-message[data-feedback='fed'] {
+  color: #225c27;
+  background: #ecffd7;
+}
+.ap-message[data-feedback='retry'] {
+  color: #813219;
+  background: #fff0d6;
+}
+.ap-table-top,
+.ap-tray {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(#f9c582 0 31%, #cd8953 32% 33%);
+  border-radius: 1.25rem;
+  box-shadow: 0 0.46rem #af693c;
+  pointer-events: none;
+}
+.ap-table-top {
+  top: 60.8%;
+  height: 10.3%;
+  width: min(83%, 125dvh);
+}
+.ap-game[data-count='1'] .ap-table-top {
+  width: min(49%, 65dvh);
+}
+.ap-table {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: min(81%, 120dvh);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+}
+.ap-seat {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+.ap-pet {
+  position: absolute;
+  bottom: 38.5%;
+  height: 35.5%;
+  width: 94%;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  pointer-events: none;
+}
+.ap-table[data-count='1'] .ap-pet {
+  width: min(78%, 50dvh);
+  height: 45%;
+}
+.ap-table[data-count='1'] .ap-pet:has(+ [data-animal='rabbit']) {
+  height: 46%;
+}
+.ap-animal-art {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ap-thought {
+  position: absolute;
+  top: 11.8%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(60%, 19dvh);
+  height: 12.4%;
+  background: #fffefb;
+  border-radius: 55% 48% 52% 45%;
+  box-shadow:
+    inset 0 -0.55vmin 0.48vmin #cbe6f5,
+    0 0.38vmin 0.65vmin #24699630;
+  pointer-events: none;
+  isolation: isolate;
+}
+.ap-thought:before,
+.ap-thought:after {
+  content: '';
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  z-index: -1;
+}
+.ap-thought:before {
+  height: 87%;
+  width: 59%;
+  top: -11%;
+  left: 19%;
+  box-shadow:
+    3.3vmin 0.55vmin white,
+    -2.3vmin 1.45vmin white;
+}
+.ap-thought:after {
+  width: 11%;
+  aspect-ratio: 1;
+  bottom: -14%;
+  right: 19%;
+  box-shadow: 0.86vmin 1.78vmin 0 -0.28vmin #fff;
+}
+.ap-thought .ap-food-art {
+  height: 89%;
+  width: 75%;
+  filter: drop-shadow(0 0.26vmin 0.13vmin #6b4a362e);
+}
+.ap-shadow-clue {
+  width: 25%;
+  opacity: 0.85;
+  filter: brightness(0.24) saturate(0.3);
+}
+.ap-table[data-count='1'] .ap-thought {
+  left: calc(50% + min(21.5vw, 29dvh));
+  top: 26%;
+  height: 17%;
+  width: min(26%, 24dvh);
+}
+.ap-table[data-count='1'] .ap-thought:after {
+  left: 5%;
+  bottom: -6%;
+  box-shadow: -1.9vmin 2.57vmin 0 -0.5vmin white;
+}
+.ap-bowl {
+  position: absolute;
+  top: 56.5%;
+  height: 16%;
+  width: min(78%, 23dvh);
+  padding: 0;
+  background:
+    radial-gradient(ellipse at 50% 15%, #995b36 0 36%, #ffda95 37% 43%, transparent 44%), #da9256;
+  border-radius: 46% 46% 50% 50% / 30% 30% 74% 74%;
+  box-shadow: 0 0.32em #a96039;
+  touch-action: manipulation;
+}
+.ap-table[data-count='1'] .ap-bowl {
+  width: min(74%, 29dvh);
+}
+.ap-bowl:disabled,
+.ap-plate:disabled {
+  cursor: default;
+}
+.ap-seat[data-fed='true'] .ap-thought {
+  visibility: hidden;
+}
+.ap-bowl .ap-food-art {
+  width: 75%;
+  height: 77%;
+  position: absolute;
+  top: -16%;
+  left: 12.5%;
+}
+.ap-check {
+  width: clamp(1.5rem, 4.7vmin, 4rem);
+  height: auto;
+  position: absolute;
+  right: 0;
+  top: 3%;
+  background: #42872d;
+  border: 2px solid white;
+  border-radius: 50%;
+  color: white;
+  stroke-width: 3;
+  padding: 0.12em;
+}
+.ap-plates {
+  position: absolute;
+  bottom: 1.75%;
+  height: 24%;
+  width: min(88%, 161dvh);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+.ap-tray {
+  width: 108%;
+  height: 86%;
+  bottom: 0;
+  background: #ffdda1;
+  border: 0.54rem solid #d28945;
+}
+.ap-plate {
+  position: relative;
+  background: none;
+  padding: 0;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 30%;
+}
+.ap-saucer {
+  position: absolute;
+  top: 0;
+  width: 94%;
+  height: 81%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 50% 34% at 50% 66%,
+    #ffd385 0 71%,
+    #fff1cf 75%,
+    #ee9147 92%,
+    transparent 95%
+  );
+}
+.ap-saucer svg {
+  width: 81%;
+  height: 90%;
+}
+.ap-plate[data-lifted='true'] svg {
+  visibility: hidden;
+}
+.ap-plate strong {
+  --tag: #cf5822;
+  position: relative;
+  font-size: clamp(0.88rem, min(2.22vw, 3.33dvh), 2.36rem);
+  line-height: 1.08;
+  font-weight: 650;
+  text-transform: uppercase;
+  padding: 0.16em 0.62em 0.2em;
+  white-space: normal;
+  max-width: 100%;
+  border-radius: 0.57em;
+  color: #fff;
+  background: linear-gradient(#ffffff45, transparent), var(--tag);
+  border: 2px solid #6e311d6b;
+  box-shadow:
+    inset 0 2px #fffd,
+    0 0.13em 0 #753a1d,
+    0 0.23em 0.31em #451e1d4d;
+  -webkit-text-stroke: 0.09em #5f311e;
+  paint-order: stroke fill;
+  text-shadow: 0 2px #5f311e;
+  pointer-events: none;
+}
+.ap-plate:is([data-food='fish'], [data-food='biscuit']) strong {
+  --tag: #1979b7;
+}
+.ap-plate:is([data-food='banana'], [data-food='pear']) strong {
+  --tag: #d9810d;
+}
+.ap-plate:is([data-food='cheese'], [data-food='radish'], [data-food='apple']) strong {
+  --tag: #d84468;
+}
+.ap-plate:is([data-food='nut'], [data-food='leaf']) strong {
+  --tag: #408947;
+}
+.ap-plate:is([data-food='seed'], [data-food='stone']) strong {
+  --tag: #7752ac;
+}
+.ap-game:not([data-count='1']) .ap-plate strong,
+.ap-plate[data-food='biscuit'] strong {
+  font-size: clamp(0.73rem, min(1.54vw, 2.59dvh), 1.84rem);
+}
+.ap-game:not([data-count='1']) .ap-plate[data-food='biscuit'] strong {
+  font-size: clamp(0.68rem, min(1.18vw, 2dvh), 1.4rem);
+}
+.ap-plate[data-lifted='true'] strong {
+  opacity: 0.58;
+}
+.ap-game[data-dragging='true'] .ap-message {
+  visibility: hidden;
+}
+.ap-game[data-dragging='true'] .ap-plate {
+  cursor: grabbing;
+}
+.ap-plate[aria-pressed='true'],
+.ap-bowl:is([aria-pressed='true'], [data-over='true']) {
+  outline: clamp(3px, 0.54vmin, 6px) solid #fff8b3;
+  outline-offset: -0.2em;
+  box-shadow: 0 0 1.2em #ffcc36;
+}
+.ap-game :is(.ap-plate, .ap-bowl):focus-visible {
+  outline: 4px solid #40288f;
+  outline-offset: 0;
+}
+.ap-ghost {
+  position: fixed;
+  width: clamp(4rem, 13vmin, 10rem);
+  z-index: 4;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.ap-game:has(.ap-scenery[data-state='ready'] canvas[data-picnic])
+  :is(.ap-saucer, .ap-bowl, .ap-table-top, .ap-tray) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.ap-game:has(.ap-scenery[data-state='ready'] canvas[data-picnic])
+  :is(.ap-pet, .ap-saucer svg, .ap-bowl .ap-food-art, .ap-ghost) {
+  visibility: hidden;
+}
+.ap-game:not([data-count='1']) .ap-message {
+  left: 50%;
+  transform: translate(-50%, -50%);
+  top: 71%;
+  padding: 0.25em 0.72em;
+  max-width: 95%;
+  font-size: clamp(0.92rem, min(1.6vw, 2.53dvh), 1.65rem);
+}
+.ap-game:not([data-count='1']) .ap-thought {
+  top: 15.9%;
+  height: 10.9%;
+  width: min(58%, 16dvh);
+}
+.ap-game:not([data-count='1']) .ap-pet {
+  height: 32%;
+}
+.aw[data-contrast='true'] .ap-plate strong {
+  background: #241c3b;
+  color: white;
+}
+@media (max-aspect-ratio: 6/5) {
+  .ap-table {
+    width: 94%;
+  }
+  .ap-table-top {
+    width: 96%;
+  }
+  .ap-game[data-count='1'] .ap-table-top {
+    width: 67%;
+  }
+  .ap-table[data-count='1'] .ap-pet {
+    width: 55vw;
+    height: 40%;
+  }
+  .ap-table[data-count='1'] .ap-thought {
+    left: 75%;
+    width: 22vw;
+    height: 14vw;
+    top: 21%;
+  }
+  .ap-table[data-count='1'] .ap-bowl {
+    width: min(35vw, 25dvh);
+  }
+  .ap-message,
+  .ap-game:not([data-count='1']) .ap-message {
+    left: 50%;
+    top: 71%;
+    max-width: 91%;
+    transform: translate(-50%, -50%);
+    padding: 0.32em 0.65em;
+    font-size: clamp(0.94rem, 2.78vw, 1.56rem);
+  }
+  .ap-plates {
+    width: 92%;
+    height: 22%;
+  }
+  .ap-saucer {
+    height: 76%;
+    top: 6%;
+  }
+  .ap-progress svg {
+    width: 2.78vw;
+  }
+  .ap-plate strong,
+  .ap-plate[data-food='biscuit'] strong {
+    font-size: clamp(0.72rem, 2vw, 1.4rem);
+    padding: 0.23em 0.4em;
+    white-space: normal;
+  }
+  .ap-game:not([data-count='1']) .ap-plate strong {
+    font-size: 1.74vw;
+  }
+  .ap-grid .ap-sign {
+    font-size: 3.16vw;
+  }
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  .ap-grid .ap-sign {
+    margin-top: 3.75rem;
+    font-size: clamp(1.44rem, 6.28vw, 2rem);
+  }
+  .ap-progress svg {
+    width: min(4.32vw, calc((100vw - 15.5rem) / 5));
+  }
+  .ap-table[data-count='1'] .ap-pet,
+  .ap-table[data-count='1'] .ap-pet:has(+ [data-animal='rabbit']) {
+    height: min(36%, calc(58dvh - 8.7rem));
+    width: 69vw;
+  }
+  .ap-table[data-count='1'] .ap-thought {
+    top: max(22%, 8.85rem);
+    left: 72%;
+    height: 16vw;
+    width: 24vw;
+  }
+  .ap-table[data-count='1'] .ap-bowl {
+    width: 37vw;
+  }
+  .ap-table .ap-bowl {
+    top: 53%;
+    height: 13%;
+  }
+  .ap-table[data-count='1'] .ap-bowl {
+    top: 54%;
+    height: 13%;
+  }
+  .ap-table-top,
+  .ap-game[data-count='1'] .ap-table-top {
+    top: 57%;
+    height: 7%;
+    width: 98%;
+  }
+  .ap-pet {
+    bottom: 41%;
+  }
+  .ap-game:not([data-count='1']) .ap-thought {
+    top: 26%;
+    width: 78%;
+    height: 16vw;
+  }
+  .ap-game:not([data-count='1']) .ap-pet {
+    height: min(24%, 41vw);
+    bottom: 41%;
+  }
+  .ap-game:not([data-count='1']) .ap-message,
+  .ap-message {
+    top: 65%;
+    font-size: clamp(0.86rem, 3.58vw, 1.14rem);
+  }
+  .ap-plates {
+    height: 30%;
+    bottom: 1.5%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+  .ap-game[data-count='1'] .ap-plates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ap-plate strong,
+  .ap-game:not([data-count='1']) .ap-plate strong,
+  .ap-plate[data-food='biscuit'] strong,
+  .ap-game:not([data-count='1']) .ap-plate[data-food='biscuit'] strong {
+    font-size: clamp(0.68rem, 3.03vw, 1rem);
+    padding: 0.18em 0.43em;
+    white-space: normal;
+    line-height: 1;
+  }
+  .ap-saucer {
+    top: 0;
+    height: 76%;
+  }
+  .ap-tray {
+    height: 96%;
+    width: 105%;
+  }
+  .ap-game:not([data-count='1']) .ap-thought:before {
+    box-shadow:
+      1.5vmin 0.55vmin white,
+      -1.5vmin 1.45vmin white;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .aw-playing:has(.ap-game) .aw-shell {
+    --ap-edge: 0.32rem;
+    --ap-key: 2.75rem;
+  }
+  .ap-grid .ap-sign {
+    font-size: min(3.52vw, 5.34dvh);
+  }
+  .ap-progress svg {
+    width: 2.84vw;
+  }
+  .ap-progress {
+    gap: 0.28vw;
+  }
+  .ap-game:not([data-count='1']) .ap-message {
+    font-size: clamp(0.75rem, 1.92vw, 1rem);
+  }
+  .ap-plate strong {
+    font-size: 3.2dvh;
+  }
+  .ap-bowl {
+    min-height: 44px;
+  }
+  .ap-plate[data-food='biscuit'] strong {
+    font-size: clamp(0.69rem, 2.45dvh, 0.97rem);
+  }
+}
+@media (max-width: 720px) and (orientation: landscape) {
+  .ap-progress {
+    gap: 0.1rem;
+    padding: 0.2rem;
+  }
+  .ap-progress svg {
+    width: 2.2vw;
+  }
+}

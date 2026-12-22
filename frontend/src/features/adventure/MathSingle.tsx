@@ -27,6 +27,30 @@ type Props = {
   onReaction: (reaction: MathReaction) => void
 }
 
+function lessonHint(level: number, en: boolean) {
+  if (level === 3)
+    return en ? 'Count the tens, then add the ones.' : 'Hitung puluhan, lalu tambahkan satuan.'
+  if (level === 14 || level === 15)
+    return en
+      ? 'Compare two neighbors to find the pattern.'
+      : 'Bandingkan dua angka berdekatan untuk menemukan polanya.'
+  if (level >= 7 && level <= 9)
+    return en
+      ? 'Draw equal groups and count them.'
+      : 'Gambar kelompok sama banyak, lalu hitung semuanya.'
+  if (level >= 10 && level <= 12)
+    return en
+      ? 'Split the total into equal groups.'
+      : 'Bagi jumlahnya menjadi kelompok sama banyak.'
+  if (level >= 13 && level <= 18 && level !== 16)
+    return en ? 'Multiply or divide first.' : 'Kerjakan perkalian atau pembagian dulu.'
+  if (level >= 19)
+    return en ? 'Find the value before comparing.' : 'Hitung nilainya dulu, lalu bandingkan.'
+  return en
+    ? 'Try counting forward or backward on a number line.'
+    : 'Coba hitung maju atau mundur pada garis bilangan.'
+}
+
 export default function MathSingle({
   child,
   demo,
@@ -46,6 +70,7 @@ export default function MathSingle({
   const [error, fail] = useState(false)
   const [throttled, setThrottled] = useState(false)
   const [selected, select] = useState('')
+  const [stars, setStars] = useState<number[]>([])
   const [pairs, match] = useState<Record<string, string>>({})
   const [pending, queue] = useState<[string, string][]>([])
   const checking = pending[0]
@@ -68,6 +93,8 @@ export default function MathSingle({
       .then((data) => {
         if (!active) return
         save(data.mathRounds)
+        setStars(data.mathStars ?? [])
+        match(data.challenge?.matched ?? {})
         if (data.id) setRow(data as Snapshot)
       })
       .catch(() => {
@@ -123,7 +150,10 @@ export default function MathSingle({
     try {
       const next = await operation()
       if (alive.current) {
-        if (next.stageVersion === release) save(next.best)
+        if (next.stageVersion === release) {
+          save(next.best)
+          setStars(next.mathStars ?? [])
+        }
         apply(next)
       }
     } catch {
@@ -164,6 +194,7 @@ export default function MathSingle({
           return
         }
         if (won || row?.id !== next.id) reset()
+        match(next.challenge?.matched ?? {})
         setRow(next)
         route({ ...base, play: 'visual' })
       },
@@ -216,7 +247,7 @@ export default function MathSingle({
         match(proposed)
         win(next)
         show('correct')
-        play(q?.round === 2 ? 'reward' : 'correct')
+        play(next.mathStars?.some((level) => !stars.includes(level)) ? 'reward' : 'correct')
       } else if (next.outcome === 'matched') {
         setRow(next)
         match(proposed)
@@ -224,6 +255,13 @@ export default function MathSingle({
           show('matched')
           play('correct')
         }
+      } else if (next.outcome === 'replaced') {
+        setRow(next)
+        match(next.challenge?.matched ?? {})
+        queue([])
+        select('')
+        show('retry')
+        play('encourage')
       } else if (next.outcome === 'retry') {
         setRow(next)
         if (!movedOn) {
@@ -293,7 +331,13 @@ export default function MathSingle({
             )}
           </p>
         )}
-        <MathSingleMap lang={lang} rounds={rounds} busy={busy || frozen} start={start} />
+        <MathSingleMap
+          lang={lang}
+          rounds={rounds}
+          stars={stars}
+          busy={busy || frozen}
+          start={start}
+        />
       </>
     )
   if (!row || !q?.questions || !q.answers) return null
@@ -395,6 +439,11 @@ export default function MathSingle({
             ? t('Mencocokkan…', 'Checking…')
             : message}
       </div>
+      {q.replacementHint && (
+        <p className="ms-message" role="status">
+          {t('Ada soal pengganti. ', 'Here is a new question. ') + lessonHint(number, en)}
+        </p>
+      )}
       <div className="ms-anchor" aria-hidden="true" />
       <div className="ms-table">
         {deck(q.questions, 'left')}

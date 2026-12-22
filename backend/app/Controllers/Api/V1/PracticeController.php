@@ -48,6 +48,10 @@ final class PracticeController extends BaseController
                 $db->query('ALTER TABLE learning_sessions ADD COLUMN started_at INTEGER');
                 $db->query('UPDATE learning_sessions SET started_at=touched WHERE started_at IS NULL');
             }
+            if (!$db->fieldExists('math_state','attempts')) {
+                require_once APPPATH.'Database/Migrations/2026-12-22-000005_AddMathSingleAttemptState.php';
+                (new \App\Database\Migrations\AddMathSingleAttemptState(Database::forge($db)))->up();
+            }
             $child = $this->practiceChild($db, $profile, $persistent);
             $result = (new Engine($db,$child,time()))->run($action,$id,$input,
                 $this->request->getHeaderLine('Idempotency-Key'), $this->request->getHeaderLine('If-Match'));

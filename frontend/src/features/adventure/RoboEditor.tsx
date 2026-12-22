@@ -41,7 +41,6 @@ export function RoboEditor({
     G: t('G hijau', 'G green'),
     S: t('di tombol', 'on button'),
     C: t('peti di depan', 'crate ahead'),
-    end: t('Selesai', 'End'),
   }
   const repeat = t('Ulangi', 'Repeat'),
     test = t('Jika', 'If')
@@ -59,13 +58,12 @@ export function RoboEditor({
   }
   function add(op: string) {
     const items =
-      op === 'REPEAT'
-        ? ['x' + times, 'M', 'end']
-        : op.includes(':')
-          ? [...op.split(':'), 'end']
-          : [op]
+      op === 'REPEAT' ? ['x' + times, 'end'] : op.includes(':') ? [...op.split(':'), 'end'] : [op]
     const i = cursor < 0 ? p.length : cursor
-    commit([...p.slice(0, i), ...items, ...p.slice(i)], cursor < 0 ? -1 : i + items.length)
+    commit(
+      [...p.slice(0, i), ...items, ...p.slice(i)],
+      op === 'REPEAT' ? i + 1 : cursor < 0 ? -1 : i + items.length,
+    )
   }
   function move(from: number, to: number) {
     if (!Number.isInteger(from) || from < 0 || !p[from] || p[from] === 'end') return
@@ -77,8 +75,13 @@ export function RoboEditor({
     next.splice(at, 0, ...items)
     commit(next, at)
   }
-  const op = p[cursor],
-    end = op ? after(p, cursor) : 0
+  const loopStart =
+    p[cursor] === 'end'
+      ? p.findIndex((command, i) => command.startsWith('x') && after(p, i) === cursor + 1)
+      : -1
+  const editIndex = loopStart >= 0 ? loopStart : cursor
+  const op = p[editIndex],
+    end = op ? after(p, editIndex) : 0
   const options = [...new Set(arena.allowed.flatMap((x) => (x === 'REPEAT' ? [] : x.split(':'))))]
   const code = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -86,13 +89,13 @@ export function RoboEditor({
   }, [p, cursor])
   useEffect(() => {
     const box = code.current,
-      element = box?.children[active]
+      element = box?.querySelector('[data-command-index="' + active + '"]')
     if (box && element instanceof HTMLElement) {
       const top = element.getBoundingClientRect().top - box.getBoundingClientRect().top
       if (top < 0 || top + element.offsetHeight > box.clientHeight) box.scrollTop += top
     }
   }, [active])
-  let depth = 0
+  const opened: number[] = []
   return (
     <fieldset disabled={locked} className="rr-editor">
       <legend>
@@ -108,7 +111,7 @@ export function RoboEditor({
         {arena.allowed.map((x) => (
           <Button
             key={x}
-            disabled={blocks + (x === 'REPEAT' || x.includes(':') ? 2 : 1) > arena.maxBlocks}
+            disabled={blocks + (x.includes(':') ? 2 : 1) > arena.maxBlocks}
             onClick={() => add(x)}
           >
             {x === 'REPEAT' ? repeat : name(x)}
@@ -125,7 +128,21 @@ export function RoboEditor({
         )}
       </div>
       {arena.allowed.some((x) => x.includes(':') || x === 'REPEAT') && (
-        <p>{t('Pilih Selesai untuk mengisi blok.', 'Select End to add inside a block.')}</p>
+        <p>
+          {cursor >= 0 && p[cursor] === 'end'
+            ? t(
+                'Perintah baru masuk ke blok yang dipilih.',
+                'New commands go inside the selected block.',
+              )
+            : t(
+                arena.allowed.includes('REPEAT')
+                  ? 'Ketuk Ulangi untuk menambahkan perintah di dalamnya.'
+                  : 'Ketuk Akhir Jika untuk menambah perintah di dalamnya.',
+                arena.allowed.includes('REPEAT')
+                  ? 'Tap Repeat to add commands inside it.'
+                  : 'Tap End If to add commands inside it.',
+              )}
+        </p>
       )}
       <div
         ref={code}
@@ -138,18 +155,35 @@ export function RoboEditor({
       >
         {!p.length && <span>{t('Ketuk tombol perintah di atas.', 'Tap a command above.')}</span>}
         {p.map((x, i) => {
-          if (x === 'end') depth--
-          const indent = depth
-          if (control(x)) depth++
+          if (control(x)) {
+            opened.push(i)
+            if (x.startsWith('x')) return null
+          }
+          const start = x === 'end' ? opened.pop() : undefined
+          const loop = start !== undefined && p[start]?.startsWith('x') ? p[start] : undefined
+          const indent = opened.length - Number(control(x))
+          const emptyLoop = loop && start === i - 1
           return (
             <button
               type="button"
               key={i}
-              data-active={active === i}
+              data-command-index={i}
+              data-active={active === i || (!!loop && active === start)}
+              data-repeat={!!loop}
+              aria-label={
+                !loop
+                  ? t('Blok ', 'Block ') +
+                    (i + 1) +
+                    ' · ' +
+                    (x === 'end' ? t('Akhir Jika', 'End If') : name(x))
+                  : undefined
+              }
               aria-pressed={cursor === i}
               style={{ marginInlineStart: indent * 5 }}
-              draggable={!locked && x !== 'end'}
-              onDragStart={(e) => e.dataTransfer.setData('application/x-robo', String(i))}
+              draggable={!locked && (x !== 'end' || !!loop)}
+              onDragStart={(e) =>
+                e.dataTransfer.setData('application/x-robo', String(loop ? start : i))
+              }
               onDrop={(e) => {
                 e.stopPropagation()
                 e.preventDefault()
@@ -157,7 +191,13 @@ export function RoboEditor({
               }}
               onClick={() => select(cursor === i ? -1 : i)}
             >
-              {i + 1} · {name(x)}
+              {loop
+                ? emptyLoop
+                  ? t('Tambah perintah · ', 'Add a command · ') + name(loop)
+                  : '↻ ' + name(loop)
+                : x === 'end'
+                  ? t('Akhir Jika', 'End If')
+                  : name(x)}
             </button>
           )
         })}
@@ -174,7 +214,11 @@ export function RoboEditor({
             {t('Urungkan', 'Undo')}
           </Button>
         )}
-        {op && <Button onClick={() => select(-1)}>{t('Ke akhir', 'Append')}</Button>}
+        {op && (
+          <Button onClick={() => select(-1)}>
+            {t('Tambah di luar blok', 'Add outside the block')}
+          </Button>
+        )}
         {op && op !== 'end' && (
           <>
             <select
@@ -182,7 +226,7 @@ export function RoboEditor({
               value={op}
               onChange={(e) =>
                 commit(
-                  p.map((x, i) => (i === cursor ? e.target.value : x)),
+                  p.map((x, i) => (i === editIndex ? e.target.value : x)),
                   cursor,
                 )
               }
@@ -196,13 +240,13 @@ export function RoboEditor({
                 </option>
               ))}
             </select>
-            <Button disabled={!cursor} onClick={() => move(cursor, cursor - 1)}>
+            <Button disabled={!editIndex} onClick={() => move(editIndex, editIndex - 1)}>
               ←
             </Button>
-            <Button disabled={end === p.length} onClick={() => move(cursor, end + 1)}>
+            <Button disabled={end === p.length} onClick={() => move(editIndex, end + 1)}>
               →
             </Button>
-            <Button onClick={() => commit([...p.slice(0, cursor), ...p.slice(end)])}>
+            <Button onClick={() => commit([...p.slice(0, editIndex), ...p.slice(end)])}>
               {t('Hapus', 'Delete')}
             </Button>
           </>

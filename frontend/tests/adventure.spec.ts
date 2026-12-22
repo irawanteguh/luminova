@@ -417,26 +417,22 @@ for (const [width, height] of [
       'Alphabet Forest',
       'Animals',
     ])
-    await expect(cards.locator('small')).toHaveText([
-      'Terkunci',
-      'Terkunci',
-      'Terkunci',
-      'Segera hadir',
-    ])
+    await expect(cards.locator('small')).toHaveText(['Terkunci', 'Terkunci', 'Terkunci'])
     await expect(canvas).toHaveAttribute('data-destination', 'color-kingdom')
     await cards.first().focus()
     for (const [i, id] of data.groups[0]!.members.entries()) {
       if (i) await page.keyboard.press('ArrowRight')
       await expect(cards.nth(i)).toBeFocused()
-      await expect(cards.nth(i)).toBeDisabled()
+      if (id === 'animals') await expect(cards.nth(i)).toBeEnabled()
+      else await expect(cards.nth(i)).toBeDisabled()
       await expect(cards.nth(i)).toHaveAttribute('aria-current', 'true')
       await expect(canvas).toHaveAttribute('data-destination', id)
       await expect(canvas).toHaveAttribute('data-lift', '0')
-      await page.keyboard.press('Enter')
+      if (id !== 'animals') await page.keyboard.press('Enter')
       await expect(page).toHaveURL(/\?group=preschool$/)
       if (i === 1 || i === 3) await page.screenshot({ path: info.outputPath(id + '.png') })
     }
-    await expect(page.locator('.aw-enter')).toBeDisabled()
+    await expect(page.locator('.aw-enter')).toBeEnabled()
     await expect(page.locator('.aw-island img')).toHaveCount(4)
     expect(
       await cards
@@ -451,7 +447,7 @@ for (const [width, height] of [
     await page.getByRole('button', { name: 'Pengaturan' }).click()
     await page.getByRole('button', { name: 'English' }).click()
     await page.keyboard.press('Escape')
-    await expect(cards.locator('small')).toHaveText(['Locked', 'Locked', 'Locked', 'Coming soon'])
+    await expect(cards.locator('small')).toHaveText(['Locked', 'Locked', 'Locked'])
     await page.getByRole('button', { name: 'Back to main map' }).click()
     await expect(cards.first()).toBeFocused()
     await expect(canvas).toHaveAttribute('data-destination', 'preschool')
@@ -519,7 +515,6 @@ test('Preschool lets Lumi jump to Animals and back without starting a game', asy
       await expect(canvas).toHaveAttribute('data-lift', '0')
     }
     expect(await jumped).toBe(true)
-    await page.touchscreen.tap(195, 390)
     await expect(page).toHaveURL(/\?group=preschool$/)
     await page.getByRole('button', { name: 'Kembali ke peta utama' }).tap()
     await expect(canvas).toHaveAttribute('data-destination', 'preschool')

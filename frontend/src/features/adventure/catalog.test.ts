@@ -37,7 +37,7 @@ test('stage version changes through withdrawal and cannot be previewed elsewhere
   ).toThrow('manifest')
 })
 
-test('Preschool is a category and its islands cannot be opened as games', () => {
+test('Preschool is a category and Animals is its only active game', () => {
   const worlds = readAtlas(catalog)
   expect(islandList(worlds, false).map((w) => w.id)).toEqual([
     'preschool',
@@ -50,9 +50,12 @@ test('Preschool is a category and its islands cannot be opened as games', () => 
     ['color-kingdom', 'locked'],
     ['number-island', 'locked'],
     ['alphabet-forest', 'locked'],
-    ['animals', 'coming_soon'],
+    ['animals', 'available'],
   ])
-  for (const item of children) {
+  expect(
+    catalog.stages.filter((stage) => stage.world === 'animals').map((stage) => stage.id),
+  ).toEqual(['animal-picnic'])
+  for (const item of children.filter((world) => world.id !== 'animals')) {
     expect(catalog.stages.some((stage) => stage.world === item.id)).toBe(false)
     expect(() =>
       readAtlas({

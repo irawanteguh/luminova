@@ -172,6 +172,7 @@ final class FamilyService
                     ->run(substr($action,6), $world, $input, $key, $etag);
                 if (($result['status'] ?? '') === 'active' && $action !== 'learn-read') {
                     $clock = $this->clock($row,true);
+                    if (!$clock['ended']) $this->renewPlaySession();
                 }
                 if (($result['status'] ?? '') === 'paused' && empty($result['replayed']) && $action === 'learn-events') {
                     $unused = max(0,(int) $row['lease_until']-$this->now);
@@ -193,6 +194,7 @@ final class FamilyService
                 $this->require(!$clock['ended']);
                 return $this->settings($row);
             }
+            if ($action === 'pulse' && !$clock['ended']) $this->renewPlaySession();
             return ['mode'=>'child','hasConsent'=>true,'clock'=>$clock,
                 'active'=>$clock['ended'] ? null : $this->card($row) + $this->settings($row)];
         }
@@ -366,6 +368,13 @@ final class FamilyService
     }
 
     // Setiap tab memakai jendela waktu server yang sama. Hanya perpanjangan baru dihitung.
+    private function renewPlaySession(): void
+    {
+        (new IdentityRepository($this->db))->recordActivity(
+            $this->session['session_digest'], $this->session, $this->now, playing: true
+        );
+    }
+
     private function clock(array $row, bool $pulse): array
     {
         $until = (int) $row['lease_until'];

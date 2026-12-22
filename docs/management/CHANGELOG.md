@@ -1,5 +1,19 @@
 # Luminova · Riwayat perubahan
 
+22 Desember 2026 · Piknik Hewan kini menampilkan taman 3D layar penuh, lima hewan yang lebih besar, serta makanan dan mangkuk 3D. Seret langsung dari piring dengan mouse atau sentuhan. Ketuk, keyboard dan ilustrasi cadangan tetap tersedia.
+
+Animals aktif di Preschool dengan Piknik Hewan. Lima ronde per level untuk 20 level dan progres server melalui release animals-1. Jalur uji langsung di /dev/adventure/luna?world=animals&stage=animal-picnic. Tidak ada migrasi baru.
+
+RoboRules memakai layout arena dari URL bermain, termasuk saat data level belum siap. Layar muat arena menggantikan pratinjau pulau pada jalur tersebut. Peta tetap tersedia saat kembali memilih dunia atau permainan.
+
+Editor RoboRules menampilkan Ulangi di akhir urutan yang diulang. Membuat pengulangan otomatis membuka posisi untuk mengisi perintah. Penutup internal tidak ditampilkan dan pengulangan kosong belum bisa dijalankan.
+
+Math Single menyimpan pasangan dan percobaan per soal. Salah dua kali memunculkan petunjuk dan soal setara. Level bisa selesai dengan atau tanpa bintang. Bintang per level membutuhkan satu permainan bersih pada kedua babak. SQLite DEV menambahkan kolom nullable math_state secara aditif. Migrasi MariaDB development 000005 terpasang pada 22 Desember 2026 sebagai batch 4. Metadata MariaDB mengonfirmasi attempts.math_state bertipe TEXT dan menerima NULL.
+
+Sesi anak yang masih sah diperpanjang saat mulai bermain dan saat menerima aktivitas yang diizinkan. Math Battle DEV menyegarkan sesi saat kartu dipilih, paling sering sekali per menit. Batas waktu bermain dan timer ronde tetap berlaku. Uji backend mencakup sesi mendekati kedaluwarsa dan penolakan sesi yang sudah habis.
+
+22 Desember 2026 · Preschool menjadi pulau pertama di peta utama. Color Kingdom, Number Island dan Alphabet Forest dikunci. Animals segera hadir. Tautan lama menuju pulau terkait dan progres tersimpan. Math Battle mengabaikan klik susulan dari sentuhan serta input kartu dari babak yang sudah berganti.
+
 22 Desember 2026 · Kedua pemain Math Battle bisa duduk berhadapan atau berdampingan. Menu titik tiga menggantikan deretan kontrol di arena. Saat pertandingan berakhir, Lumi terlihat utuh di atas tombol transparan Peta level dan Main kembali. Lumi yang menang bersorak di antara bintang. Lumi yang kalah sempat murung lalu kembali bersemangat. Saat seri, keduanya tersenyum.
 
 22 Desember 2026 · Math Mountain membuka Battle lokal dua pemain di satu layar. Tersedia 20 level, pilihan 3, 5 atau 7 ronde dan 5, 10 atau 15 soal per pemain per ronde. Timer opsional mati secara bawaan. Keluarga dengan satu profil mendapat tautan untuk menambah profil.

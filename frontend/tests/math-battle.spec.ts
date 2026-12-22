@@ -265,3 +265,53 @@ test('A restored Battle tie gives both seats the same reduced-motion portrait', 
       .toBe(true)
   }
 })
+
+test('two concurrent touches select and match independently on both boards', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 1180, height: 820 },
+  })
+  try {
+    const page = await context.newPage()
+    await page.goto(url)
+    await btn(page, 'Level 1').tap()
+    await btn(page, 'Mulai Battle').tap()
+    const teams = page.locator('.mb-team')
+    const questions = [0, 1].map((i) =>
+      teams.nth(i).locator('.mb-column').first().locator('button').first(),
+    )
+    const answers = await Promise.all(
+      questions.map(async (q, i) => {
+        const text = await q.locator('span').textContent()
+        const answer = [...bank[0]!, ...extras[0]!].find(([prompt]) => prompt === text)![1]!
+        return teams
+          .nth(i)
+          .locator('.mb-column')
+          .last()
+          .getByRole('button', { name: answer, exact: true })
+      }),
+    )
+    const cdp = await context.newCDPSession(page)
+    for (const cards of [questions, answers]) {
+      const points = await Promise.all(
+        cards.map(async (card, id) => {
+          const box = (await card.boundingBox())!
+          return { id, x: box.x + box.width / 2, y: box.y + box.height / 2 }
+        }),
+      )
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points })
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      if (cards === questions)
+        for (const card of cards) await expect(card).toHaveAttribute('aria-pressed', 'true')
+    }
+    for (const progress of await page.locator('.mb-progress').all())
+      await expect(progress).toContainText('1/5')
+  } finally {
+    await context.close()
+  }
+})

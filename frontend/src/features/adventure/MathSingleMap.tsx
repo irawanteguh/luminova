@@ -9,12 +9,14 @@ export function MathSingleMap({
   busy,
   battle = false,
   start,
+  stars = [],
 }: {
   lang: Language
   rounds: number
   busy: boolean
   battle?: boolean
   start: (level: number) => void
+  stars?: number[]
 }) {
   const best = Math.floor(rounds / 2)
   const en = lang === 'en'
@@ -25,7 +27,7 @@ export function MathSingleMap({
         {!battle && (
           <span className="rr-count">
             <Star aria-hidden="true" fill="var(--color-sun)" size={22} />
-            {best}/{levels.length}
+            {stars.length}/{levels.length}
           </span>
         )}
       </h2>
@@ -46,8 +48,12 @@ export function MathSingleMap({
                     name[lang] +
                     (done
                       ? en
-                        ? ' · Completed'
-                        : ' · Selesai'
+                        ? stars.includes(n)
+                          ? ' · Completed with a star'
+                          : ' · Completed'
+                        : stars.includes(n)
+                          ? ' · Selesai dengan bintang'
+                          : ' · Selesai'
                       : locked
                         ? en
                           ? ' · Locked'
@@ -57,7 +63,7 @@ export function MathSingleMap({
                   onClick={() => start(n)}
                 >
                   <TrailModel kind="math" number={n}>
-                    {done ? (
+                    {stars.includes(n) ? (
                       <Star className="rr-earned" fill="var(--color-sun)" aria-hidden="true" />
                     ) : locked ? (
                       <LockKeyhole className="rr-locked" aria-hidden="true" />

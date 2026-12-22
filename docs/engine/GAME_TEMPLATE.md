@@ -14,6 +14,8 @@ Saat server mengirim status `done`, kamera membingkai kedua karakter dari kepala
 
 ## Math Mountain · Single
 
+Server menyimpan salah per kartu dan pasangan sah dalam attempts.math_state. Salah kedua pada kartu yang sama mengganti soal serta pilihan jawabannya dan menampilkan petunjuk sesuai topik. Refresh memulihkan soal, petunjuk dan pasangan. Level terbuka dari checkpoint. Bintang level memerlukan dua babak tanpa kesalahan atau petunjuk dalam satu permainan. Level yang sudah terbuka dapat diulang.
+
 [Peta](../../config/math-single.json) memuat 20 topik ID/EN. [Bank soal server](../../backend/app/Learning/math-cards.json) berisi sepuluh soal unik per level. [Evaluator](../../backend/app/Learning/MathSingle.php) mengacak dua kolom secara terpisah untuk setiap babak lima pasangan. Jawaban bernilai sama dipisahkan antarbabak agar hanya ada satu pasangan benar. Level 14 memuat sembilan pola penjumlahan dan contoh kali tiga dari brief. Level 19 mencocokkan ekspresi senilai. Level 20 memakai lebih besar, lebih kecil dan sama dengan.
 
 [Papan](../../frontend/src/features/adventure/MathSingle.tsx) menerima klik, sentuhan atau keyboard dari salah satu kolom. Garis putus-putus muncul segera saat dua kartu dipilih. Pemain tetap bisa memilih kartu lain. Klien mengirim pilihan satu per satu sesuai revisi sesi. Garis benar tetap terlihat sampai ganti babak dan hanya garis salah yang dilepas. Lima pasangan benar memicu babak berikutnya. Dua babak membuka satu bintang di peta dan level selanjutnya. Latihan mencakup kedua babak tanpa hadiah ganda. [Panggung Three.js](../../frontend/src/features/adventure/mathScene.ts) memakai StageCanvas dan karakter yang sama dengan peta. Kartu tetap dapat dipilih tanpa WebGL. Narasi kartu memakai suara lokal jika tersedia dan diaktifkan. Mode gerak terbatas mempertahankan tanda centang dan garis pasangan.
@@ -42,6 +44,6 @@ Robot bergerak pada grid 3×3 mulai sel 6. Instruksi right, up, down, left dibat
 
 ## Preschool
 
-Kebun Lentera, Dermaga Buah dan Pohon Berbisik sudah ditarik. Pulau-pulaunya tetap memiliki model peta. Animals hanya mempunyai model dan poster. Tidak ada generator, rubrik atau sesi baru untuk Preschool. Lihat [peta](../game/WORLD_DESIGN.md).
+Kebun Lentera, Dermaga Buah dan Pohon Berbisik sudah ditarik. Pulau-pulaunya tetap memiliki model peta. Animals memakai generator Piknik Hewan. Satu level terdiri dari lima ronde. Katalog, bank pasangan dan jumlah pilihan dikelola server. Setiap ronde selesai memakai checkpoint dan ledger yang sudah tersedia. Lihat [peta](../game/WORLD_DESIGN.md).
 
 Untuk rilis berikut, daftarkan versi baru pada Stage, pastikan ID dan versi terbit cocok dengan katalog, tentukan template, skill, parameter dan petunjuk. Sediakan presenter ID/EN, alternatif DOM, uji generator dan penolakan versi lama. Jangan mengubah rilis berjalan atau memakai seed untuk menilai anak. Lihat [mesin](LEARNING_ENGINE.md).

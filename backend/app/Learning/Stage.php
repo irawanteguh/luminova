@@ -10,10 +10,13 @@ use DomainException;
 final class Stage
 {
     private const TEMPLATES = [MathSingle::RELEASE=>MathSingle::class,
+        Animals::RELEASE=>Animals::class,
         'robo-rules-1'=>RoboRules::class,
         'shape-1'=>Puzzle::class,
         'pattern-1'=>Puzzle::class];
     private const RELEASES = [
+        Animals::RELEASE=>['stage'=>'animal-picnic','world'=>'animals','template'=>Animals::RELEASE,
+            'skill'=>'animals.match','rounds'=>Animals::ROUNDS,'total'=>Animals::LEVELS*Animals::ROUNDS],
         MathSingle::RELEASE=>['stage'=>'math-single','world'=>'math-mountain','template'=>MathSingle::RELEASE,
             'skill'=>'math.pairs','rounds'=>MathSingle::ROUNDS],
         'robo-rules-1'=>['stage'=>'robo-rules','world'=>'coding-city','template'=>'robo-rules-1',
@@ -43,10 +46,10 @@ final class Stage
     public static function challenge(array $spec, array $session): array
     {
         $level = (int) $session['checkpoint'];
-        if ($spec['engine'] === MathSingle::class) {
+        if (isset($spec['rounds'])) {
             return ['stageVersion'=>$session['release_id'],'templateVersion'=>$spec['template'],
                 'skill'=>$spec['skill'],'instruction'=>$spec['instruction'],'taskMode'=>'visual']
-                + MathSingle::generate($level, (int) $session['seed']);
+                + $spec['engine']::generate($level, (int) $session['seed']);
         }
         return [
             'stageVersion'=>$session['release_id'], 'levelId'=>$level+1,

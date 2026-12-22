@@ -134,6 +134,7 @@ export default function RoboRules({
     [hidden, setHidden] = useState(document.hidden),
     [invalid, warn] = useState(false),
     [hint, help] = useState(false)
+  const emptyLoop = program.some((op, i) => op.startsWith('x') && program[i + 1] === 'end')
   const [won, win] = useState<Snapshot | null>(null)
   const en = lang === 'en',
     t = (id: string, eng: string) => (en ? eng : id)
@@ -403,14 +404,14 @@ export default function RoboRules({
           <div className="aw-row rr-actions">
             <PrimaryButton
               icon="play"
-              disabled={!program.length || busy || running || frozen || paused}
+              disabled={!program.length || emptyLoop || busy || running || frozen || paused}
               onClick={() => step(false)}
             >
               {t('Jalankan', 'Run')}
             </PrimaryButton>
             {program.length > 0 && (
               <Button
-                disabled={busy || frozen || (running && !paused)}
+                disabled={emptyLoop || busy || frozen || (running && !paused)}
                 onClick={() => step(true)}
               >
                 {t('Satu Langkah', 'Step')}

@@ -59,6 +59,74 @@ final class MathSingle
         ];
     }
 
+    private static function pool(array $challenge): array
+    {
+        return array_column(array_merge(...array_map(
+            static fn(int $round) => self::batch($challenge['levelId'],$round), [1,2,3]
+        )),1,0);
+    }
+
+    public static function restore(array $challenge, array $state): array
+    {
+        foreach ($state['replaced'] ?? [] as $id=>$replacement) {
+            foreach (['questions'=>[$id,$replacement[0]], 'answers'=>[$replacement[1],$replacement[2]]] as $side=>[$slot,$label]) {
+                foreach ($challenge[$side] as &$card) {
+                    if ($card['id'] === $slot) {
+                        $card['text'] = self::deck([$label],$slot[0],0)[0]['text'];
+                        break;
+                    }
+                }
+                unset($card);
+            }
+        }
+        return $challenge;
+    }
+
+    public static function attempt(array $challenge, array $state, mixed $answer): array
+    {
+        $correct = self::evaluate($challenge,$answer);
+        $submitted = $answer['pairs'];
+        $matched = $state['matched'] ?? [];
+        $new = array_diff_assoc($submitted,$matched);
+        if (array_intersect_key($new,$matched)
+            || array_intersect($new,$matched) || !$new) {
+            throw new DomainException('matched',422);
+        }
+        if ($correct) {
+            $state['matched'] = $matched + $new;
+            return [$state, count($state['matched']) === self::PAIRS ? 'correct' : 'matched'];
+        }
+        foreach ($new as $id=>$option) {
+            if (!self::evaluate($challenge,['pairs'=>[$id=>$option]])) break;
+        }
+        $state['wrong'][$id] = ($state['wrong'][$id] ?? 0) + 1;
+        if ($state['wrong'][$id] < 2) {
+            return [$state,'retry'];
+        }
+
+        $questions = array_column(array_column($challenge['questions'],'text','id'),'id',null);
+        $answers = array_column(array_column($challenge['answers'],'text','id'),'id',null);
+        $pool = self::pool($challenge);
+        $left = array_column($challenge['questions'],'text','id')[$id]['id'];
+        $right = null;
+        foreach ($challenge['answers'] as $card) {
+            if ($card['text']['id'] === $pool[$left]) {
+                $right = $card['id'];
+                break;
+            }
+        }
+        $candidates = array_diff(array_diff_key($pool,array_flip($questions)),$answers);
+        if ($right === null || !$candidates) {
+            throw new DomainException('replacement',409);
+        }
+        $reserve = array_intersect_key(array_column(self::batch($challenge['levelId'],3),1,0),$candidates);
+        $question = array_key_first($reserve ?: $candidates);
+        $state['replaced'][$id] = [$question,$right,$candidates[$question]];
+        $state['wrong'][$id] = 0;
+        $state['hint'] = $id;
+        return [$state,'replaced'];
+    }
+
     /** Check the entire proposed selection against this session's own shuffled cards. */
     public static function evaluate(array $challenge, mixed $answer): bool
     {
@@ -71,7 +139,7 @@ final class MathSingle
         if (!$pairs || count($pairs) > self::PAIRS || array_diff_key($pairs,$left)) {
             throw new DomainException('cards',422);
         }
-        $solutions = array_column(self::batch($challenge['levelId'],$challenge['round']),1,0);
+        $solutions = self::pool($challenge);
         $correct = true;
         foreach ($pairs as $question=>$option) {
             if (!is_string($option) || !isset($right[$option])) {

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import extras from '../../backend/app/Learning/math-battle-extra.json' with { type: 'json' }
 import bank from '../../backend/app/Learning/math-cards.json' with { type: 'json' }
 
 const path = '/dev/adventure/luna?world=math-mountain&stage=math-single'
@@ -9,7 +10,7 @@ async function solve(page: Page, level: number, retry = false) {
   for (let i = 0; i < 5; i++) {
     const card = deck.nth(i)
     const question = await card.locator('span').textContent()
-    const answer = bank[level - 1]!.find(([q]) => q === question)![1]!
+    const answer = [...bank[level - 1]!, ...extras[level - 1]!].find(([q]) => q === question)![1]!
     if (retry && !i) {
       await card.press('Enter')
       const wrong = (await page.locator('.ms-right .ms-card span').allTextContents()).find(
@@ -56,7 +57,7 @@ test('Math Single matches both ways, restores a round, unlocks and replays', asy
   await solve(page, 1)
   await expect(board).toHaveAttribute('data-level', '2')
   await button(page, 'Kembali ke level').click()
-  await expect(page.locator('.rr-earned')).toHaveCount(1)
+  await expect(page.locator('.rr-earned')).toHaveCount(0)
   await expect(button(page, 'Level 2')).toBeEnabled()
   await expect(button(page, 'Level 3')).toBeDisabled()
   await button(page, 'Level 1').click()
@@ -225,4 +226,57 @@ test('Math Single keeps every line and accepts more pairs during a slow check', 
   await expect(matches).toHaveCount(4)
   await expect(page.locator('.ms-lines g:first-child')).toHaveAttribute('data-left', 'q0')
   expect(reads).toBe(0)
+})
+
+test('two wrong answers persist through reload, show a hint and replace only that question', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(path)
+  await button(page, 'Level 1').click()
+  const cards = page.locator('.ms-left .ms-card')
+  await expect(cards).toHaveCount(5)
+  const names = await cards.locator('span').allTextContents()
+  const key = new Map(bank[0]!.map(([q, a]) => [q!, a!] as const))
+  await cards.nth(0).click()
+  await button(page, key.get(names[0]!)!).click()
+  await expect(cards.nth(0)).toBeDisabled()
+  const wrong = page
+    .locator('.ms-right .ms-card:enabled')
+    .filter({ hasNotText: new RegExp('^' + key.get(names[1]!) + '$') })
+    .first()
+  await cards.nth(1).click()
+  await wrong.click()
+  await expect(page.getByText('Coba lagi, yuk!')).toBeVisible()
+  await page.reload()
+  await expect(cards.nth(0)).toBeDisabled()
+  await expect(cards.nth(1)).toHaveText(names[1]!)
+  await cards.nth(1).click()
+  await wrong.click()
+  await expect(page.getByText(/Ada soal pengganti/)).toBeVisible()
+  await expect(cards.nth(1)).not.toHaveText(names[1]!)
+  const replacement = await cards.nth(1).locator('span').innerText()
+  await expect(cards.nth(0)).toBeDisabled()
+  await page.reload()
+  await expect(cards.nth(1)).toHaveText(replacement)
+  await expect(page.getByText(/Ada soal pengganti/)).toBeVisible()
+  await expect(cards.nth(0)).toBeDisabled()
+  const solutions = new Map([...bank[0]!, ...extras[0]!].map(([q, a]) => [q!, a!] as const))
+  for (let i = 1; i < 5; i++) {
+    const text = (await cards.nth(i).locator('span').textContent())!
+    await cards.nth(i).click()
+    await button(page, solutions.get(text)!).click()
+    if (i < 4) await expect(cards.nth(i)).toBeDisabled()
+  }
+  await expect(page.locator('.ms-board')).toHaveAttribute('data-round', '2')
+  await solve(page, 1)
+  await expect(page.locator('.ms-board')).toHaveAttribute('data-level', '2')
+  await button(page, 'Kembali ke level').click()
+  await expect(page.locator('.rr-earned')).toHaveCount(0)
+  await button(page, 'Level 1').click()
+  await solve(page, 1)
+  await expect(page.locator('.ms-board')).toHaveAttribute('data-round', '2')
+  await solve(page, 1)
+  await button(page, 'Peta level').click()
+  await expect(page.locator('.rr-earned')).toHaveCount(1)
 })

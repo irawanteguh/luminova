@@ -20,7 +20,7 @@ GET/POST `/api/v1/dev/family/designs` untuk daftar atau buat dan GET/PUT pada ak
 
 ## Phase 11A · Coding City
 
-Katalog adventure-11a-preschool menampilkan robo-rules-1 dan tiga entri coming_soon. Start robot-1 atau versi tanpa template mengembalikan 410. GET current menyertakan roboBest dan retired saat sesi lama ditutup. POST start menerima stageVersionId robo-rules-1 dengan practiceLevel opsional berupa integer 1 sampai roboBest. Sesi latihan memakai taskMode practice. Snapshot challenge.arena menyertakan grid, links, allowed, name, instruction, tip, maxMoves dan maxBlocks tanpa solusi.
+Katalog adventure-11a-animals menampilkan robo-rules-1 dan tiga entri coming_soon. Start robot-1 atau versi tanpa template mengembalikan 410. GET current menyertakan roboBest dan retired saat sesi lama ditutup. POST start menerima stageVersionId robo-rules-1 dengan practiceLevel opsional berupa integer 1 sampai roboBest. Sesi latihan memakai taskMode practice. Snapshot challenge.arena menyertakan grid, links, allowed, name, instruction, tip, maxMoves dan maxBlocks tanpa solusi.
 
 POST attempts menggunakan challengeId, sequence dan answer.program berupa daftar string datar, contoh ["x9","M","end"]. Maksimal 4096 byte, 128 token termasuk penutup, 64 blok dan batas level [sesuai template](../engine/GAME_TEMPLATE.md). Struktur JSON salah ditolak dengan 400, instruksi tak sah dengan 422. Program sah yang gagal menghasilkan retry. Gunakan CSRF, Idempotency-Key dan If-Match seperti sebelumnya.
 
@@ -105,9 +105,11 @@ Semua path berikut relatif ke `/children/{child}`, mode A. GET katalog dan kolek
 
 ## Katalog Preschool dan puzzle
 
-GET worlds mengembalikan version, groups dan worlds. Versi adventure-11a-preschool menyertakan satu grup preschool. Daftar members berurutan color-kingdom, number-island, alphabet-forest dan animals. Tiga status pertama locked dan yang terakhir coming_soon. GET stages mengembalikan 403 untuk keempatnya dan 404 untuk preschool karena ID grup hanya untuk navigasi.
+GET worlds mengembalikan version, groups dan worlds. Versi adventure-11a-animals menyertakan satu grup preschool. Daftar members berurutan color-kingdom, number-island, alphabet-forest dan animals. Tiga status pertama locked dan Animals berstatus available. GET stages mengembalikan 403 untuk tiga pulau terkunci dan 404 untuk preschool karena ID grup hanya untuk navigasi.
 
 Pada klien, ?group=preschool membuka peta kedua. Tautan lama ke kebun-lentera, dermaga-buah dan pohon-berbisik diganti dengan tautan grup dan parameter focus sesuai ID pulau. Klien melepaskan stage, play dan result tanpa meminta sesi. Permintaan memulai rilis lantern-1, count-1 atau letter-1 ditolak dengan 410. Pembacaan sesi kedaluwarsa tetap dapat menampilkan riwayat.
+
+Animals memakai stage animal-picnic dan release animals-1. GET current menyertakan animalRounds. Tiap ronde menyediakan levelId, round, animalClue, animals dan options. Percobaan mengirim answer.servings sebagai objek ID hewan ke ID piring. Server memvalidasi kelengkapan, kepemilikan sesi, opsi unik dan kecocokan sebelum menyimpan checkpoint. Level selesai bisa diulang dengan practiceLevel.
 
 Jalan Ubin dan Jembatan Bentuk menerima taskMode visual dan [answer.pieces](../engine/GAME_TEMPLATE.md) pada endpoint yang sama.
 

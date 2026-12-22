@@ -1,5 +1,19 @@
 # Luminova · Serah terima proyek
 
+22 Desember 2026 · Piknik Hewan 3D · Buka [peta uji](http://127.0.0.1:5173/dev/adventure/luna?world=animals&stage=animal-picnic). Dari frontend, jalankan `npm run e2e -- animals.spec.ts --headed` dengan kedua server DEV aktif. Periksa seret setelah pointer capture hilang, pelepasan di luar mangkuk, pembatalan sentuh, dan cadangan tanpa WebGL. Model dan interaksi dijelaskan di [desain dunia](../game/WORLD_DESIGN.md#piknik-hewan). Uji iPad/HP fisik masih terbuka. Perubahan lokal belum di-commit.
+
+Animals aktif di Preschool dengan Piknik Hewan. Lima ronde per level untuk 20 level dan progres server melalui release animals-1. Jalur uji langsung di /dev/adventure/luna?world=animals&stage=animal-picnic. Tidak ada migrasi baru.
+
+RoboRules memakai layout arena dari URL bermain, termasuk saat data level belum siap. Layar muat arena menggantikan pratinjau pulau pada jalur tersebut. Peta tetap tersedia saat kembali memilih dunia atau permainan.
+
+Editor RoboRules menampilkan Ulangi di akhir urutan yang diulang. Membuat pengulangan otomatis membuka posisi untuk mengisi perintah. Penutup internal tidak ditampilkan dan pengulangan kosong belum bisa dijalankan.
+
+Math Single menyimpan pasangan dan percobaan per soal. Salah dua kali memunculkan petunjuk dan soal setara. Level bisa selesai dengan atau tanpa bintang. Bintang per level membutuhkan satu permainan bersih pada kedua babak. SQLite DEV menambahkan kolom nullable math_state secara aditif. Migrasi MariaDB development 000005 terpasang pada 22 Desember 2026 sebagai batch 4. Metadata MariaDB mengonfirmasi attempts.math_state bertipe TEXT dan menerima NULL.
+
+Sesi anak yang masih sah diperpanjang saat mulai bermain dan saat menerima aktivitas yang diizinkan. Math Battle DEV menyegarkan sesi saat kartu dipilih, paling sering sekali per menit. Batas waktu bermain dan timer ronde tetap berlaku. Uji backend mencakup sesi mendekati kedaluwarsa dan penolakan sesi yang sudah habis.
+
+22 Desember 2026 · Buka [Preschool](http://127.0.0.1:5173/dev/adventure?group=preschool). Animals membuka Piknik Hewan. Tes peta dan regresi ada di adventure.spec.ts, worlds.spec.ts, puzzle.spec.ts, math-single.spec.ts, math-battle.spec.ts dan robo.spec.ts. Hasil PHP 47 tes dan frontend 104 tes.
+
 22 Desember 2026 · [Math Battle](../engine/GAME_TEMPLATE.md) memakai BattleArena.tsx dan MathBattle.tsx untuk ekspresi hasil akhir serta mathBattle.css untuk dua tombol transparan. Periksa jarak antara sepatu dan tombol saat perangkat diputar. Bintang menggunakan geometri bersama mathStar.ts. Ulangi `npm --prefix frontend run e2e -- math-battle.spec.ts` dengan profil sintetis. Verifikasi manual di iPad atau HP fisik belum dilakukan. Tidak ada perubahan server, skema atau rilis.
 
 22 Desember 2026 · Buka `/dev/adventure/luna?world=math-mountain&stage=math-battle` untuk dua pemain sintetis. Ganti Luna dengan `preview` untuk kondisi satu profil. Jalankan `npm --prefix frontend run e2e -- math-battle.spec.ts`. Hasil ronde disimpan dalam sesi DEV. Memuat ulang ketika bermain mengulang papan ronde aktif dengan tenggat semula. Progres Single tetap terpisah.

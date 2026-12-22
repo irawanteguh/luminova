@@ -238,6 +238,12 @@
 .rr-code button[aria-pressed='true'] {
   border-color: var(--color-midnight);
 }
+.rr-code button[data-repeat='true'] {
+  background: var(--color-sun-100);
+}
+.rr-code button[data-repeat='true'][aria-pressed='true'] {
+  border-style: dashed;
+}
 .rr-code button[data-active='true'] {
   background: var(--color-sun-100);
   border-color: var(--color-midnight);
@@ -331,6 +337,14 @@
   grid-template-columns: minmax(0, 1fr) clamp(21rem, 32vw, 28rem);
   grid-template-rows: minmax(0, 1fr);
   align-items: stretch;
+}
+.rr-grid .rr-board-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(var(--color-sky-100), var(--color-mist));
+  color: var(--color-midnight);
 }
 .rr-grid .aw-stage {
   min-height: 0;

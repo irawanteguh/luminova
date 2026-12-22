@@ -43,6 +43,8 @@ final class FamilyTest extends CIUnitTestCase
         (new CreateFamilyProfiles($forge))->up();
         (new CreateAvatars($forge))->up();
         (new \App\Database\Migrations\CreateLearning($forge))->up();
+        require_once APPPATH.'Database/Migrations/2026-12-22-000005_AddMathSingleAttemptState.php';
+        (new \App\Database\Migrations\AddMathSingleAttemptState($forge))->up();
         $identity = new IdentityRepository($this->familyDb);
         Services::injectMock('identityRepository', $identity);
         $verifier = $this->createStub(GuardianVerifier::class);
@@ -317,6 +319,22 @@ final class FamilyTest extends CIUnitTestCase
         }
     }
 
+    public function testPlayPulseRenewsAnActiveChildSession(): void
+    {
+        $this->familyAction('activate', id: $this->profiles['a'][0]['id']);
+        $digest = hash('sha256', session()->get('family_handle'));
+        $sessions = $this->familyDb->table('family_sessions');
+        $now = time();
+        $sessions->where('session_digest', $digest)->update(['expires_at'=>gmdate('Y-m-d H:i:s', $now + 60)]);
+        $this->familyAction('context');
+        $read = fn () => $sessions->where('session_digest', $digest)->get()->getRowArray();
+        self::assertSame($now + 60, strtotime($read()['expires_at'].' UTC'));
+        $this->familyAction('pulse');
+        self::assertGreaterThanOrEqual($now + IdentityRepository::LIFETIME, strtotime($read()['expires_at'].' UTC'));
+        $sessions->where('session_digest', $digest)->update(['expires_at'=>gmdate('Y-m-d H:i:s', $now - 1)]);
+        $this->blocked(401, fn () => $this->familyAction('pulse'));
+    }
+
     public function testAdventureCatalogRequiresActiveProfileAndAvailablePortal(): void
     {
         [$first, $sibling] = $this->profiles['a'];
@@ -328,8 +346,8 @@ final class FamilyTest extends CIUnitTestCase
         $group = $atlas['groups'][0];
         self::assertSame('preschool', $group['id']);
         self::assertSame(['color-kingdom','number-island','alphabet-forest','animals'], $group['members']);
-        self::assertSame(['locked','locked','locked','coming_soon','available','available','available'],array_values($worlds));
-        foreach ($group['members'] as $island) {
+        self::assertSame(['locked','locked','locked','available','available','available','available'],array_values($worlds));
+        foreach (array_slice($group['members'],0,3) as $island) {
             $this->blocked(403,fn()=>$this->family->execute('stages',id:$first['id'],world:$island));
         }
         $this->blocked(404,fn()=>$this->family->execute('stages',id:$first['id'],world:'preschool'));
@@ -556,8 +574,9 @@ final class FamilyTest extends CIUnitTestCase
         $seen = [];
         for ($i=0;$i<42;$i++) {
             if ($i===40) {
-                self::assertTrue($row['newStar']);
+                self::assertFalse($row['newStar']);
                 self::assertSame('completed',$row['status']);
+                self::assertSame(range(2,20),$row['mathStars']);
                 $row = $start($input+['practiceLevel'=>1]);
             }
             $index = $i%40;
@@ -601,6 +620,7 @@ final class FamilyTest extends CIUnitTestCase
             }
         }
         self::assertCount(200,$seen);
+        self::assertContains(1,$row['mathStars']);
         self::assertSame('completed',$row['status']);
         self::assertFalse($row['newStar']);
     }
@@ -630,12 +650,53 @@ final class FamilyTest extends CIUnitTestCase
         self::assertSame(0,$start('robo-rules-1')['checkpoint']);
     }
 
+    public function testAnimalsPicnicStagesAndProgress(): void
+    {
+        $favorites = ['rabbit'=>'carrot','monkey'=>'banana','squirrel'=>'nut','cat'=>'fish','dog'=>'biscuit'];
+        $id = $this->profiles['a'][0]['id'];
+        $this->familyAction('activate',id:$id);
+        $start = fn(array $input)=>$this->familyAction('learn-start',$input,$id,bin2hex(random_bytes(16)));
+        $release = ['stageVersionId'=>'animals-1'];
+        $this->blocked(422,fn()=>$start($release+['practiceLevel'=>2]));
+        $row = $start($release);
+        for ($index=0;$index<100;$index++) {
+            $q = $row['challenge'];
+            $level = intdiv($index,5)+1;
+            $count = $level>=18 ? 3 : ($level>=15 ? 2 : 1);
+            self::assertSame($level,$q['levelId']);
+            self::assertSame($index%5+1,$q['round']);
+            self::assertCount($count,$q['animals']);
+            self::assertCount($count+3,array_unique(array_column($q['options'],'id')));
+            $servings = array_intersect_key($favorites,array_flip($q['animals']));
+            foreach ($servings as $food) self::assertContains($food,array_column($q['options'],'id'));
+            $submit = fn(array $answers)=>$this->family->execute('learn-attempts',[
+                'challengeId'=>$q['id'],'sequence'=>$q['sequence'],'answer'=>['servings'=>$answers]],
+                $id,bin2hex(random_bytes(16)),'"'.$row['version'].'"',$row['id']);
+            if ($index === 0) {
+                $wrong = $submit(['rabbit'=>'banana']);
+                self::assertSame('retry',$wrong['outcome']);
+                self::assertSame(0,$wrong['best']);
+                $row = $wrong;
+                $q = $row['challenge'];
+                $submit = fn(array $answers)=>$this->family->execute('learn-attempts',[
+                    'challengeId'=>$q['id'],'sequence'=>$q['sequence'],'answer'=>['servings'=>$answers]],
+                    $id,bin2hex(random_bytes(16)),'"'.$row['version'].'"',$row['id']);
+            }
+            $row = $submit($servings);
+            self::assertSame($index+1,$row['best']);
+        }
+        self::assertTrue($row['newStar']);
+        self::assertSame('completed',$row['status']);
+        self::assertSame(100,$this->family->execute('learn-read',id:$id,world:'current')['animalRounds']);
+        self::assertSame(20,$start($release+['practiceLevel'=>20])['challenge']['levelId']);
+    }
+
     public function testWorldJourneys(): void
     {
         $id = $this->profiles['a'][0]['id'];
         $this->familyAction('activate',id:$id);
         $worlds = $this->familyAction('worlds',id:$id)['worlds'];
-        foreach (array_values(array_filter($worlds, static fn($w)=>$w['status']==='available')) as $i=>$world) {
+        foreach (array_values(array_filter($worlds, static fn($w)=>$w['status']==='available' && $w['id']!=='animals')) as $i=>$world) {
             $stage = $this->family->execute('stages',id:$id,world:$world['id'])['stages'][0];
             $version = $stage['version'];
             $spec = \App\Learning\Stage::load($version);
