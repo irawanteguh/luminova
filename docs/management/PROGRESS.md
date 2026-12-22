@@ -1,5 +1,25 @@
 # Status Luminova Learning Adventure
 
+22 Desember 2026 · Optimasi [Math Single](../engine/GAME_TEMPLATE.md). Sampel Chrome lokal pada 1280 × 760, lima pasangan Luna, turun dari 10 menjadi 5 permintaan. Garis sementara tampil setelah 13–14 ms. Konfirmasi terlihat dalam 46–51 ms, sebelumnya 67–82 ms. Pergantian babak sekitar 650 ms. Tujuh uji Chrome, tiga uji klien sesi, lint terarah dan build lulus. Angka sampel tidak mewakili semua perangkat.
+
+22 Desember 2026 · Brief [D43](DECISION_LOG.md) diterapkan pada [Math Single](../engine/GAME_TEMPLATE.md) lokal. 20 level, 40 babak dan 200 soal unik. Pemeriksaan terpisah atas 1.000 kombinasi menemukan tepat satu jawaban per soal dalam babaknya. PHPUnit 45 tes, Vitest 99 tes, lint dan build lulus. Chrome sintetis menguji jalur peta, salah dan benar, muat ulang, latihan, level terakhir, kontrol sentuh dan fallback. Respons 429 pada uji cepat kini ditangani dengan Retry-After. Perangkat fisik dan akun pribadi belum diuji. Tanpa migrasi, perubahan akses anak nyata atau rilis.
+
+21 Desember 2026 · Math Mountain → Single membuka peta 20 level dalam satu jalur berkelok. Konten soal masih menunggu brief PO. Empat tes Chrome Math Mountain dan RoboRules, typecheck, ESLint dan Prettier lulus. Pemeriksaan visual global lulus 27/28. Perbedaan 19% pada landing-worlds.png mengenai poster pulau beranda di luar peta Single. Referensi tidak diubah.
+
+21 Desember 2026 · Math Mountain menggunakan kartu Single (Dalam persiapan) dan Battle (Coming Soon) di pemilih Coding City. Keduanya nonaktif. Dua tes katalog dan lima tes Chrome lulus, termasuk navigasi melalui keyboard, mode ID/EN, tautan lama dan regresi peta. Typecheck, ESLint dan format berkas terkait lulus. Tampilan ponsel diperiksa lewat emulasi.
+
+21 Desember 2026 · Pratinjau Bantuan menurunkan gerbang sesuai pasangan tombol di level 8, 15 dan 20. Uji Chrome mencakup animasi, aktivasi terpisah dan pemulihan gerbang.
+
+21 Desember 2026 · Bantuan RoboRules memperlihatkan tombol turun dan berubah hijau ketika simulasi mencapai perintah aktivasi yang valid. Saat bermain, tombol mengikuti langkah aktual.
+
+21 Desember 2026 · Garis Bantuan RoboRules mengikuti tinggi tombol. Pratinjau berhenti di tombol sampai perintah aktivasi ditambahkan sebelum maju.
+
+21 Desember 2026 · RoboRules menahan Lumi di tombol yang belum ditekan saat maju atau mendorong. Close-up memberi petunjuk aktivasi. Aturan klien dan server diuji bersama.
+
+21 Desember 2026 · RoboRules level 8 memperjelas perintah aktivasi. Pijakan Lumi mengikuti tinggi tombol dan gerbang menyusut saat dibuka. Uji scene Chrome mencakup aktivasi, lintasan dan reset.
+
+21 Desember 2026 · RoboRules 3D memakai toolbar transparan tanpa blur. Awan bergeser, planet mengayun dan bintang berkilau. Chrome dengan profil sintetis Luna menunjukkan latar diam saat preferensi kurangi gerakan aktif.
+
 21 Desember 2026 WIB · PO secara eksplisit mengizinkan HTTPS lokal, sertifikat DEV dan perubahan origin/proxy. Aktivasi selesai: frontend https://10.12.120.58:5173, backend tetap loopback 8080; file TLS 30 hari di .local/tls dan konfigurasi di kedua .env yang diabaikan Git. Trust store dan firewall tidak diubah. Probe HTTPS dengan CA sertifikat lokal eksplisit menghasilkan 200 untuk beranda, health dan session; mode guest serta cookie Secure terverifikasi. Login browser menunggu pemeriksaan Chrome/peninjauan sertifikat oleh PO. Penolakan aktivasi sebelumnya terselesaikan melalui izin spesifik ini; batas D10 tetap berlaku.
 
 21 Desember 2026 WIB · Login Chrome pada origin IP HTTP direproduksi gagal: origin frontend berbeda dari AUTH_WEB_ORIGIN loopback dan kebijakan menolak autentikasi HTTP non-loopback. Dukungan HTTPS Vite, penimpaan header proxy, trust proxy loopback development opt-in, serta generator sertifikat lokal 30 hari disiapkan. Aktivasi konfigurasi/sertifikat ditolak auto-review karena perlu persetujuan eksplisit untuk perubahan batas TLS/proxy/origin; belum diterapkan. Tidak ada trust store atau firewall diubah. Typecheck dan format Vite lulus; PHP lint App lulus. PHPUnit IdentityTest+FoundationTest lulus 27 tes/352 assertion dengan OPENSSL_CONF khusus proses; percobaan awal gagal karena konfigurasi OpenSSL Windows. Login HTTPS/browser dan perangkat iPad belum diuji. Lanjutkan setelah izin PO untuk aktivasi HTTPS, lalu tinjauan sertifikat oleh PO dan uji login ulang. Rincian di AUTHENTICATION_SYSTEM.
@@ -15,6 +35,8 @@
 **Phase 11 · IN REVIEW · READY WITH LIMITATIONS**
 
 **Phase 11A · 20 Desember 2026 · IN REVIEW · READY WITH LIMITATIONS**
+
+21 Desember 2026 · Kamera peta utama mundur agar pulau terlihat utuh. Air terjun memudar di bawah layar. Bantuan RoboRules menampilkan garis lebar dengan panah bergerak sesuai program.
 
 21 Desember 2026 · Tombol Profil anak di kiri atas peta utama membuka kembali [ruang keluarga](http://127.0.0.1:5173/keluarga). Di layar sempit tombol tampil sebagai panah dengan nama aksesibel.
 

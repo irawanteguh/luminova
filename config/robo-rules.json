@@ -238,8 +238,8 @@
       "en": "Switch and Gate"
     },
     "tip": {
-      "id": "Turun dari kolom 4 dan aktifkan tombol sebelum gerbang.",
-      "en": "Move down column 4 and activate the switch before the gate."
+      "id": "Maju 4 kali, belok kanan, lalu maju 2 kali. Di tombol, pilih «Jika di tombol → Aktifkan».",
+      "en": "Move 4 times, turn right, then move twice. On the switch, choose “If on button → Activate”."
     },
     "maxMoves": 17,
     "maxBlocks": 64,

@@ -17,6 +17,8 @@
 | reward_ledger | PK profil dan source_key, FK gabungan profil dan sesi, satu baris per bintang, rule_version dan waktu |
 | learning_requests | PK profil dan hash kunci, sidik SHA-256 muatan, sesi, revisi dan hasil untuk rekonsiliasi |
 
+Math Single memakai struktur learning yang sama. Untuk `math-single-1`, `stage_progress.checkpoint` menghitung babak lengkap (0–40). Pasangan parsial tidak disimpan sebagai jawaban mentah. Jalur DEV memakai SQLite `lantern.sqlite` dengan pemetaan profil preview milik akun atau slot sesi sintetis. Tidak ada perubahan skema.
+
 20 Desember 2026 WIB · MariaDB development `luminova` di `10.12.120.58` memiliki 19 tabel. Migrasi 000003 CreateAvatars dan 000004 CreateLearning selesai pada batch 3. Keempat migrasi tercatat. Jangan mengulang migrasi.
 
 Phase 08 memakai desain `avatars`, dengan `child_id` sebagai PK/FK dan waktu UTC. [Status penerapan](../management/PHASE_08_REPORT.md#penyimpanan).

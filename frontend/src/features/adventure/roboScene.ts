@@ -5,10 +5,76 @@ import { Resources } from '@/engine/scene/resources'
 import { mesh, batch, group, contacts } from '@/engine/environment/forms'
 import { rig } from '@/engine/lighting/rig'
 import { surface } from '@/engine/materials/library'
-import type { Arena, Frame } from './robo'
+import type { Arena, Frame, Guide } from './robo'
 
 const x = (n: number) => (n % 10) - 4.5,
   z = (n: number) => Math.floor(n / 10) - 4.5
+// A soft capsule per move. Local X follows the command, so the light turns with the route.
+function routeGuide(parent: T.Group, limit: number) {
+  const phase = { value: 0 }
+  const material = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { phase },
+    vertexShader: `
+   varying vec2 vUv;
+   void main(){
+     vUv=uv;
+     gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+   }`,
+    fragmentShader: `
+   varying vec2 vUv;
+   uniform float phase;
+   void main(){
+     vec2 p=(vUv-.5)*vec2(1.7,.7);
+     float radius=length(vec2(max(abs(p.x)-.5,0.),p.y));
+     float coverage=1.-smoothstep(.16,.35,radius);
+     float wave=abs(fract(p.x+abs(p.y)*.85-phase+.5)-.5);
+     float arrow=(1.-smoothstep(.035,.085,wave))*(1.-smoothstep(.12,.18,abs(p.y)));
+     vec3 tint=mix(vec3(.25,.095,.85),vec3(.12,.73,.97),1.-smoothstep(.05,.27,radius));
+     gl_FragColor=vec4(mix(tint,vec3(1.),arrow),coverage*(.74+.26*arrow));
+   }`,
+  })
+  const strips = new T.InstancedMesh(
+    new T.PlaneGeometry(1.7, 0.7).rotateX(-Math.PI / 2),
+    material,
+    limit + 1,
+  )
+  strips.frustumCulled = false
+  strips.count = 0
+  strips.renderOrder = 1
+  parent.add(strips)
+  const segment = new T.Object3D()
+  let previous: Guide | undefined
+  let previousGrid = ''
+  let previousPreview: Guide['pressed']
+  return (route: Guide | undefined, time: number, grid: string, preview?: Guide['pressed']) => {
+    phase.value = time * 1.15
+    if (route === previous && previousGrid === grid && preview === previousPreview) return
+    previousPreview = preview
+    previousGrid = grid
+    previous = route
+    strips.count = 0
+    if (route) {
+      for (const [i, cell] of route.cells.entries()) {
+        const next = route.cells[i + 1]
+        if (next === undefined && !route.turn) break
+        const dx = next === undefined ? [1, 0, -1, 0][route.dir]! * 0.52 : x(next) - x(cell)
+        const dz = next === undefined ? [0, 1, 0, -1][route.dir]! * 0.52 : z(next) - z(cell)
+        // Keep the trail above the switch cap, below its number.
+        const onSwitch =
+          (grid[cell] === 'S' && !preview?.has(cell)) ||
+          (next !== undefined && grid[next] === 'S' && !preview?.has(next))
+        segment.position.set(x(cell) + dx / 2, onSwitch ? 0.14 : 0.041, z(cell) + dz / 2)
+        segment.rotation.y = -Math.atan2(dz, dx)
+        segment.scale.x = next === undefined ? 0.52 : 1
+        segment.updateMatrix()
+        strips.setMatrixAt(strips.count++, segment.matrix)
+      }
+    }
+    strips.instanceMatrix.needsUpdate = true
+  }
+}
 export function roboScene(arena: Arena) {
   const scope = new Resources(),
     root = scope.root,
@@ -25,23 +91,11 @@ export function roboScene(arena: Arena) {
   gradient.addColorStop(1, '#feedf9')
   ctx.fillStyle = gradient
   ctx.fillRect(0, 0, 1024, 768)
-  for (let i = 0; i < 164; i++) {
-    const px = (i * 267.43) % 1024,
-      py = (i * i * 41.76) % 710
-    const radius = i % 9 === 0 ? 4 : 1.15
-    ctx.fillStyle = i % 3 === 0 ? '#fff4ac' : '#ffffffc4'
-    ctx.beginPath()
-    for (let j = 0; j < 8; j++) {
-      const angle = (j * Math.PI) / 4,
-        r = j % 2 ? radius * 0.36 : radius
-      ctx.lineTo(px + Math.cos(angle) * r, py + Math.sin(angle) * r)
-    }
-    ctx.fill()
-  }
   const background = scope.keep(new T.CanvasTexture(sky))
   background.colorSpace = T.SRGBColorSpace
   scene.background = background
   scene.add(root)
+  const showGuide = routeGuide(root, arena.maxMoves)
   const grid = arena.grid.join('')
   const straight = !arena.allowed.some((op) => /(^|:)[LR]$/.test(op))
   const startRow = Math.floor(grid.indexOf('R') / 10)
@@ -104,27 +158,58 @@ export function roboScene(arena: Arena) {
     surface('Emas', '#ffeab1'),
     [0, 0, 0],
   ).rotation.set(1.22, -0.35, 0.2)
-  const clouds = batch(
-    skyWorld,
-    new T.SphereGeometry(1, 16, 10),
-    surface('Awan', '#f0e7ff'),
-    30,
-    false,
+  // A single draw for the distant stars, fixed to the sky during camera close-ups.
+  const skyTime = { value: 0 }
+  const screen = { value: new T.Vector2() }
+  const twinkles = new T.InstancedMesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: { skyTime, screen },
+      vertexShader: `
+      uniform float skyTime;
+      uniform vec2 screen;
+      varying vec2 point;
+      varying float shine;
+      void main(){
+        float i=float(gl_InstanceID)+1.;
+        vec2 center=fract(vec2(i*.26119,i*i*.054373));
+        shine=.5+.5*sin(i*13.73+skyTime*(1.2+mod(i,7.)*.27));
+        float radius=mod(i,6.)==0.? 7.+5.*shine : 1.6+1.5*shine;
+        point=position.xy;
+        gl_Position=vec4(center*2.-1.+point*radius*2./screen,.999,1.);
+      }`,
+      fragmentShader: `
+      varying vec2 point;
+      varying float shine;
+      void main(){
+        vec2 q=abs(point);
+        float core=1.-smoothstep(.12,.76,max(q.x,q.y)+min(q.x,q.y)*3.);
+        float halo=pow(max(0.,1.-length(q)),3.);
+        gl_FragColor=vec4(1.,.97,.80,(.3+.7*shine)*(core+.68*halo));
+      }`,
+    }),
+    164,
   )
-  for (let i = 0; i < 6; i++) {
+  twinkles.frustumCulled = false
+  twinkles.renderOrder = -2
+  skyWorld.add(twinkles)
+  const puff = new T.SphereGeometry(1, 16, 10)
+  const mist = surface('Awan', '#f0e7ff')
+  const clouds = Array.from({ length: 6 }, (_, i) => {
+    const bank = group(skyWorld)
+    const add = batch(bank, puff, mist, 5, false)
     for (let j = -2; j <= 2; j++) {
       const r = 1 - Math.abs(j) * 0.22
-      clouds(
-        [
-          ((i % 3) - 1) * 8 + j * 0.97 + (i < 3 ? -2 : 1),
-          i < 3 ? -4.8 + Math.sin(i * 4) : 5.4 + Math.sin(i * 3),
-          -38,
-        ],
+      add(
+        [j * 0.97, -0.09 * j * j, 0],
         [1.6 * r, 0.92 * r, 1.4 * r],
         i < 3 ? '#f4dcff' : '#d3d3ff',
       )
     }
-  }
+    return bank
+  })
   const marker = group(root),
     pawn = group(marker)
   shadow(marker, [0, 0.025, 0], 1.2, 1)
@@ -138,13 +223,16 @@ export function roboScene(arena: Arena) {
   const crates: T.Group[] = [],
     gates = new Map<number, T.Group>(),
     pits = new Map<number, T.Group>(),
-    pads = new Map<number, T.Mesh>()
+    pads = new Map<number, T.Group>()
   const star = new T.Shape()
   for (let i = 0; i < 10; i++) {
     const r = i % 2 ? 0.23 : 0.49,
       a = (i * Math.PI) / 5
     star[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r)
   }
+  const goalTilt = new T.Quaternion(),
+    axis = new T.Vector3(0, 0, 1)
+  const gold = surface('Emas')
   const goal = mesh(
     root,
     new T.ExtrudeGeometry(star, {
@@ -153,7 +241,7 @@ export function roboScene(arena: Arena) {
       bevelSize: 0.025,
       bevelSegments: 2,
     }),
-    surface('Emas'),
+    gold,
     [0, 0.4, 0],
   )
 
@@ -173,13 +261,15 @@ export function roboScene(arena: Arena) {
     ctx.fillStyle = '#201541'
     ctx.fillText(text, 48, 72)
     const map = new T.CanvasTexture(canvas)
-    const gate = gates.get(i)
-    mesh(
+    const gate = gates.get(i) ?? pads.get(i)
+    const number = mesh(
       gate ?? root,
       new T.PlaneGeometry(0.85, 0.85),
       new T.MeshBasicMaterial({ map, transparent: true }),
       gate ? [0, height, 0] : [x(i), height, z(i)],
-    ).rotation.x = -Math.PI / 2
+    )
+    number.rotation.x = -Math.PI / 2
+    number.renderOrder = 2
   }
 
   const hues: Record<string, string> = { B: '#48aaff', G: '#5cef94', O: '#ffa439' }
@@ -227,17 +317,19 @@ export function roboScene(arena: Arena) {
     }
     if (c === 'D' || c === 'S') {
       const link = arena.links.find((v) => v.button === i || v.gate === i)!
-      if (c === 'S')
-        pads.set(
-          i,
-          mesh(root, new T.CylinderGeometry(0.42, 0.44, 0.12, 20), surface('Sihir', '#ff719e'), [
-            a,
-            0.07,
-            b,
-          ]),
+      if (c === 'S') {
+        const pad = group(root, [a, 0, b])
+        pad.name = 'switch-' + i
+        pads.set(i, pad)
+        mesh(
+          pad,
+          new T.CylinderGeometry(0.42, 0.44, 0.12, 20),
+          surface('Sihir', '#ff719e'),
+          [0, 0.07, 0],
         )
-      else {
+      } else {
         const gate = group(root, [a, 0, b])
+        gate.name = 'gate-' + i
         gates.set(i, gate)
         for (const j of [-1, 0, 1])
           mesh(gate, cube, surface('Permata'), [j * 0.31, 0.28, 0], [0.16, 0.56, 0.79])
@@ -260,7 +352,11 @@ export function roboScene(arena: Arena) {
     t: number,
     dt: number,
     still: boolean,
+    guide?: Guide,
   ) {
+    const preview = frame.index < 0 ? guide?.pressed : undefined
+    const switchEase = still || !previous || !dt ? 1 : 1 - Math.exp(-16 * dt)
+    showGuide(guide, t, frame.grid, preview)
     const k = dt && previous && frame.index >= 0 ? Math.min(1, dt * 16) : 1
     if (frame !== previous) {
       from.copy(marker.position)
@@ -281,12 +377,18 @@ export function roboScene(arena: Arena) {
       box.position.z += (z(i) - box.position.z) * k
       box.position.y += ((frame.grid[i] === '=' ? -0.8 : 0) - box.position.y) * k
     }
-    for (const [i, node] of gates)
-      node.position.y += ((frame.grid[i] === 'd' ? -0.65 : 0) - node.position.y) * k
-    for (const [i, node] of pads)
-      (node.material as T.MeshStandardMaterial).color.set(
-        frame.grid[i] === 's' ? '#63eeb6' : '#ff719e',
-      )
+    for (const { button, gate } of arena.links) {
+      const node = gates.get(gate)!
+      const open = frame.grid[gate] === 'd' || preview?.has(button)
+      node.scale.y += ((open ? 0 : 1) - node.scale.y) * switchEase
+      node.visible = !open || node.scale.y > 0.04
+    }
+    for (const [i, node] of pads) {
+      const pressed = frame.grid[i] === 's' || preview?.has(i)
+      node.scale.y += ((pressed ? 0.25 : 1) - node.scale.y) * switchEase
+      const cap = node.children[0] as T.Mesh<T.CylinderGeometry, T.MeshStandardMaterial>
+      cap.material.color.set(pressed ? '#63eeb6' : '#ff719e')
+    }
     for (const [i, node] of pits) node.visible = frame.grid[i] === '='
     elapsed = still ? 4 : Math.min(4, elapsed + dt)
     const victory = frame.reason === 'win'
@@ -338,9 +440,27 @@ export function roboScene(arena: Arena) {
     camera.right = camera.left + size.width * unit
     camera.top = (area.top + area.height / 2) * unit + focus.y * zoom
     camera.bottom = camera.top - size.height * unit
+    skyTime.value = t
+    screen.value.set(size.width, size.height)
+    const span = Math.min(size.width, size.height)
+    clouds.forEach((bank, i) => {
+      const near = i < 3
+      const phase = i * 2.41
+      const drift = Math.sin(t * (near ? 0.16 : 0.095) + phase)
+      const u = (i % 3) * 0.45 + (near ? 0.03 : 0.14) + drift * 0.115
+      const v = (near ? 0.95 : 0.09) + Math.sin(phase + t * 0.29) * 0.032
+      bank.position.set(
+        camera.left + u * size.width * unit,
+        camera.top - v * size.height * unit,
+        -38,
+      )
+      bank.scale.setScalar(span * unit * (near ? 0.071 : 0.052))
+    })
+    planet.rotation.z = 0.125 * Math.sin(t * 0.47)
+    planet.rotation.x = 0.09 * Math.sin(t * 0.35)
     planet.position.set(
-      camera.left + area.width * unit * 0.18,
-      camera.top - (area.top + area.height * 0.21) * unit,
+      camera.left + area.width * unit * (0.18 + 0.023 * Math.sin(t * 0.31)),
+      camera.top - (area.top + area.height * (0.21 + 0.026 * Math.sin(t * 0.59))) * unit,
       -40,
     )
     planet.scale.setScalar(Math.min(area.height, area.width) * unit * 0.082)
@@ -353,7 +473,7 @@ export function roboScene(arena: Arena) {
     const moving = progress < 1 && (from.x !== destinationX || from.z !== destinationZ)
     marker.position.set(
       T.MathUtils.lerp(from.x, destinationX, progress),
-      0,
+      T.MathUtils.lerp(from.y, (pads.get(frame.pos)?.scale.y ?? 0) * 0.13, moving ? progress : 1),
       T.MathUtils.lerp(from.z, destinationZ, progress),
     )
     const turn = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
@@ -411,6 +531,10 @@ export function roboScene(arena: Arena) {
     camera.updateMatrixWorld()
     const top = head.project(camera).y
     head.copy(marker.position).project(camera)
+    gold.emissiveIntensity = 0.28 + 0.54 * (0.5 + 0.5 * Math.sin(t * 3))
+    goal.quaternion
+      .copy(camera.quaternion)
+      .multiply(goalTilt.setFromAxisAngle(axis, 0.09 * Math.sin(t * 1.7)))
     goal.visible = frame.grid[frame.pos] !== '*'
     goal.position.y = 0.67 + Math.sin(t * 3) * 0.08
     return {

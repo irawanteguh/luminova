@@ -1,0 +1,22 @@
+[
+  {"phase":{"id":"Dasar","en":"Basics"},"name":{"id":"Penjumlahan hingga 20","en":"Addition to 20"}},
+  {"phase":{"id":"Dasar","en":"Basics"},"name":{"id":"Pengurangan hingga 20","en":"Subtraction to 20"}},
+  {"phase":{"id":"Dasar","en":"Basics"},"name":{"id":"Nilai Tempat","en":"Place Value"}},
+  {"phase":{"id":"Jembatan","en":"Bridge"},"name":{"id":"Penjumlahan 2 Digit","en":"Two-Digit Addition"}},
+  {"phase":{"id":"Jembatan","en":"Bridge"},"name":{"id":"Pengurangan 2 Digit","en":"Two-Digit Subtraction"}},
+  {"phase":{"id":"Jembatan","en":"Bridge"},"name":{"id":"Selisih Bilangan","en":"Number Differences"}},
+  {"phase":{"id":"Perkalian","en":"Multiplication"},"name":{"id":"Perkalian 2, 3, 4, 5","en":"Times Tables 2, 3, 4, 5"}},
+  {"phase":{"id":"Perkalian","en":"Multiplication"},"name":{"id":"Perkalian 6, 7, 8","en":"Times Tables 6, 7, 8"}},
+  {"phase":{"id":"Perkalian","en":"Multiplication"},"name":{"id":"Perkalian 9 dan 10","en":"Times Tables 9 and 10"}},
+  {"phase":{"id":"Pembagian","en":"Division"},"name":{"id":"Pembagian Kecil","en":"Small Division"}},
+  {"phase":{"id":"Pembagian","en":"Division"},"name":{"id":"Pembagian Menengah","en":"Intermediate Division"}},
+  {"phase":{"id":"Pembagian","en":"Division"},"name":{"id":"Pembagian Lanjut","en":"Advanced Division"}},
+  {"phase":{"id":"Operasi 3 Angka & Pola","en":"Three Numbers & Patterns"},"name":{"id":"Urutan Operasi","en":"Order of Operations"}},
+  {"phase":{"id":"Operasi 3 Angka & Pola","en":"Three Numbers & Patterns"},"name":{"id":"Pola Bilangan Naik","en":"Growing Patterns"}},
+  {"phase":{"id":"Operasi 3 Angka & Pola","en":"Three Numbers & Patterns"},"name":{"id":"Pola Pengurangan","en":"Decreasing Patterns"}},
+  {"phase":{"id":"Hitung Campuran Ringan","en":"Mixed Arithmetic"},"name":{"id":"Operasi Berurutan","en":"Addition and Subtraction"}},
+  {"phase":{"id":"Hitung Campuran Ringan","en":"Mixed Arithmetic"},"name":{"id":"Operasi Prioritas","en":"Multiplication and Division First"}},
+  {"phase":{"id":"Hitung Campuran Ringan","en":"Mixed Arithmetic"},"name":{"id":"Operasi Campuran","en":"Mixed Operations"}},
+  {"phase":{"id":"Tantangan & Boss","en":"Challenge & Boss"},"name":{"id":"Nilai yang Sama","en":"Equal Values"}},
+  {"phase":{"id":"Tantangan & Boss","en":"Challenge & Boss"},"name":{"id":"Perbandingan Cepat","en":"Quick Comparisons"}}
+]

@@ -8,7 +8,34 @@ export type Frame = {
   index: number
   reason: string
 }
-export type Board = { arena: Arena; frame: Frame; feedback?: string }
+export type Guide = { cells: number[]; dir: number; turn: boolean; pressed?: Set<number> }
+export type Board = { arena: Arena; frame: Frame; feedback?: string; guide?: Guide }
+
+export function previewRoute(arena: Arena, program: string[]): Guide | undefined {
+  if (!program.length) return
+  const start = initial(arena)
+  const cells = [start.pos]
+  let pressed: Set<number> | undefined
+  let dir = start.dir,
+    turn = false
+  try {
+    for (const frame of simulate(arena, program)) {
+      if (frame.grid[frame.pos] === 's') {
+        pressed ??= new Set()
+        pressed.add(frame.pos)
+      }
+      if (frame.pos !== cells.at(-1)) {
+        cells.push(frame.pos)
+        turn = false
+      } else if (frame.dir !== dir) turn = true
+      dir = frame.dir
+    }
+  } catch {
+    // An unfinished loop or condition has no executable route yet.
+    return
+  }
+  return { cells, dir, turn, pressed }
+}
 export const control = (op: string) => /^(?:[BOGCS]|x(?:[1-9]|1[0-2]))$/.test(op)
 export function initial(arena: Arena): Frame {
   const grid = arena.grid.join('')
@@ -98,6 +125,9 @@ export function simulate(arena: Arena, program: string[]) {
           grid[state.pos] = 's'
           grid[pair.gate] = 'd'
         }
+      } else if (here === 'S') {
+        // Moving or pushing would leave the unpressed switch.
+        state.reason = 'short'
       } else if (op === 'P') {
         const dest = at(2)
         if (ahead !== 'C' || !['.', 'H'].includes(grid[dest]!)) state.reason = 'push'

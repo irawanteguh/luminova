@@ -352,3 +352,97 @@ test('all RoboRules close-ups face Lumi at eye level', async ({ page }) => {
   )
   expect(failures).toEqual([])
 })
+
+test('level 8 switch supports Lumi, opens the gate and resets', async ({ page }) => {
+  await page.goto(path)
+  const states = await page.evaluate(
+    async ({ arena, program }) => {
+      const { roboScene } = (await import(
+        '/src/features/adventure/roboScene.ts' as string
+      )) as typeof import('../src/features/adventure/roboScene')
+      const { initial, simulate, previewRoute } = (await import(
+        '/src/features/adventure/robo.ts' as string
+      )) as typeof import('../src/features/adventure/robo')
+      const board = roboScene(arena)
+      const area = { width: 800, height: 640, left: 0, top: 0 }
+      const trace = simulate(arena, program)
+      const pad = board.scene.getObjectByName('switch-24')!
+      const start = initial(arena)
+      const guide = previewRoute(arena, program.slice(0, 10))
+      board.update(start, area, area, 0, 0, true, previewRoute(arena, program.slice(0, 7)))
+      if (pad.scale.y !== 1) throw new Error('Switch pressed before activation')
+      board.update(start, area, area, 0.02, 0.02, false, guide)
+      if (!(pad.scale.y < 1 && pad.scale.y > 0.25)) throw new Error('Missing press animation')
+      board.update(start, area, area, 1, 0, true, guide)
+      if (Number(pad.scale.y) !== 0.25 || start.grid[24] !== 'S')
+        throw new Error('Invalid preview')
+      board.update(start, area, area, 2, 0, true)
+      if (pad.scale.y !== 1) throw new Error('Switch stayed down without help')
+      board.update(trace[6]!, area, area, 3, 0, true, guide)
+      if (pad.scale.y !== 1) throw new Error('Preview pressed the switch early during play')
+      const blocked = simulate(arena, 'M M M M R M M M'.split(' ')).at(-1)!
+      const motion = board.update(blocked, area, area, 0, 0, true)
+      if (!motion.portrait || !motion.puzzled || blocked.pos !== 24)
+        throw new Error('Expected a puzzled close-up on the unpressed switch')
+      const samples = []
+      for (const frame of [initial(arena), ...trace, initial(arena)]) {
+        board.update(frame, area, area, 0, 0, true)
+        if (frame.pos === 24 || frame.pos === 54 || frame.index < 0)
+          samples.push([
+            frame.pos,
+            frame.grid[54],
+            Math.round(board.pawn.parent!.position.y * 1000),
+          ])
+      }
+      board.dispose()
+      return samples
+    },
+    { arena: levels[7]!, program: programs[7]! },
+  )
+  expect(states).toEqual([
+    [0, 'D', 0],
+    [24, 'D', 130],
+    [24, 'D', 130],
+    [24, 'd', 33],
+    [54, 'd', 0],
+    [54, 'd', 0],
+    [0, 'D', 0],
+  ])
+})
+
+test('help lowers only linked gates on every switch level', async ({ page }) => {
+  await page.goto(path)
+  await page.evaluate(
+    async ({ levels, programs }) => {
+      const { roboScene } = (await import(
+        '/src/features/adventure/roboScene.ts' as string
+      )) as typeof import('../src/features/adventure/roboScene')
+      const { initial, previewRoute } = (await import(
+        '/src/features/adventure/robo.ts' as string
+      )) as typeof import('../src/features/adventure/robo')
+      const area = { width: 800, height: 640, left: 0, top: 0 }
+      for (const [i, arena] of levels.entries()) {
+        if (!arena.links.length) continue
+        const board = roboScene(arena)
+        const start = initial(arena)
+        const program = programs[i]!
+        const first = previewRoute(arena, program.slice(0, program.indexOf('A') + 2))
+        const gates = arena.links.map((link) => board.scene.getObjectByName('gate-' + link.gate)!)
+        board.update(start, area, area, 0, 0, true)
+        board.update(start, area, area, 0.02, 0.02, false, first)
+        if (!(gates[0]!.scale.y > 0 && gates[0]!.scale.y < 1))
+          throw new Error('Missing gate animation')
+        board.update(start, area, area, 1, 0, true, first)
+        if (gates.some((gate, j) => gate.visible !== j > 0))
+          throw new Error('Wrong gate on level ' + (i + 1))
+        board.update(start, area, area, 2, 0, true, previewRoute(arena, program))
+        if (gates.some((gate) => gate.visible)) throw new Error('Gate still closed')
+        board.update(start, area, area, 3, 0, true)
+        if (gates.some((gate) => !gate.visible || gate.scale.y !== 1))
+          throw new Error('Gate not restored')
+        board.dispose()
+      }
+    },
+    { levels, programs },
+  )
+})

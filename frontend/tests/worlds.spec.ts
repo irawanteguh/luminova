@@ -38,10 +38,23 @@ for (const [index, world] of data.worlds.entries()) {
     await expect(canvas).toHaveAttribute('data-destination', world.id)
     const base = await canvas.getAttribute('data-resource-count')
     await button(p, world.title + ' Portal tersedia').click()
-    await expect(p.locator('.aw-map .aw-island')).toHaveCount(1)
-    await expect(p.locator('.aw-islands > button')).toHaveCount(0)
     await expect(canvas).toHaveAttribute('data-destination', world.id)
-    await button(p, stage.title.id + ' · Pratinjau').click()
+    if (world.id === 'math-mountain') {
+      await expect(p.locator('.aw-map .aw-island')).toHaveCount(2)
+      await expect(button(p, 'Single')).toBeEnabled()
+      await expect(button(p, 'Battle Coming Soon')).toBeDisabled()
+      await expect(p.getByText(stage.title.id)).toHaveCount(0)
+      await button(p, 'Masuk ke Single').click()
+      await expect(p.locator('.rr-levels button:disabled')).toHaveCount(19)
+      await button(p, 'Kembali ke Math Mountain').click()
+      await expect(button(p, 'Single')).toBeVisible()
+      // Retain coverage for old links independently of the new modes.
+      await p.goto('/dev/adventure?world=' + world.id + '&stage=' + stage.id)
+    } else {
+      await expect(p.locator('.aw-map .aw-island')).toHaveCount(1)
+      await expect(p.locator('.aw-islands > button')).toHaveCount(0)
+      await button(p, stage.title.id + ' · Pratinjau').click()
+    }
     await button(p, 'Main sekarang').click()
     await button(p, 'Giliranku').click()
     await expect(canvas).toHaveAttribute('data-adventure-scene', 'garden')
@@ -139,4 +152,85 @@ test('mobile landscapes', async ({ browser, baseURL }) => {
     expect(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await context.close()
   }
+})
+
+test('Math Mountain Single previews 20 levels without starting a game', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const path = '/dev/adventure/luna?world=math-mountain'
+  await page.goto(path)
+  const learningRequests: string[] = []
+  page.on('request', (request) => {
+    if (request.method() !== 'GET' && request.url().includes('/learning-sessions'))
+      learningRequests.push(request.method())
+  })
+  const single = button(page, 'Single')
+  const battle = button(page, 'Battle Coming Soon')
+  await expect(single).toHaveAttribute('aria-current', 'true')
+  await button(page, 'Game berikutnya').press('Enter')
+  await expect(battle).toHaveAttribute('aria-current', 'true')
+  await expect(battle).toBeInViewport({ ratio: 0.98 })
+  await page.locator('.aw-enter').press('Enter')
+  await expect(page).toHaveURL(path)
+  await button(page, 'Game sebelumnya').click()
+  await expect(single).toHaveAttribute('aria-current', 'true')
+  await button(page, 'Pengaturan').click()
+  await button(page, 'English').click()
+  await page.keyboard.press('Escape')
+  await single.press('Enter')
+  await expect(page).toHaveURL(path + '&stage=math-single')
+  await expect(page.getByRole('heading', { name: 'Math Mountain · Single' })).toBeFocused()
+  await expect(page.getByText('Addition to 20')).toBeVisible()
+  const stops = page.locator('.rr-levels .rr-disc')
+  await expect(stops).toHaveCount(20)
+  await expect(page.locator('.rr-locked')).toHaveCount(19)
+  await expect(button(page, 'Level 1')).toBeEnabled()
+  await expect(page.locator('.rr-go')).toHaveCount(1)
+  await expect(page.locator('.rr-earned, .aw-playing')).toHaveCount(0)
+  await expect(button(page, 'Level 20')).toBeDisabled()
+  await expect
+    .poll(() =>
+      stops
+        .locator('img')
+        .evaluateAll(
+          (images) =>
+            images.filter(
+              (image) => image instanceof HTMLImageElement && image.naturalWidth === 320,
+            ).length,
+        ),
+    )
+    .toBe(20)
+  for (const width of [390, 1280, 320]) {
+    await page.setViewportSize({ width, height: 800 })
+    const columns = width > 720 ? 5 : 2
+    const points = await stops.evaluateAll((items) =>
+      items.map((item) => {
+        const { x, y } = item.getBoundingClientRect()
+        return { x, y }
+      }),
+    )
+    for (let i = 1; i < points.length; i++) {
+      const p = points[i]!,
+        prev = points[i - 1]!
+      if (i % columns === 0) {
+        expect(p.y).toBeGreaterThan(prev.y)
+        expect(p.x).toBeCloseTo(prev.x, 0)
+      } else {
+        expect(p.y).toBeCloseTo(prev.y, 0)
+        expect(Math.sign(p.x - prev.x)).toBe(Math.floor(i / columns) % 2 === 0 ? 1 : -1)
+      }
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
+  }
+  await button(page, 'Back to Math Mountain').click()
+  await expect(single).toBeVisible()
+  await page.goto(path + '&stage=math-single&play=visual')
+  await expect(stops).toHaveCount(20)
+  await expect(page.locator('.aw-playing')).toHaveCount(0)
+  await page.goto(path + '&stage=math-battle&play=visual')
+  await expect(battle).toBeDisabled()
+  await expect(page.locator('.aw-playing, .rr-map')).toHaveCount(0)
+  expect(learningRequests).toEqual([])
 })

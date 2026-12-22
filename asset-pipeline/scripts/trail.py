@@ -1,4 +1,4 @@
-"""Render small, static Luminova clay models for the two adventure trails."""
+"""Render small, static Luminova clay models for the adventure trails."""
 from math import cos, pi, sin
 from pathlib import Path
 import subprocess
@@ -224,6 +224,114 @@ def journey(n):
         star(0,0,1.17,.89)
 
 
+def math_marker(n):
+    """Decorations only. They do not define the lesson or a reward."""
+    colors = [coral, blue, violet, mint, honey]
+    if n <= 5:
+        # The five enamel blocks share the colours of the mountain landmark.
+        color = colors[n-1]
+        box((0,0,.87),(.78,.34,.77),color,.19)
+        def bar(z, angle=0):
+            box((0,-.35,z),(.51,.072,.099),cream,.062).rotation_euler.y = angle
+        if n == 1:
+            bar(.87)
+            bar(.87,pi/2)
+        elif n == 2:
+            bar(.87)
+        elif n == 3:
+            bar(.87,pi/4)
+            bar(.87,-pi/4)
+        elif n == 4:
+            bar(.87)
+            for z in (.51,1.23):
+                bead(0,-.357,z,.126,cream)
+        else:
+            bar(.68)
+            bar(1.06)
+    elif n == 6:
+        box((0,0,.74),(.63,.63,.63),violet,.16)
+        for x in (-.32,.32):
+            for z in (.42,.74,1.06):
+                orb((x,-.63,z),(.1,.032,.1),white)
+        for x in (-.29,.29):
+            orb((x,x,1.37),(.11,.11,.032),white)
+        orb((.63,0,.74),(.032,.1,.1),white)
+    elif n == 7:
+        for side in (-1,1):
+            box((side*.77,0,.84),(.09,.18,.76),honey)
+        for i,z in enumerate((.39,.86,1.33)):
+            rail([(-.71,0,z),(.71,0,z)],ink,.034)
+            for j in range(4):
+                x = -.55+j*.23+(.41 if j>i else 0)
+                orb((x,0,z),(.112,.197,.197),colors[i])
+    elif n == 8:
+        for j in range(3):
+            for i in range(3-j):
+                bead((i-1+j/2)*.62,0,.42+j*.537,.31,colors[j])
+    elif n == 9:
+        for i in range(4):
+            a = i*pi/2
+            wedge = [(0,0)]+[(.75*cos(a+j*pi/32),.75*sin(a+j*pi/32)) for j in range(17)]
+            part = plaque(wedge,colors[i],.38,.035)
+            gap = .15 if i==0 else .03
+            part.location = gap*cos(a+pi/4),0,.89+gap*sin(a+pi/4)
+    elif n == 10:
+        for y,r,depth,color in [(0,.81,.36,blue),(-.18,.7,.07,cream)]:
+            cylinder((0,y,.92),r,depth,color).rotation_euler.x=pi/2
+        for j in range(12):
+            a=j*pi/6
+            bead(.56*cos(a),-.225,.92+.56*sin(a),.046,ink)
+        rail([(0,-.28,1.37),(0,-.28,.92),(.34,-.28,.92)],ink,.061)
+        bead(0,-.31,.92,.095,coral)
+    elif n == 11:
+        plaque([(-.9,.11),(.9,.11),(0,1.72)],coral,.44,.095)
+        plaque([(-.48,.42),(.48,.42),(0,1.28)],cream,.09).location.y=-.22
+    elif n == 12:
+        box((0,0,.73),(.62,.62,.62),blue,.12).rotation_euler.z=-.34
+        for i in range(3):
+            bead((i-1)*.34,-.7,.72,.104,cream)
+    elif n == 13:
+        for i in range(3):
+            cylinder((0,0,.34+i*.47),.62,.46,colors[4-i])
+    elif n == 14:
+        cylinder((0,0,.85),.74,1.5,coral,.065)
+        cylinder((0,0,.766),.52,.27,cream,.398)
+        bead(0,0,1.61,.136,yellow)
+    elif n == 15:
+        for i in range(3):
+            cylinder((0,0,.36+.49*i),.84-i*.24,.49,colors[i],.6-i*.24,4)
+    elif n == 16:
+        for i,h in enumerate((.55,1.07,1.58)):
+            box(((i-1)*.54,0,.1+h/2),(.25,.32,h/2),colors[i])
+    elif n == 17:
+        plaque([(-.74,.12),(.89,.12),(-.74,1.71)],honey,.33,.07)
+        for i in range(6):
+            box((-.53+i*.215,-.17,.26),(.024,.023,.097 if i%2 else .065),ink)
+        plaque([(-.46,.55),(.07,.55),(-.46,1.08)],cream,.06).location.y=-.17
+    elif n == 18:
+        cylinder((0,0,.22),.54,.23,violet)
+        cylinder((0,0,.89),.109,1.25,violet)
+        rail([(-.69,0,1.37),(.69,0,1.37)],honey,.075)
+        bead(0,0,1.48,.178,yellow)
+        for s,c in [(-1,coral),(1,blue)]:
+            x=s*.69
+            line([(x-.332,0,.61),(x,0,1.37),(x+.332,0,.61)],.029,ink)
+            cylinder((x,0,.54),.235,.184,c,.404)
+    elif n == 19:
+        for i in range(4):
+            tile_piece=plaque([(0,0),(-.71,-.71),(.71,-.71)],colors[i],.42)
+            tile_piece.rotation_euler.y=i*pi/2
+            tile_piece.location.z=.85
+    else:
+        cylinder((0,0,.23),.56,.23,violet)
+        cylinder((0,0,.53),.19,.48,honey)
+        for s in (-1,1):
+            rail([(s*.48,0,1.25),(s*.85,0,1.25),(s*.72,0,.88),(s*.37,0,.78)],yellow,.084)
+        cylinder((0,0,1.03),.31,.89,honey,.68)
+        cylinder((0,0,1.48),.71,.14,yellow)
+        star(0,-.555,1.1,.307)
+
+
 def render(name,n,model):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     cache.clear()
@@ -259,7 +367,10 @@ def render(name,n,model):
                     str(public/f'{name}-{n}.webp')],check=True)
 
 
+if '--math-only' not in sys.argv:
+    for number in range(1,21):
+        render("level",number,level)
+    for number in range(1,6):
+        render("step",number,journey)
 for number in range(1,21):
-    render("level",number,level)
-for number in range(1,6):
-    render("step",number,journey)
+    render("math",number,math_marker)

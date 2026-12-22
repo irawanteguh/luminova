@@ -261,15 +261,19 @@
   pointer-events: none !important;
 }
 /* Fade the waterfall into the sky without filtering the controls in front of it. */
+.aw-map .aw-canvas[data-overview] {
+  isolation: isolate;
+}
 .aw-map .aw-canvas[data-overview]::after {
+  z-index: 1;
   --span: min(100svh, 94vw);
   content: '';
   position: absolute;
-  inset: calc(50% + var(--span) * .24) 0 0;
+  inset: calc(50% + var(--span) * 0.2) 0 0;
   pointer-events: none;
-  background: linear-gradient(transparent, var(--haze) calc(var(--span) * .26));
+  background: linear-gradient(transparent, var(--haze) calc(var(--span) * 0.26));
   backdrop-filter: blur(13px);
-  mask-image: linear-gradient(transparent, #000 calc(var(--span) * .22));
+  mask-image: linear-gradient(transparent, #000 calc(var(--span) * 0.19));
 }
 .aw-map .aw-canvas img {
   object-fit: contain;
@@ -522,4 +526,30 @@
 }
 .aw-island[data-game='scale-balance'] img {
   filter: hue-rotate(170deg) drop-shadow(0 0.8rem 0.85rem #edba6245);
+}
+
+.aw-islands[data-modes] .aw-island {
+  opacity: 1;
+}
+.aw-islands[data-modes] .aw-island[aria-current='true']:disabled::before {
+  border-color: var(--color-sun);
+  background: var(--color-white);
+}
+.aw-island[data-game='math-battle'] img {
+  filter: hue-rotate(120deg);
+}
+
+@media (min-width: 38rem) {
+  .aw-map .aw-islands[data-modes] {
+    display: block;
+    max-width: 38rem;
+  }
+  .aw-islands[data-modes] > button,
+  .aw-islands[data-modes] .aw-track::before,
+  .aw-islands[data-modes] .aw-track::after {
+    display: none;
+  }
+  .aw-islands[data-modes] .aw-track {
+    --card: 50%;
+  }
 }

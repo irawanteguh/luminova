@@ -1,5 +1,25 @@
 # Luminova · Serah terima proyek
 
+22 Desember 2026 · Math Single mempertahankan garis benar selama babak berlangsung. MathSingle.tsx mengantrekan jawaban, learning.ts memakai token baru dari respons DEV dan mathScene.ts hanya mengubah material kartu saat dipilih. Jalankan `npm --prefix frontend run e2e -- math-single.spec.ts` dan `npm --prefix frontend test -- src/features/adventure/learning.test.ts`. Uji memakai Luna sintetis. Latensi profil pribadi dan perangkat fisik belum diukur. Tanpa perubahan server, skema, commit atau rilis.
+
+22 Desember 2026 · [Math Mountain Single](http://127.0.0.1:5173/dev/adventure/luna?world=math-mountain&stage=math-single) menggantikan pratinjau kosong setelah brief [D43](DECISION_LOG.md). Jalankan `npm run dev` lalu pilih Level 1. [Panggung dan bank soal](../engine/GAME_TEMPLATE.md) tersambung ke Stage, Engine dan [kontrak sesi](../architecture/API_SPECIFICATION.md). Lima pasangan menyimpan satu babak. Muat ulang di tengah babak mengulang babak itu. Bintang level diberikan setelah dua babak. Di DEV, SQLite terpisah dari MariaDB. Battle tetap Coming Soon dan tautan lama tetap berfungsi. Verifikasi Chrome menggunakan profil sintetis, termasuk simulasi 429 dan emulasi ponsel. Uji ulang dengan `npm --prefix frontend run e2e -- math-single.spec.ts`. Tinjauan di perangkat fisik masih terbuka. Vite memperingatkan ukuran bundel utama dan StageCanvas di atas 500 kB. Perubahan lokal belum dikomit atau dirilis.
+
+21 Desember 2026 · PO menyetujui peta 20 level Math Single. Uji /dev/adventure/luna?world=math-mountain&stage=math-single. AdventurePage dan MathSingleMap memakai TrailPath dan TrailModel dengan 20 WebP buatan trail.py. Peta hanya pratinjau tanpa sesi, soal atau bintang. Battle tetap Coming Soon. Pertahankan tautan lama Jembatan Bentuk secara terpisah. Tunggu brief sebelum membangun permainan Single. Tes terkait lulus di Chrome desktop dan emulasi ponsel. Tes visual beranda landing-worlds.png berbeda pada gambar pulau dan perlu ditinjau terpisah. Tidak ada migrasi atau perubahan API.
+
+21 Desember 2026 · PO meminta menu Math Mountain terpisah dari game lama. AdventurePage.tsx, adventure.css dan worlds.spec.ts berisi perubahan lokal. Tunggu brief PO sebelum membuat Math Single. Battle hanya informasi. Tautan Jembatan Bentuk tetap terpisah untuk kompatibilitas. Tidak ada perubahan API, database atau tahap baru. Perangkat fisik belum diuji.
+
+21 Desember 2026 · Pratinjau Bantuan menurunkan gerbang sesuai pasangan tombol di level 8, 15 dan 20. Uji Chrome mencakup animasi, aktivasi terpisah dan pemulihan gerbang.
+
+21 Desember 2026 · Bantuan RoboRules memperlihatkan tombol turun dan berubah hijau ketika simulasi mencapai perintah aktivasi yang valid. Saat bermain, tombol mengikuti langkah aktual.
+
+21 Desember 2026 · Garis Bantuan RoboRules mengikuti tinggi tombol. Pratinjau berhenti di tombol sampai perintah aktivasi ditambahkan sebelum maju.
+
+21 Desember 2026 · RoboRules menahan Lumi di tombol yang belum ditekan saat maju atau mendorong. Close-up memberi petunjuk aktivasi. Aturan klien dan server diuji bersama.
+
+21 Desember 2026 · RoboRules level 8 memperjelas perintah aktivasi. Pijakan Lumi mengikuti tinggi tombol dan gerbang menyusut saat dibuka. Uji scene Chrome mencakup aktivasi, lintasan dan reset.
+
+21 Desember 2026 · RoboRules 3D memakai toolbar transparan tanpa blur. Awan bergeser, planet mengayun dan bintang berkilau. Chrome dengan profil sintetis Luna menunjukkan latar diam saat preferensi kurangi gerakan aktif.
+
 21 Desember 2026 WIB · PO secara eksplisit mengizinkan HTTPS lokal, sertifikat DEV dan perubahan origin/proxy. Aktivasi selesai: frontend https://10.12.120.58:5173, backend tetap loopback 8080; file TLS 30 hari di .local/tls dan konfigurasi di kedua .env yang diabaikan Git. Trust store dan firewall tidak diubah. Probe HTTPS dengan CA sertifikat lokal eksplisit menghasilkan 200 untuk beranda, health dan session; mode guest serta cookie Secure terverifikasi. Login browser menunggu pemeriksaan Chrome/peninjauan sertifikat oleh PO. Penolakan aktivasi sebelumnya terselesaikan melalui izin spesifik ini; batas D10 tetap berlaku.
 
 21 Desember 2026 WIB · Login Chrome pada origin IP HTTP direproduksi gagal: origin frontend berbeda dari AUTH_WEB_ORIGIN loopback dan kebijakan menolak autentikasi HTTP non-loopback. Dukungan HTTPS Vite, penimpaan header proxy, trust proxy loopback development opt-in, serta generator sertifikat lokal 30 hari disiapkan. Aktivasi konfigurasi/sertifikat ditolak auto-review karena perlu persetujuan eksplisit untuk perubahan batas TLS/proxy/origin; belum diterapkan. Tidak ada trust store atau firewall diubah. Typecheck dan format Vite lulus; PHP lint App lulus. PHPUnit IdentityTest+FoundationTest lulus 27 tes/352 assertion dengan OPENSSL_CONF khusus proses; percobaan awal gagal karena konfigurasi OpenSSL Windows. Login HTTPS/browser dan perangkat iPad belum diuji. Lanjutkan setelah izin PO untuk aktivasi HTTPS, lalu tinjauan sertifikat oleh PO dan uji login ulang. Rincian di AUTHENTICATION_SYSTEM.
@@ -15,6 +35,8 @@
 **Phase 11 · IN REVIEW · READY WITH LIMITATIONS**
 
 **Phase 11A · 20 Desember 2026 · IN REVIEW · READY WITH LIMITATIONS**
+
+21 Desember 2026 · Kamera tampilan pulau terpisah dari pilihan aktivitas. Pratinjau jalur RoboRules memakai simulasi lokal dan berhenti saat Bantuan dimatikan. Uji sintetis Chrome mencakup tombol bantuan dan peta. Sebanyak 43 uji unit dan 5 regresi browser terarah lulus. Ponsel fisik belum diuji.
 
 21 Desember 2026 · Navigasi peta ke profil menggunakan rute /keluarga dan tetap mengikuti sesi aktif. Chrome dengan dua profil sintetis memverifikasi kembali ke daftar lalu memilih nama dan avatar lain. Pemeriksaan tata letak mencakup lebar 320–1440 piksel.
 

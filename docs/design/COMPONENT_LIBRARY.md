@@ -34,7 +34,7 @@ import { PrimaryButton, StagePath } from '@/components/ui'
 | BackButton | A, back, teks Kembali | Kembali konsisten. Tetap hormati guard tujuan |
 | CloseButton | A, close, nama Tutup | Tutup lapisan, tanpa perubahan domain |
 | WorldButton | A dan world dari worlds | Gunakan nama dan simbol dunia. Aksen hanya dekorasi |
-| [TrailPath dan TrailModel](../../frontend/src/components/ui/Trail.tsx) | Daftar tombol berurutan, jenis miniatur dan nomor | Garis mengikuti pusat pijakan. Status disampaikan lewat ikon dan label tombol. Tidak ada efek hover. Fokus keyboard tetap terlihat |
+| [TrailPath dan TrailModel](../../frontend/src/components/ui/Trail.tsx) | Daftar tombol berurutan, jenis miniatur (`step`, `level`, `math`) dan nomor | Garis mengikuti pusat pijakan. Status disampaikan lewat ikon dan label tombol. Tidak ada efek hover. Fokus keyboard tetap terlihat |
 | RewardButton | A, bintang, cue reward | Pengguna membuka presentasi, tidak memberi saldo |
 | TextInput | F, type text | Label tetap ada saat ditulis. Placeholder hanya contoh |
 | SearchInput | F, search | Filter lokal. Tampilkan hasil kosong |

@@ -1,5 +1,27 @@
 # Luminova · Riwayat perubahan
 
+22 Desember 2026 · Math Single mempertahankan garis setiap pasangan benar sampai pergantian babak. Kartu lain tetap bisa dipilih selama pemeriksaan server. Transisi babak dan level lebih singkat.
+
+22 Desember 2026 · Math Mountain Single dapat dimainkan dengan 200 soal, dua babak per level, papan pulau 3D, reaksi Lumi, garis cahaya dan bintang progres. Mendukung latihan, ID/EN, keyboard, sentuhan dan tampilan tanpa WebGL. Battle masih Coming Soon.
+
+21 Desember 2026 · Pilihan Single di Math Mountain kini membuka peta 20 level dengan miniatur matematika. Jalur berlanjut tanpa pergantian halaman. Soal belum tersedia dan Battle tetap Coming Soon.
+
+21 Desember 2026 · Math Mountain menampilkan dua pilihan mode yang belum dapat dimainkan. Single menunggu brief dan Battle berlabel Coming Soon. Kartu berjajar di desktop dan dapat digeser di layar kecil.
+
+21 Desember 2026 · Pratinjau Bantuan menurunkan gerbang sesuai pasangan tombol di level 8, 15 dan 20. Uji Chrome mencakup animasi, aktivasi terpisah dan pemulihan gerbang.
+
+21 Desember 2026 · Bantuan RoboRules memperlihatkan tombol turun dan berubah hijau ketika simulasi mencapai perintah aktivasi yang valid. Saat bermain, tombol mengikuti langkah aktual.
+
+21 Desember 2026 · Garis Bantuan RoboRules mengikuti tinggi tombol. Pratinjau berhenti di tombol sampai perintah aktivasi ditambahkan sebelum maju.
+
+21 Desember 2026 · RoboRules menahan Lumi di tombol yang belum ditekan saat maju atau mendorong. Close-up memberi petunjuk aktivasi. Aturan klien dan server diuji bersama.
+
+21 Desember 2026 · RoboRules level 8 memperjelas perintah aktivasi. Pijakan Lumi mengikuti tinggi tombol dan gerbang menyusut saat dibuka. Uji scene Chrome mencakup aktivasi, lintasan dan reset.
+
+21 Desember 2026 · RoboRules 3D memakai toolbar transparan tanpa blur. Awan bergeser, planet mengayun dan bintang berkilau. Chrome dengan profil sintetis Luna menunjukkan latar diam saat preferensi kurangi gerakan aktif.
+
+21 Desember 2026 · Peta utama menampilkan pulau lebih utuh dengan blur bertahap di bawah. Bantuan RoboRules dapat dinyalakan dan dimatikan untuk melihat jalur perintah.
+
 21 Desember 2026 · Dukungan HTTPS preview development disiapkan, belum diaktifkan: sertifikat lokal tanpa perubahan trust store, proxy TLS opt-in loopback, dan origin HTTPS. Perlindungan login HTTP tetap berlaku.
 
 21 Desember 2026 WIB · PO mengizinkan uji akses jaringan. FRONTEND_HOST=10.12.120.58 disimpan hanya di frontend/.env yang diabaikan Git; default tetap loopback. Beranda berhasil dimuat pada Chrome Windows melalui http://10.12.120.58:5173/. Backend tetap 127.0.0.1:8080. Belum diuji dari iPad/VPN; firewall tidak diubah. Izin ini untuk preview lokal, tanpa migrasi atau rilis.

@@ -254,6 +254,34 @@
       "poster": "/adventure/world-4.webp"
     },
     {
+      "id": "math-single",
+      "world": "math-mountain",
+      "version": "math-single-1",
+      "status": "preview",
+      "title": { "id": "Single", "en": "Single" },
+      "description": {
+        "id": "Cocokkan lima pasang kartu dalam dua babak.",
+        "en": "Match five pairs of cards in each of two rounds."
+      },
+      "accessibility": {
+        "id": "Gunakan sentuhan atau keyboard tanpa perlu menyeret.",
+        "en": "Tap or use the keyboard. No dragging required."
+      },
+      "prerequisites": [],
+      "poster": "/adventure/world-3.webp"
+    },
+    {
+      "id": "math-battle",
+      "world": "math-mountain",
+      "version": "math-battle-soon",
+      "status": "coming_soon",
+      "title": { "id": "Battle", "en": "Battle" },
+      "description": { "id": "Segera hadir", "en": "Coming Soon" },
+      "accessibility": { "id": "Belum dapat dimainkan", "en": "Not playable yet" },
+      "prerequisites": [],
+      "poster": "/adventure/world-3.webp"
+    },
+    {
       "id": "scale-balance",
       "world": "coding-city",
       "version": "scale-balance-soon",

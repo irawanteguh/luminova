@@ -94,13 +94,15 @@ final class Engine
         $this->check(!$this->find('current'), 409);
         $best = $this->progress($version);
         $checkpoint = (($input['restart'] ?? false) || isset($best['completed_at'])) ? 0 : (int) ($best['checkpoint'] ?? 0);
+        $mapped = in_array($version, ['robo-rules-1', MathSingle::RELEASE], true);
+        $rounds = $spec['rounds'] ?? 1;
         if (array_key_exists('practiceLevel', $input)) {
             $level = $input['practiceLevel'];
-            $this->check($version === 'robo-rules-1' && is_int($level) && $level >= 1
-                && $level <= ($best['checkpoint'] ?? 0) && !isset($input['restart']));
+            $this->check($mapped && is_int($level) && $level >= 1
+                && $level <= intdiv((int) ($best['checkpoint'] ?? 0), $rounds) && !isset($input['restart']));
             $mode = 'practice';
-            $checkpoint = $level - 1;
-        } elseif ($version === 'robo-rules-1') {
+            $checkpoint = ($level - 1) * $rounds;
+        } elseif ($mapped) {
             $this->check(empty($input['restart']) && !isset($best['completed_at']));
         }
         $row = ['id'=>bin2hex(random_bytes(16)), 'stage_id'=>$spec['stage'], 'release_id'=>$version,
@@ -132,11 +134,17 @@ final class Engine
     {
         $row['checkpoint']++;
         if ($row['task_mode'] === 'practice') {
+            if ($row['checkpoint'] % ($spec['rounds'] ?? 1) !== 0) {
+                $this->issue($row);
+                return;
+            }
             $row['status'] = 'completed';
             $row['finished'] = $this->now;
             return;
         }
-        $done = $row['checkpoint'] === count($spec['levels']);
+        $total = $spec['engine'] === MathSingle::class
+            ? MathSingle::LEVELS * MathSingle::ROUNDS : count($spec['levels']);
+        $done = $row['checkpoint'] === $total;
         $best = $this->progress($row['release_id']);
         $data = ['release_id'=>$row['release_id'], 'checkpoint'=>$row['checkpoint'], 'completed_at'=>$done ? $this->now : null];
         if (!$best) {
@@ -184,11 +192,12 @@ final class Engine
         }
         $this->check($action === 'attempts' && count($input) === 3 && ($input['sequence'] ?? null) === $q['tries']+1);
         $correct = $spec['engine']::evaluate(Stage::challenge($spec,$row), $input['answer'] ?? null);
-        $outcome = $correct ? 'correct' : 'retry';
+        $partial = $spec['engine'] === MathSingle::class && count($input['answer']['pairs']) < MathSingle::PAIRS;
+        $outcome = $correct ? ($partial ? 'matched' : 'correct') : 'retry';
         $this->add('attempts', ['challenge_id'=>$q['id'],'seq'=>$input['sequence'],
             'outcome'=>$outcome, 'assisted'=>(int) ($q['hints'] > 0)]);
         $query->update(['tries'=>$input['sequence']]);
-        if ($correct) {
+        if ($outcome === 'correct') {
             $this->advance($row,$spec);
         }
         return $outcome;
@@ -222,7 +231,9 @@ final class Engine
             $row = $this->find($id);
             $this->check($row !== null || $id === 'current',404);
             return ($row ? $this->snapshot($row) : ['session'=>null]) +
-                ['retired'=>$this->retired,'roboBest'=>(int) ($this->progress('robo-rules-1')['checkpoint'] ?? 0)];
+                ['retired'=>$this->retired,
+                 'mathRounds'=>(int) ($this->progress(MathSingle::RELEASE)['checkpoint'] ?? 0),
+                 'roboBest'=>(int) ($this->progress('robo-rules-1')['checkpoint'] ?? 0)];
         }
         $this->check((bool) preg_match('/^[A-Za-z0-9_-]{16,96}$/D',$key));
         $hash = hash('sha256',$key);

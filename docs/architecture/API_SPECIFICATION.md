@@ -1,5 +1,13 @@
 # Luminova · Kontrak REST v1
 
+## Math Mountain · Single
+
+Gunakan endpoint learning-sessions yang sama dengan RoboRules. POST start menerima `stageVersionId` bernilai `math-single-1`. Level baru terbuka berurutan. Untuk latihan kirim `practiceLevel` bilangan bulat 1–20 yang sudah selesai. Battle berstatus `coming_soon` dan tidak mempunyai rilis yang bisa dimulai. Tautan lama `jembatan-bentuk` tetap terpisah.
+
+GET current menambahkan `mathRounds` (0–40) per profil, juga ketika tidak ada sesi. Pada Single, `best` dan `checkpoint` menghitung babak. Tantangan berisi `levelId`, `round` (1 atau 2) serta lima kartu di masing-masing `questions` dan `answers`. Setiap kartu memiliki ID posisi dan `text` ID/EN. Urutan tetap selama babak dalam sesi yang sama.
+
+POST attempts mengirim `challengeId`, `sequence` dan seluruh pasangan pilihan pada babak aktif, misalnya `{"answer":{"pairs":{"q0":"a2","q4":"a0"}}}` untuk bagian jawaban. Satu kartu hanya boleh dipakai sekali. ID tidak valid atau pemakaian ganda menghasilkan 422. Hasil `retry` berarti ada kesalahan, `matched` berarti 1–4 pasangan benar dan `correct` berarti kelima pasangan benar. Setiap percobaan menggunakan CSRF, If-Match dan Idempotency-Key. Klien mengikuti Retry-After singkat pada 429 dengan kunci dan versi yang sama. Di DEV, percobaan Math Single memakai token CSRF dari respons terakhir tanpa GET tambahan. Jika POST ditolak dengan 403, klien membaca current dan hanya mencoba sekali lagi bila token sudah berubah, ID sesi serta revisi tetap sama. Jalur keluarga tetap membaca sesi sebelum menulis.
+
 ## Desain karakter DEV
 
 GET/POST `/api/v1/dev/family/designs` untuk daftar atau buat dan GET/PUT pada akhiran ID publik 32 digit heksadesimal untuk baca atau ubah. Hanya akun aktif terverifikasi pada sesi pending_guardian. Pemilik ditentukan dari sesi server. Muatan hanya alias, selections, manifestVersion dan rigVersion. CSRF, Idempotency-Key saat membuat, If-Match versi avatar saat mengubah. Versi usang menghasilkan 412 dan profil milik keluarga lain menghasilkan 404. GET tidak memberi akses ke anak aktif.

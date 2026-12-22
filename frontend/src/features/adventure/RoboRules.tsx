@@ -8,7 +8,7 @@ import {
   TrailPath,
 } from '@/components/ui'
 import { learningClient, type Snapshot } from './learning'
-import { initial, simulate, type Board, type Frame } from './robo'
+import { initial, previewRoute, simulate, type Board, type Frame } from './robo'
 import { RoboEditor } from './RoboEditor'
 import { Star, LockKeyhole, Play } from 'lucide-react'
 import levels from '../../../../config/robo-rules.json'
@@ -148,7 +148,15 @@ export default function RoboRules({
     ? celebration
     : frame?.reason && frame.reason !== 'win'
       ? ({
-          short: t('Hmm… kurang langkah, ya?', 'Hmm… a few more steps?'),
+          short:
+            frame.grid[frame.pos] === 'S'
+              ? t(
+                  'Tekan tombol dulu! Pilih «Jika di tombol → Aktifkan».',
+                  'On the switch! Choose “If on button → Activate”.',
+                )
+              : frame.grid[frame.pos] === 's'
+                ? t('Gerbang terbuka! Ayo maju.', 'Gate open! Let’s move.')
+                : t('Hmm… kurang langkah, ya?', 'Hmm… a few more steps?'),
           edge: t('Ups, aku jatuh! Coba kurangi langkahku.', 'Oops, I fell! Try fewer steps.'),
           blocked: t('Jalanku tertutup. Coba belok?', 'My path is blocked. Shall we turn?'),
           hole: t('Bagaimana cara menyeberang?', 'How do I cross this gap?'),
@@ -178,8 +186,9 @@ export default function RoboRules({
     }
   }, [client, scene, pauseScene])
   useEffect(() => {
-    scene(arena ? { arena, frame: frame ?? initial(arena), feedback } : null)
-  }, [scene, arena, frame, feedback])
+    const guide = hint && arena && !feedback ? previewRoute(arena, program) : undefined
+    scene(arena ? { arena, frame: frame ?? initial(arena), feedback, guide } : null)
+  }, [scene, arena, frame, feedback, hint, program])
   useEffect(() => {
     pauseScene(paused || !!error)
   }, [paused, pauseScene, error])
@@ -334,7 +343,10 @@ export default function RoboRules({
       </>
     )
   const pose = frame ?? initial(arena),
-    reason = reasons[invalid ? 'invalid' : pose.reason]
+    reason =
+      !invalid && pose.reason === 'short' && pose.grid[pose.pos] === 'S'
+        ? ['Tekan tombol dulu sebelum maju.', 'Press the switch before moving on.']
+        : reasons[invalid ? 'invalid' : pose.reason]
   return (
     <>
       <div className="rr-title">
@@ -345,9 +357,14 @@ export default function RoboRules({
         {!won && (
           <IconButton
             icon="hint"
+            selected={hint}
             label={t('Bantuan', 'Hint')}
             disabled={busy || running || frozen || paused || row.status !== 'active'}
             onClick={() => {
+              if (hint) {
+                help(false)
+                return
+              }
               help(true)
               void send(() => write(row, 'hints', { challengeId: q.id }))
             }}

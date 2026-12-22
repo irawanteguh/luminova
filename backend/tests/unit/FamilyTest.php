@@ -472,6 +472,77 @@ final class FamilyTest extends CIUnitTestCase
         self::assertSame(0,$start($input)['checkpoint']);
     }
 
+    public function testMathSingleRoundsAndPractice(): void
+    {
+        $id = $this->profiles['a'][0]['id'];
+        $this->familyAction('activate',id:$id);
+        $bank = json_decode(file_get_contents(APPPATH.'Learning/math-cards.json'),true,flags:JSON_THROW_ON_ERROR);
+        self::assertCount(20,$bank);
+        $start = fn(array $input)=>$this->familyAction('learn-start',$input,$id,bin2hex(random_bytes(16)));
+        $input = ['stageVersionId'=>'math-single-1'];
+        $this->blocked(410,fn()=>$start(['stageVersionId'=>'math-battle-soon']));
+        $this->blocked(422,fn()=>$start($input+['practiceLevel'=>1]));
+        $row = $start($input);
+        $attempt = function(array $pairs) use (&$row,$id) {
+            $q = $row['challenge'];
+            return $this->family->execute('learn-attempts',[
+                'challengeId'=>$q['id'],'sequence'=>$q['sequence'],'answer'=>['pairs'=>$pairs]],
+                $id, bin2hex(random_bytes(16)), '"'.$row['version'].'"',$row['id']);
+        };
+        $this->blocked(422,fn()=>$attempt(['q0'=>'a0','q1'=>'a0']));
+        $this->blocked(422,fn()=>$attempt(['q9'=>'a0']));
+        $seen = [];
+        for ($i=0;$i<42;$i++) {
+            if ($i===40) {
+                self::assertTrue($row['newStar']);
+                self::assertSame('completed',$row['status']);
+                $row = $start($input+['practiceLevel'=>1]);
+            }
+            $index = $i%40;
+            $q = $row['challenge'];
+            self::assertSame(intdiv($index,2)+1,$q['levelId']);
+            self::assertSame($index%2+1,$q['round']);
+            self::assertCount(5,$q['questions']);
+            self::assertCount(5,$q['answers']);
+            $answers = [];
+            foreach ($q['answers'] as $card) {
+                $answers[$card['text']['id']] = $card['id'];
+            }
+            self::assertCount(5,$answers);
+            $keys = array_column($bank[$q['levelId']-1],1,0);
+            self::assertCount(10,$keys);
+            $pairs = [];
+            foreach ($q['questions'] as $card) {
+                $question = $card['text']['id'];
+                if ($i<40) {
+                    self::assertArrayNotHasKey($question,$seen);
+                    $seen[$question] = true;
+                }
+                $pairs[$card['id']] = $answers[$keys[$question]];
+            }
+            if ($i===0) {
+                $row = $attempt(['q0'=>$pairs['q1']]);
+                self::assertSame('retry',$row['outcome']);
+                $row = $attempt(['q0'=>$pairs['q0']]);
+                self::assertSame('matched',$row['outcome']);
+                self::assertSame(0,$row['best']);
+                self::assertSame($q['questions'],$row['challenge']['questions']);
+            }
+            $row = $attempt($pairs);
+            self::assertSame('correct',$row['outcome']);
+            self::assertSame(min(40,$i+1),$row['best']);
+            if ($i===0) {
+                $current=$this->family->execute('learn-read', [], $id, '', '', 'current');
+                self::assertSame(1,$current['mathRounds']);
+                self::assertSame(2,$current['challenge']['round']);
+                self::assertSame(0,$current['roboBest']);
+            }
+        }
+        self::assertCount(200,$seen);
+        self::assertSame('completed',$row['status']);
+        self::assertFalse($row['newStar']);
+    }
+
     public function testWorldJourneys(): void
     {
         $id = $this->profiles['a'][0]['id'];

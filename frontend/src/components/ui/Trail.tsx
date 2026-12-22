@@ -6,12 +6,12 @@ export function TrailModel({
   number,
   children,
 }: {
-  kind: 'step' | 'level'
+  kind: 'step' | 'level' | 'math'
   number: number
   children?: ReactNode
 }) {
   return (
-    <span aria-hidden="true" className={'lv-stop' + (kind === 'level' ? ' rr-disc' : '')}>
+    <span aria-hidden="true" className={'lv-stop' + (kind === 'step' ? '' : ' rr-disc')}>
       <img
         src={'/adventure/trail/' + kind + '-' + number + '.webp'}
         width="320"

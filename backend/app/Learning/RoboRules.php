@@ -140,6 +140,9 @@ final class RoboRules
                     }
                     $grid[$pos] = 's';
                     $grid[$links[$pos]] = 'd';
+                } elseif ($grid[$pos] === 'S') {
+                    $reason = 'short';
+                    break;
                 } elseif ($op === 'P') {
                     if ($at(1) !== 'C' || !in_array($at(2),['.','H'],true)) {
                         $reason = 'push';

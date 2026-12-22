@@ -1,4 +1,4 @@
-import { Bot, Leaf, Zap, Scale, Gamepad2 } from 'lucide-react'
+import { Bot, Leaf, Zap, Scale, Gamepad2, UserRound, Swords } from 'lucide-react'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Experience, configure, useExperience, useScene } from '@/engine/animation/experience'
@@ -15,15 +15,18 @@ import { adventureRequest, useAdventure } from './useAdventure'
 import { catalog, readStages, type Stage, type StageList, type World } from './catalog'
 import './adventure.css'
 
-import type { GardenPlay } from './learning'
+import type { GardenPlay, MathReaction } from './learning'
 import type { Board } from './robo'
 import './robo.css'
 const gameIcons: Record<string, typeof Bot> = {
+  'math-single': UserRound,
+  'math-battle': Swords,
   'robo-rules': Bot,
   'eco-pipeline': Leaf,
   'laser-bounce': Zap,
   'scale-balance': Scale,
 }
+const MathSingle = lazy(() => import('./MathSingle'))
 const RoboRules = lazy(() => import('./RoboRules'))
 const LanternGame = lazy(() => import('./LanternGame'))
 const Scene = lazy(() => import('./AdventureScene'))
@@ -43,7 +46,7 @@ function Adventure({ demo }: { demo: boolean }) {
   const navigate = useNavigate()
   const [board, setBoard] = useState<Board | null>(null)
   const retired = params.get('stage') === 'paket-untuk-robot'
-  const playing = !retired && params.has('play') && params.has('stage')
+  const [reaction, react] = useState<MathReaction>('idle')
   const [game, setGame] = useState<GardenPlay | null>(null)
   const [gamePaused, setGamePaused] = useState(false)
   const lastWorld = useRef<string | undefined>(undefined)
@@ -74,7 +77,11 @@ function Adventure({ demo }: { demo: boolean }) {
     (item) => item.id === params.get('world') && item.status === 'available',
   )
   const stage =
-    world && stages?.find((item) => item.id === params.get('stage') && item.status === 'preview')
+    world &&
+    stages?.find(
+      (item) =>
+        item.world === world.id && item.id === params.get('stage') && item.status === 'preview',
+    )
   const quiet = reduced || !full || !!state?.child.settings.reducedMotion
   const sound =
     !!state?.child.settings.sound &&
@@ -84,16 +91,19 @@ function Adventure({ demo }: { demo: boolean }) {
     !gamePaused
   const id = state?.child.id
   const worldId = world?.id
+  const menuReady =
+    world && !stage && !retired && !stageError && stages?.every((item) => item.world === worldId)
+  const playing = !!stage && params.has('play')
+  const mathSingle = stage?.id === 'math-single'
+  const mathPlaying = mathSingle && playing
+  const mathMenu = menuReady && worldId === 'math-mountain'
   const games =
-    world &&
-    !stage &&
-    !retired &&
-    !stageError &&
-    stages?.length &&
-    stages.every((item) => item.world === worldId)
-      ? [...stages].sort(
-          (a, b) => Number(b.id === 'eco-pipeline') - Number(a.id === 'eco-pipeline'),
-        )
+    menuReady && stages?.length
+      ? mathMenu
+        ? stages.filter((item) => item.id !== 'jembatan-bentuk')
+        : [...stages].sort(
+            (a, b) => Number(b.id === 'eco-pipeline') - Number(a.id === 'eco-pipeline'),
+          )
       : null
   const single = games?.length === 1
   const carousel = !world || !!games
@@ -138,7 +148,7 @@ function Adventure({ demo }: { demo: boolean }) {
     return () => controller.abort()
   }, [worldId, id, demo, revision])
   const stageId = stage?.id
-  const levelMap = stageId === 'robo-rules' && !playing
+  const levelMap = (mathSingle || stageId === 'robo-rules') && !playing
   useEffect(() => {
     if (!worldId && lastWorld.current) {
       const index = state?.worlds.findIndex((item) => item.id === lastWorld.current)
@@ -194,6 +204,7 @@ function Adventure({ demo }: { demo: boolean }) {
     })
   }
   function go(item?: World, task?: Stage) {
+    if (task && task.status !== 'preview') return
     returnFocus.current = true
     play('navigate')
     if (!item) route({})
@@ -225,10 +236,12 @@ function Adventure({ demo }: { demo: boolean }) {
       'The map changed. Reload to get the latest version.',
     ),
   }[problem]
-  const label = (item: World) =>
+  const label = (item: World | Stage) =>
     ({
       available: text('Portal tersedia', 'Portal available'),
-      coming_soon: text('Segera hadir', 'Coming soon'),
+      preview: '',
+      coming_soon:
+        item.id === 'math-battle' ? 'Coming Soon' : text('Segera hadir', 'Coming soon'),
       locked: text('Terkunci', 'Locked'),
       unavailable: text('Tidak tersedia', 'Unavailable'),
     })[item.status]
@@ -292,8 +305,8 @@ function Adventure({ demo }: { demo: boolean }) {
                   <IconButton
                     icon="back"
                     label={
-                      levelMap
-                        ? text('Kembali ke Coding City', 'Back to Coding City')
+                      levelMap && world
+                        ? text('Kembali ke ', 'Back to ') + world.title
                         : text('Kembali ke peta', 'Back to map')
                     }
                     onClick={levelMap ? () => go(world) : leaveWorld}
@@ -364,7 +377,9 @@ function Adventure({ demo }: { demo: boolean }) {
           </nav>
         </header>
         <h1 ref={heading} tabIndex={-1} className="aw-heading">
-          {stage?.title[lang] ?? world?.title ?? text('Peta Petualangan', 'Adventure World')}
+          {mathSingle && world
+            ? world.title + ' · Single'
+            : (stage?.title[lang] ?? world?.title ?? text('Peta Petualangan', 'Adventure World'))}
         </h1>
         {demo && !playing && !state?.child.version && (
           <p>
@@ -397,7 +412,9 @@ function Adventure({ demo }: { demo: boolean }) {
                 )}
               </p>
             )}
-            <div className={board ? 'aw-grid rr-grid' : 'aw-grid'}>
+            <div
+              className={mathPlaying ? 'aw-grid ms-grid' : board ? 'aw-grid rr-grid' : 'aw-grid'}
+            >
               {!levelMap && (
                 <section
                   aria-label={text('Panggung petualangan', 'Adventure stage')}
@@ -418,6 +435,7 @@ function Adventure({ demo }: { demo: boolean }) {
                       atlas={immersive || (!stage && !playing) ? destination : undefined}
                       world={world}
                       game={playing ? game : null}
+                      math={mathPlaying ? reaction : undefined}
                       paused={paused || gamePaused || !!modal}
                       reduced={quiet}
                       lang={lang}
@@ -470,7 +488,11 @@ function Adventure({ demo }: { demo: boolean }) {
                 </section>
               )}
               {carousel ? (
-                <div className="aw-islands" data-single={single}>
+                <div
+                  className="aw-islands"
+                  data-single={single}
+                  data-modes={mathMenu || undefined}
+                >
                   {!single && (
                     <IconButton
                       icon="next"
@@ -489,13 +511,7 @@ function Adventure({ demo }: { demo: boolean }) {
                       const available = game
                         ? item.status === 'preview'
                         : item.status === 'available'
-                      const status = game
-                        ? available
-                          ? ''
-                          : item.status === 'coming_soon'
-                            ? text('Segera hadir', 'Coming soon')
-                            : text('Tidak tersedia', 'Unavailable')
-                        : label(item)
+                      const status = label(item)
                       const Symbol = gameIcons[item.id] ?? Gamepad2
                       return (
                         <button
@@ -574,6 +590,19 @@ function Adventure({ demo }: { demo: boolean }) {
                       </p>
                       <SecondaryButton onClick={() => go(world)}>Coding City</SecondaryButton>
                     </>
+                  ) : mathSingle ? (
+                    <Suspense fallback={<Skeleton label="Math Mountain" />}>
+                      <MathSingle
+                        key={state.child.id}
+                        child={state.child.id}
+                        demo={demo}
+                        lang={lang}
+                        frozen={paused || !!modal || suspended}
+                        quiet={quiet}
+                        onReaction={react}
+                        narrate={sound && !!state.child.settings.narration}
+                      />
+                    </Suspense>
                   ) : stage?.id === 'robo-rules' ? (
                     <Suspense fallback={<Skeleton label="RoboRules" />}>
                       <RoboRules

@@ -263,6 +263,11 @@
   border-radius: 0.28rem;
   font-size: clamp(0.65rem, 2.2vw, 1rem);
 }
+.rr-flat [data-guide='true'] {
+  box-shadow:
+    inset 0 0 0 0.21rem #6470ed,
+    inset 0 0 0.75rem 0.18rem #61ddff;
+}
 .rr-flat [data-cell='X'] {
   background: var(--color-lilac);
 }
@@ -297,12 +302,26 @@
   inset: 0 0 auto;
   height: var(--hud);
   z-index: 3;
-  background: rgb(255 255 255 / 45%);
-  backdrop-filter: blur(20px) saturate(140%);
-  border-bottom: 1px solid #ffffff85;
+  background: transparent;
   padding-inline: clamp(0.65rem, 2vw, 2rem);
   align-items: center;
   flex-wrap: nowrap;
+}
+.aw-playing:has(.rr-grid canvas) .aw-chip {
+  color: white;
+  text-shadow:
+    0 1px 3px #281960,
+    0 0 6px #281960;
+}
+.aw-playing:has(.rr-grid canvas) .aw-hud .lv-btn {
+  background: transparent;
+  color: white;
+  border-color: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 1px 2px #302460);
+}
+.aw-playing:has(.rr-grid canvas) .aw-hud .lv-btn:focus-visible {
+  outline: 3px solid white;
 }
 .rr-grid.aw-grid {
   position: relative;

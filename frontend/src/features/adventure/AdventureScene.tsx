@@ -14,7 +14,8 @@ import { Meter } from '@/engine/performance/Meter'
 import { cast, folder, motions, stage } from '@/features/landing/stage'
 import { SecondaryButton } from '@/components/ui'
 import { lanternScene } from './lanternScene'
-import type { GardenPlay } from './learning'
+import type { GardenPlay, MathReaction } from './learning'
+import { mathScene } from './mathScene'
 import { worldScene } from './worldScene'
 import { atlasLandmark } from './atlasLandmark'
 import type { World } from './catalog'
@@ -63,6 +64,7 @@ type SceneProps = {
   world?: World
   atlas?: World
   game: GardenPlay | null
+  math?: MathReaction
   avatar: Lumi
   garden: boolean
   paused: boolean
@@ -97,6 +99,19 @@ function View(
   const gameCamera = useRef(director.camera)
   const themed = useRef<ReturnType<typeof worldScene> | null>(null)
   const arena = props.board?.arena
+  const math = useRef<ReturnType<typeof mathScene> | null>(null)
+  const mathActive = !!props.math
+  useLayoutEffect(() => {
+    if (!mathActive) return
+    const board = mathScene(gl.domElement, invalidate, props.level === 'Rendah')
+    math.current = board
+    lastAction.current = ''
+    invalidate()
+    return () => {
+      math.current = null
+      board.dispose()
+    }
+  }, [mathActive, gl, invalidate, props.level])
   const lastAction = useRef('')
   const scratch = useRef<ReturnType<typeof scratchPose> | null>(null)
   const restingArm = useRef<Group['quaternion'] | undefined>(undefined)
@@ -144,7 +159,7 @@ function View(
       model.dispose()
     }
   }, [destination, props.level, invalidate])
-  const world = arena || showcase ? undefined : props.world?.id
+  const world = arena || showcase || mathActive ? undefined : props.world?.id
   useEffect(() => {
     const sky: Record<string, string> = {
       'number-island': '#b5eaff',
@@ -185,7 +200,7 @@ function View(
   const [book, setBook] = useState<Pack>()
   const clock = useRef({ result: '', time: 0, garden: false })
   const { avatar, level } = props
-  const inside = (props.garden || showcase) && !arena
+  const inside = (props.garden || showcase) && !arena && !mathActive
 
   useEffect(() => {
     scene.add(anchor)
@@ -278,7 +293,7 @@ function View(
 
   useEffect(() => {
     invalidate()
-  }, [props.garden, props.game, props.board, props.paused, invalidate])
+  }, [props.garden, props.game, props.board, props.math, props.paused, invalidate])
 
   useEffect(() => {
     const canvas = gl.domElement
@@ -330,6 +345,54 @@ function View(
     clock.current.time += dt
     const t = clock.current.time
     const aspect = size.width / Math.max(1, size.height)
+    if (math.current && current.math) {
+      const mountain = math.current
+      const reaction = current.math
+      mountain.update(t, dt, reaction)
+      if (hero) {
+        if (hero.root.parent !== mountain.pawn) mountain.pawn.add(hero.root)
+        hero.root.rotation.y = 0
+        hero.root.scale.setScalar(1)
+        const cheering = reaction === 'correct' || reaction === 'matched'
+        const action = cheering
+          ? 'Cheer'
+          : reaction === 'retry'
+            ? 'Thinking'
+            : reaction === 'select'
+              ? 'Idle'
+              : 'Wave'
+        if (lastAction.current !== action) {
+          lastAction.current = action
+          if (active) hero.animation.play(action, action === 'Idle', 0.18)
+          else hero.animation.pose(action)
+        }
+        hero.frame(
+          t,
+          dt,
+          current.avatar,
+          {
+            expression: cheering ? 'Merayakan' : reaction === 'retry' ? 'Berpikir' : 'Senang',
+            intensity: 0.85,
+            viseme: 'Diam',
+            gaze: 'Kamera',
+            blink: active,
+          },
+          !active,
+          0,
+          0,
+          0,
+          false,
+        )
+      }
+      gl.render(mountain.scene, mountain.camera)
+      gl.domElement.dataset.adventureScene = 'math'
+      const sample = meter.sample(gl, active, 0, 0, current.level)
+      if (sample) {
+        gl.domElement.dataset.metrics = JSON.stringify(sample)
+        if (active) current.metric(sample.p95)
+      }
+      return
+    }
     const board = robot.current
     if (board && current.board) {
       const pose = current.board.frame
@@ -340,6 +403,7 @@ function View(
         t,
         dt,
         current.reduced || current.paused,
+        current.board.guide,
       )
       if (current.board.feedback) {
         const bubble = gl.domElement
@@ -439,7 +503,16 @@ function View(
     anchor.position.y = lift * 0.88
     anchor.rotation.z = lift * -0.105
     const portrait = director.update(frame, aspect, t, dt, true, false)
-    const room = inside?.update(current.garden ? 'gate' : 'island', t, dt, !active, aspect, 1, 0, 0)
+    const room = inside?.update(
+      current.garden ? 'gate' : 'island',
+      t,
+      dt,
+      !active,
+      aspect,
+      1,
+      0,
+      0,
+    )
     if (room) room.portal.visible = !current.game && !themed.current
     if (room && inside && landmark.current) {
       const model = landmark.current
@@ -534,7 +607,11 @@ export default function AdventureScene(props: SceneProps) {
   const bad = !supported || broken || ['error', 'lost', 'off'].includes(state)
   return (
     <div className="aw-view">
-      <div ref={ref} className="aw-canvas" data-overview={props.atlas && !props.garden ? true : undefined}>
+      <div
+        ref={ref}
+        className="aw-canvas"
+        data-overview={props.atlas && !props.garden ? true : undefined}
+      >
         {supported && state !== 'off' && state !== 'error' && (
           <StageCanvas
             key={attempt}
@@ -581,10 +658,10 @@ export default function AdventureScene(props: SceneProps) {
           (bad || !ready) && <img src={(props.atlas ?? props.world)?.poster} alt="" />
         )}
       </div>
-      {props.garden && !ready && !bad && (
+      {props.garden && !props.math && !ready && !bad && (
         <p role="status">{en ? 'Loading Lumi and the map…' : 'Memuat Lumi dan peta…'}</p>
       )}
-      {bad && !props.board && (
+      {bad && !props.board && !props.math && (
         <div className="aw-row">
           <p role="status">
             {props.game?.kind

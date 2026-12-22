@@ -1,6 +1,16 @@
 # Template permainan
 
+## Math Mountain · Single
+
+[Peta](../../config/math-single.json) memuat 20 topik ID/EN. [Bank soal server](../../backend/app/Learning/math-cards.json) berisi sepuluh soal unik per level. [Evaluator](../../backend/app/Learning/MathSingle.php) mengacak dua kolom secara terpisah untuk setiap babak lima pasangan. Jawaban bernilai sama dipisahkan antarbabak agar hanya ada satu pasangan benar. Level 14 memuat sembilan pola penjumlahan dan contoh kali tiga dari brief. Level 19 mencocokkan ekspresi senilai. Level 20 memakai lebih besar, lebih kecil dan sama dengan.
+
+[Papan](../../frontend/src/features/adventure/MathSingle.tsx) menerima klik, sentuhan atau keyboard dari salah satu kolom. Garis putus-putus muncul segera saat dua kartu dipilih. Pemain tetap bisa memilih kartu lain. Klien mengirim pilihan satu per satu sesuai revisi sesi. Garis benar tetap terlihat sampai ganti babak dan hanya garis salah yang dilepas. Lima pasangan benar memicu babak berikutnya. Dua babak membuka satu bintang di peta dan level selanjutnya. Latihan mencakup kedua babak tanpa hadiah ganda. [Panggung Three.js](../../frontend/src/features/adventure/mathScene.ts) memakai StageCanvas dan karakter yang sama dengan peta. Kartu tetap dapat dipilih tanpa WebGL. Narasi kartu memakai suara lokal jika tersedia dan diaktifkan. Mode gerak terbatas mempertahankan tanda centang dan garis pasangan.
+
+Uji dengan `npm --prefix frontend run e2e -- math-single.spec.ts` setelah server lokal berjalan. Tes memakai profil sintetis Luna. Uji evaluator berada di `FamilyTest::testMathSingleRoundsAndPractice`.
+
 ## RoboRules · Phase 11A
+
+Saat Bantuan aktif, simulasi lokal menggambar jalur perintah yang disusun pemain hingga langkah terakhir yang dapat ditempuh. Panah bergerak mengikuti arah perjalanan dan diam dalam mode gerak terbatas. Tanpa WebGL, petak jalur ditandai warna. Penyuntingan tidak mengirim percobaan ke server.
 
 Peta menampilkan 20 [miniatur](ASSET_PIPELINE.md) tanpa paginasi. Urutan baca tetap 1–20, dengan lima kolom pada layar lebar dan dua kolom hingga 720 piksel. Garis penuh menandai jalur yang ditempuh, bintang untuk level selesai, ikon main untuk level aktif dan gembok untuk level terkunci. Hover tidak mengubah tampilan. Pilihan dan pemulihan sesi tetap mengikuti progres dari server.
 

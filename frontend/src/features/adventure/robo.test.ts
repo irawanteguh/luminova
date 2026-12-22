@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { expect, test } from 'vitest'
 import levels from '../../../../config/robo-rules.json'
 import programs from '../../../../backend/app/Learning/robo-solutions.json'
-import { simulate } from './robo'
+import { previewRoute, simulate } from './robo'
 const php = String.raw`require "../backend/app/Learning/RoboRules.php";
 foreach(json_decode(stream_get_contents(STDIN),true) as [$l,$p]){
 try{App\Learning\RoboRules::validate($l);$out[]=App\Learning\RoboRules::run($l,$p);}
@@ -36,6 +36,7 @@ const pairs = [
   ...cases,
   [{ ...arena, maxMoves: 1 }, ['M', 'M']] as const,
   [levels[10]!, ['M', 'M', 'M', 'M']] as const,
+  [levels[7]!, 'M M M M R M M M M'.split(' ')] as const,
   [levels[14]!, 'M M M M A A'.split(' ')] as const,
 ]
 const results = JSON.parse(
@@ -86,6 +87,8 @@ test('limits, alternate routes, bridges and independent gates', () => {
     [18, 6],
     [26, 64],
   ])
+  expect(results.at(-2)).toMatchObject({ pos: 24, reason: 'short' })
+  expect(results.at(-2).grid[54]).toBe('D')
   expect(results[22].reason).toBe('limit')
   expect(results[6].grid[4]).toBe('=')
   expect(results.at(-1).grid[34]).toBe('d')
@@ -113,4 +116,17 @@ test('an extra forward step off the goal falls instead of winning, including rep
     expect(frames.at(-1)).toMatchObject(server[i])
     expect(frames.some((f) => f.reason === 'win')).toBe(false)
   }
+})
+
+test('Bantuan mengikuti belokan, pengulangan dan batas papan', () => {
+  const approach = 'M M M M R M M'.split(' ')
+  expect(previewRoute(levels[7]!, [...approach, 'M'])?.cells.at(-1)).toBe(24)
+  expect(previewRoute(levels[7]!, [...approach, 'S', 'A', 'end', 'M'])?.cells.slice(-2)).toEqual([
+    24, 34,
+  ])
+  expect(previewRoute(arena, [])).toBeUndefined()
+  expect(previewRoute(arena, ['x2', 'M', 'end', 'R', 'M'])?.cells).toEqual([40, 41, 42, 52])
+  expect(previewRoute(arena, ['M', 'L'])).toEqual({ cells: [40, 41], dir: 3, turn: true })
+  expect(previewRoute(arena, ['L', 'L', 'M'])?.cells).toEqual([40])
+  expect(previewRoute(arena, ['x2', 'M'])).toBeUndefined()
 })
