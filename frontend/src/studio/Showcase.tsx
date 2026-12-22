@@ -108,7 +108,7 @@ function Foundation() {
                     'Ayo bermain!',
                     'Dunia Awan',
                     'Pilih dunia',
-                    'Kebun Lentera',
+                    'Jembatan Bentuk',
                     'Selamat datang!',
                     'Berpetualang bersama.',
                     'Contoh aktivitas',

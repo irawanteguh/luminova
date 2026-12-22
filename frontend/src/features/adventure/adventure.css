@@ -100,6 +100,14 @@
   isolation: isolate;
   overflow: clip;
 }
+.aw-map[data-world='preschool'] {
+  --sky: #8cc8ff;
+  --haze: #ffe4f5;
+}
+.aw-map[data-world='animals'] {
+  --sky: #65cde1;
+  --haze: #fff0b8;
+}
 .aw-map[data-world='number-island'] {
   --sky: #55b9fa;
   --haze: #b3eeff;
@@ -394,7 +402,7 @@
 .aw-island:enabled:is(:hover, :focus-visible)::before {
   border-color: #ffd254;
 }
-.aw-island[aria-current='true']:enabled::after {
+.aw-island[aria-current='true']:enabled:not([aria-disabled='true'])::after {
   content: '';
   border-block: 0.43rem solid transparent;
   border-left: 0.65rem solid currentColor;
@@ -416,6 +424,17 @@
   background: none;
   padding: 0;
   font-weight: 800;
+}
+.aw-islands[data-preschool] small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  color: inherit;
+  font-size: 0.87rem;
+}
+.aw-islands[data-preschool] .aw-island[aria-current='true']::before {
+  background: linear-gradient(#7755df, #5133b7);
 }
 .aw-map[data-contrast='true'] .aw-island::before {
   border-color: currentColor;

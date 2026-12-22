@@ -16,8 +16,7 @@ final class Puzzle
     public static function generate(array $palette, int|string $parameter, int $level, int $seed): array
     {
         $kind = $palette[0] ?? '';
-        if ($level<0 || $level>2 || ($kind!=='pattern' && !is_int($parameter))
-            || ($kind==='letter' && ($parameter<2 || $parameter>4))) {
+        if ($level<0 || $level>2 || ($kind!=='pattern' && !is_int($parameter))) {
             throw new DomainException('level',409);
         }
         $random = new Randomizer(new Mt19937($seed ^ ($level+1)));
@@ -25,19 +24,6 @@ final class Puzzle
         $slots = 1;
         $extra = [];
         switch ($kind) {
-            case 'count':
-                if (!in_array($parameter,[3,5,10],true)) {
-                    throw new DomainException('range',409);
-                }
-                $amount = $random->getInt(1,$parameter);
-                $cue = array_fill(0,$amount,'apple');
-                $pool = array_values(array_diff(range(1,$parameter),[$amount]));
-                $options = array_map('strval',[$amount,...array_slice($random->shuffleArray($pool),0,2)]);
-                break;
-            case 'letter':
-                $options = array_slice($random->shuffleArray(['A','B','K','M','S','T']),0,$parameter);
-                $cue = [$options[0]];
-                break;
             case 'shape':
                 $options = array_slice($shapes,0,$level===0?2:3);
                 $slots = $parameter;
@@ -99,8 +85,7 @@ final class Puzzle
         $cue = $view['cue'];
         return match ($view['kind']) {
             'robot'=>self::walk($refs)===$cue,
-            'count'=>$refs===[(string) count($cue)],
-            'shape','letter'=>$refs===$cue,
+            'shape'=>$refs===$cue,
             'pattern'=>$refs===[$cue[count($cue)%$view['period']]],
             default=>false,
         };

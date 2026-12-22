@@ -1,17 +1,13 @@
 import {
   BoxGeometry,
-  CanvasTexture,
   Color,
   ConeGeometry,
   CylinderGeometry,
   Float32BufferAttribute,
   Group,
   Mesh,
-  MeshBasicMaterial,
   MeshStandardMaterial,
-  PlaneGeometry,
   SphereGeometry,
-  SRGBColorSpace,
   Vector3,
   type Camera,
   type BufferGeometry,
@@ -61,54 +57,7 @@ export function worldScene(world: string, cue: (number | string)[], low: boolean
     box(wood, [x, y, z], [0.95, 0.095, 0.43])
     box(gold, [x, y + 0.04, z], [0.96, 0.045, 0.44])
   }
-  if (world === 'number-island') {
-    for (let i = 0; i < 6; i++)
-      box(i % 2 ? wood : '#c87a43', [-0.365 + 0.146 * i, -0.27, 0], [0.14, 0.075, 0.54])
-    for (const x of [-0.4, 0.4]) {
-      box(wood, [x, -0.29, -0.17], [0.09, 0.48, 0.09])
-      ball(gold, [x, -0.045, -0.17], 0.055)
-    }
-    box(sky, [0, -0.48, 0], [1.01, 0.11, 0.54])
-    box(rose, [0, -0.384, 0.23], [0.56, 0.115, 0.21])
-    box(cream, [0, -0.319, 0.23], [0.62, 0.03, 0.22])
-    const apples = cue.length || 3
-    for (let i = 0; i < apples; i++) {
-      const x = ((i % 5) - (Math.min(5, apples - 5 * Math.floor(i / 5)) - 1) / 2) * 0.164,
-        y = -0.14 + 0.17 * Math.floor(i / 5)
-      ball('#ed2641', [x, y, 0.085], 0.082)
-      box(mint, [x + 0.022, y + 0.089, 0.085], [0.075, 0.034, 0.04], 0.6)
-      ball(cream, [x - 0.025, y + 0.035, 0.151], 0.014)
-    }
-    box(wood, [-0.33, 0.22, -0.18], [0.032, 0.52, 0.04])
-    part(new ConeGeometry(1, 1, 3), cream, [-0.2, 0.26, -0.18], [0.25, 0.37, 0.045])
-  } else if (world === 'alphabet-forest') {
-    surface(0, -0.44, 0)
-    box(wood, [0, -0.11, 0], [0.19, 0.69, 0.19])
-    for (const x of [-1, 1]) box(wood, [x * 0.14, -0.035, 0], [0.095, 0.43, 0.09], -x * 0.7)
-    for (const [i, x] of [-0.26, 0, 0.26].entries())
-      ball(i === 1 ? '#179b6e' : mint, [x, i === 1 ? 0.31 : 0.15, 0], 0.25, 0.27)
-    for (const x of [-0.32, 0.32]) {
-      ball(gold, [x, 0.21, 0.2], 0.048)
-      ball(rose, [x * 0.75, 0.38, 0.14], 0.047)
-    }
-    disc(wood, [0, 0.11, 0.25], 0.218)
-    disc(cream, [0, 0.11, 0.28], 0.19)
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = 128
-    const ctx = canvas.getContext('2d')!
-    ctx.font = 'bold 105px sans-serif'
-    ctx.textAlign = 'center'
-    ctx.fillStyle = ink
-    ctx.fillText(String(cue[0] ?? 'A'), 64, 102)
-    const map = new CanvasTexture(canvas)
-    map.colorSpace = SRGBColorSpace
-    const letter = new Mesh(
-      new PlaneGeometry(0.36, 0.36),
-      new MeshBasicMaterial({ map, transparent: true }),
-    )
-    letter.position.set(0, 0.11, 0.309)
-    model.add(letter)
-  } else if (world === 'math-mountain') {
+  if (world === 'math-mountain') {
     for (const x of [-0.34, 0.34]) {
       box('#70589b', [x, -0.3, 0], [0.28, 0.42, 0.34])
       cone('#8673c7', [x, 0.1, -0.14], 0.29, 0.81)
@@ -159,14 +108,7 @@ export function worldScene(world: string, cue: (number | string)[], low: boolean
       ball(mint, [x, -0.06, 0], 0.085, 0.155)
     }
   }
-  const base =
-    world === 'number-island'
-      ? -0.54
-      : world === 'math-mountain'
-        ? -0.52
-        : world === 'logic-land'
-          ? -0.406
-          : -0.49
+  const base = world === 'math-mountain' ? -0.52 : world === 'logic-land' ? -0.406 : -0.49
   ball('#785f9f', [0, base, -0.01], 0.39, 0.033)
   const combined = mergeGeometries(pieces)
   for (const piece of pieces) piece.dispose()

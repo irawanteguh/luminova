@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useLayoutEffect } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import walkData from './lumi-walk.clip?raw'
-import { AnimationClip, Color, Raycaster, Vector2, Group, Quaternion, Vector3 } from 'three'
+import { AnimationClip, Color, Group, Quaternion, Vector3 } from 'three'
 import { StageCanvas, type RendererState } from '@/engine/rendering/StageCanvas'
 import { supportsWebGL2, type Quality } from '@/engine/rendering/config'
 import { Adaptive } from '@/engine/rendering/profiles'
@@ -13,7 +13,6 @@ import type { Lumi } from '@/engine/character/config'
 import { Meter } from '@/engine/performance/Meter'
 import { cast, folder, motions, stage } from '@/features/landing/stage'
 import { SecondaryButton } from '@/components/ui'
-import { lanternScene } from './lanternScene'
 import type { GardenPlay, MathReaction } from './learning'
 import { mathScene } from './mathScene'
 import { worldScene } from './worldScene'
@@ -95,8 +94,6 @@ function View(
     () => new AssetShelf((detail, signal) => loadPart(detail, signal, folder)),
   )
   const [anchor] = useState(() => new Group())
-  const activity = useRef<ReturnType<typeof lanternScene> | null>(null)
-  const gameCamera = useRef(director.camera)
   const themed = useRef<ReturnType<typeof worldScene> | null>(null)
   const arena = props.board?.arena
   const math = useRef<ReturnType<typeof mathScene> | null>(null)
@@ -162,8 +159,6 @@ function View(
   const world = arena || showcase || mathActive ? undefined : props.world?.id
   useEffect(() => {
     const sky: Record<string, string> = {
-      'number-island': '#b5eaff',
-      'alphabet-forest': '#baf1d5',
       'math-mountain': '#ffe3bc',
       'coding-city': '#c6c5fc',
       'logic-land': '#ffd4dc',
@@ -173,7 +168,7 @@ function View(
   }, [world, scene, invalidate])
   const cue = JSON.stringify(props.game?.cue ?? [])
   useEffect(() => {
-    if (!world || world === 'color-kingdom') return
+    if (!world) return
     const decor = worldScene(world, JSON.parse(cue), props.level === 'Rendah')
     themed.current = decor
     scene.add(decor.root)
@@ -183,18 +178,6 @@ function View(
       decor.dispose()
     }
   }, [world, scene, cue, invalidate, props.level])
-  const playing = !!props.game && world === 'color-kingdom'
-  useEffect(() => {
-    if (!playing) return
-    const board = lanternScene(props.level === 'Rendah')
-    activity.current = board
-    scene.add(board.root)
-    invalidate()
-    return () => {
-      activity.current = null
-      board.dispose()
-    }
-  }, [playing, scene, invalidate, props.level])
   const actor = useRef<Actor | null>(null)
   const garden = useRef<Garden | null>(null)
   const [book, setBook] = useState<Pack>()
@@ -294,46 +277,6 @@ function View(
   useEffect(() => {
     invalidate()
   }, [props.garden, props.game, props.board, props.math, props.paused, invalidate])
-
-  useEffect(() => {
-    const canvas = gl.domElement
-    const ray = new Raycaster()
-    let start = 0
-    let vertical = 0
-    function down(event: PointerEvent) {
-      start = event.clientX
-      vertical = event.clientY
-    }
-    function up(event: PointerEvent) {
-      if (!activity.current || Math.hypot(event.clientX - start, event.clientY - vertical) > 12)
-        return
-      const bounds = canvas.getBoundingClientRect()
-      ray.setFromCamera(
-        new Vector2(
-          ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
-          (-(event.clientY - bounds.top) / bounds.height) * 2 + 1,
-        ),
-        gameCamera.current,
-      )
-      const board = activity.current,
-        game = local.current.game
-      if (board && game) {
-        if (ray.intersectObject(board.lamp, true).length) game.submit()
-        else
-          board.bulbs.forEach(({ bulb }, i) => {
-            const option = game.options[i]
-            if (option && bulb.visible && ray.intersectObject(bulb, true).length)
-              game.choose(option.id)
-          })
-      }
-    }
-    canvas.addEventListener('pointerdown', down)
-    canvas.addEventListener('pointerup', up)
-    return () => {
-      canvas.removeEventListener('pointerdown', down)
-      canvas.removeEventListener('pointerup', up)
-    }
-  }, [gl])
 
   useFrame(({ size }, delta) => {
     if (gl.getContext().isContextLost()) return
@@ -528,13 +471,6 @@ function View(
       themed.current.root.visible = !!room
       if (room) themed.current.update(room.camera, current.game, t, active)
     }
-    if (activity.current) {
-      activity.current.root.visible = !!room && !!current.game
-      if (room && current.game) {
-        gameCamera.current = room.camera
-        activity.current.update(room.camera, current.game, t, active)
-      }
-    }
     if (hero) {
       const result = current.game?.result ?? ''
       if (result !== clock.current.result) {
@@ -668,13 +604,9 @@ export default function AdventureScene(props: SceneProps) {
               ? en
                 ? '3D unavailable. Use the activity below.'
                 : '3D tidak tersedia. Gunakan aktivitas di bawah.'
-              : props.game
-                ? en
-                  ? '3D unavailable. Use the lights below.'
-                  : '3D tidak tersedia. Gunakan pilihan cahaya di bawah.'
-                : en
-                  ? '3D preview unavailable. Continue with the world cards.'
-                  : 'Pratinjau 3D tidak tersedia. Lanjutkan melalui kartu dunia.'}
+              : en
+                ? '3D preview unavailable. Continue with the world cards.'
+                : 'Pratinjau 3D tidak tersedia. Lanjutkan melalui kartu dunia.'}
           </p>
           <SecondaryButton
             onClick={() => {

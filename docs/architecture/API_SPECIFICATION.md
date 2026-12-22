@@ -20,7 +20,7 @@ GET/POST `/api/v1/dev/family/designs` untuk daftar atau buat dan GET/PUT pada ak
 
 ## Phase 11A · Coding City
 
-Katalog adventure-11a menampilkan robo-rules-1 dan tiga entri coming_soon. Start robot-1 atau versi tanpa template mengembalikan 410. GET current menyertakan roboBest dan retired saat sesi lama ditutup. POST start menerima stageVersionId robo-rules-1 dengan practiceLevel opsional berupa integer 1 sampai roboBest. Sesi latihan memakai taskMode practice. Snapshot challenge.arena menyertakan grid, links, allowed, name, instruction, tip, maxMoves dan maxBlocks tanpa solusi.
+Katalog adventure-11a-preschool menampilkan robo-rules-1 dan tiga entri coming_soon. Start robot-1 atau versi tanpa template mengembalikan 410. GET current menyertakan roboBest dan retired saat sesi lama ditutup. POST start menerima stageVersionId robo-rules-1 dengan practiceLevel opsional berupa integer 1 sampai roboBest. Sesi latihan memakai taskMode practice. Snapshot challenge.arena menyertakan grid, links, allowed, name, instruction, tip, maxMoves dan maxBlocks tanpa solusi.
 
 POST attempts menggunakan challengeId, sequence dan answer.program berupa daftar string datar, contoh ["x9","M","end"]. Maksimal 4096 byte, 128 token termasuk penutup, 64 blok dan batas level [sesuai template](../engine/GAME_TEMPLATE.md). Struktur JSON salah ditolak dengan 400, instruksi tak sah dengan 422. Program sah yang gagal menghasilkan retry. Gunakan CSRF, Idempotency-Key dan If-Match seperti sebelumnya.
 
@@ -103,38 +103,28 @@ Semua path berikut relatif ke `/children/{child}`, mode A. GET katalog dan kolek
 | GET `/progress`, `/rewards`, `/inventory`, `/achievements` | Snapshot per profil dan riwayat berhalaman |
 | GET, PUT `/home` dan `/pets` | Fase lanjutan. Penempatan dan pilihan pose hanya atas item yang dimiliki |
 
-## Ekstensi Phase 11
+## Katalog Preschool dan puzzle
 
-Kelima stage baru menerima taskMode visual dan [answer.pieces](../engine/GAME_TEMPLATE.md) pada endpoint yang sama. Body menerima satu tingkat tambahan untuk daftar ID. Katalog adventure-2 mempertahankan versi lantern-1 dan payload optionId. Tidak ada endpoint baru.
+GET worlds mengembalikan version, groups dan worlds. Versi adventure-11a-preschool menyertakan satu grup preschool. Daftar members berurutan color-kingdom, number-island, alphabet-forest dan animals. Tiga status pertama locked dan yang terakhir coming_soon. GET stages mengembalikan 403 untuk keempatnya dan 404 untuk preschool karena ID grup hanya untuk navigasi.
+
+Pada klien, ?group=preschool membuka peta kedua. Tautan lama ke kebun-lentera, dermaga-buah dan pohon-berbisik diganti dengan tautan grup dan parameter focus sesuai ID pulau. Klien melepaskan stage, play dan result tanpa meminta sesi. Permintaan memulai rilis lantern-1, count-1 atau letter-1 ditolak dengan 410. Pembacaan sesi kedaluwarsa tetap dapat menampilkan riwayat.
+
+Jalan Ubin dan Jembatan Bentuk menerima taskMode visual dan [answer.pieces](../engine/GAME_TEMPLATE.md) pada endpoint yang sama.
 
 ## Implementasi lokal Phase 10
 
-Enam operasi learning-sessions pada tabel tersedia di balik FamilyService. Jalur DEV khusus loopback memakai `/api/v1/dev/children/preview/learning-sessions` dengan operasi identik dan csrf pada respons. Tidak mengubah consent atau profil keluarga. Gunakan `stageVersionId=lantern-1`, taskMode color atau symbol dan restart boolean opsional. GET current tanpa sesi mengembalikan `data.session=null`. Setiap POST membutuhkan kunci idempoten, setiap transisi sesi yang ada juga membutuhkan If-Match.
+Enam operasi learning-sessions pada tabel tersedia di balik FamilyService. Jalur DEV khusus loopback memakai `/api/v1/dev/children/preview/learning-sessions` dengan operasi identik dan csrf pada respons. Tidak mengubah consent atau profil keluarga. Untuk Jalan Ubin gunakan `stageVersionId=pattern-1`, taskMode visual dan restart boolean opsional. GET current tanpa sesi mengembalikan `data.session=null`. Setiap POST membutuhkan kunci idempoten, setiap transisi sesi yang ada juga membutuhkan If-Match.
 
-Snapshot aktual memakai `status`, `challenge`, `checkpoint`, `best`, `outcome`, `star` dan `newStar`. [Ringkasan faktual](../engine/LEARNING_ENGINE.md) tersedia melalui GET sesi. Satu star menunjukkan kepemilikan. newStar hanya true pada respons pemberian pertama. Replay membawa replayed dan snapshot terbaru. Bila operasi telah disusul revisi baru, outcome lama tidak diulang. Versi ditarik ditolak 410 saat mulai. Contoh desain berikut menunjukkan bentuk domain yang lebih luas.
+Snapshot aktual memakai `status`, `challenge`, `checkpoint`, `best`, `outcome`, `star` dan `newStar`. [Ringkasan faktual](../engine/LEARNING_ENGINE.md) tersedia melalui GET sesi. Satu star menunjukkan kepemilikan. newStar hanya true pada respons pemberian pertama. Replay membawa replayed dan snapshot terbaru. Bila operasi telah disusul revisi baru, outcome lama tidak diulang. Versi ditarik ditolak 410 saat mulai.
 
-## Contoh alur sintetik · Kebun Lentera
+## Contoh alur sintetis · Jalan Ubin
 
-Challenge yang diberikan memuat ID instance, template, mode tugas, instruksi, referensi target, daftar ID opsi beserta aset dan tindakan yang diizinkan. Server mengembalikan `outcome` berupa `correct` atau `retry` dan menentukan `feedback.assisted` dari bantuan yang diberikan. Contoh submit ke `POST /api/v1/children/c1/learning-sessions/s1/attempts` dengan kunci baru dan ETag sesi saat ini, misalnya `"7"`. ID pendek hanya untuk ilustrasi.
+Kirim ID keping dari tantangan aktif ke POST /api/v1/children/c1/learning-sessions/s1/attempts dengan kunci baru dan ETag sesi saat ini. Berikut contoh untuk tantangan q3 saat pemain memilih piece-1.
 
-```json
-{"challengeId":"q3","sequence":1,"answer":{"optionId":"light-b"}}
-```
+~~~json
+{"challengeId":"q3","sequence":1,"answer":{"pieces":["piece-1"]}}
+~~~
 
-Contoh sukses final, dengan ETag baru `"8"`.
-
-```json
-{
-  "data": {
-    "outcome": "correct",
-    "feedback": {"key": "matching.lantern_on", "assisted": false},
-    "progress": {"completedLevels": 3, "totalLevels": 3},
-    "sessionStatus": "completed",
-    "nextChallenge": null,
-    "grants": [{"id": "g1", "kind": "star", "amount": 1}]
-  },
-  "meta": {"requestId": "r1"}
-}
-```
+Server memeriksa pola. Jawaban benar menghasilkan outcome correct dan memperbarui checkpoint. Jawaban keliru menghasilkan retry pada tantangan yang sama.
 
 Bila respons hilang, kirim ulang kunci, body dan versi awal yang sama, atau baca snapshot. Jangan memutar hadiah dua kali untuk grant yang sama. Jika `412`, muat snapshot dan buang input usang. `409 challenge_closed` tidak membuka ulang level. Klien mengurutkan heartbeat dan submit agar tidak bersaing pada ETag. Hentikan retry ketika sesi atau izin hilang. Lihat [transaksi](DATABASE_SCHEMA.md), [progres](../game/STAGE_PROGRESSION.md) dan [uji kontrak](../standards/TESTING_STRATEGY.md).

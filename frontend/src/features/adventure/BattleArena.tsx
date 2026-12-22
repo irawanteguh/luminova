@@ -11,13 +11,29 @@ import { group, batch, contacts, mesh } from '@/engine/environment/forms'
 import { surface } from '@/engine/materials/library'
 import { assemble, type Actor } from '@/engine/character/actor'
 import { AssetShelf, loadPart } from '@/engine/character/assets'
-import type { Lumi } from '@/engine/character/config'
+import { bodies, type Lumi } from '@/engine/character/config'
+import { mathStar } from './mathStar'
 import { starter } from '../avatar/catalog'
 import { cast, folder, motions } from '../landing/stage'
 import { designsPath, compatible, type Design } from '../family/demoProfiles'
 import { adventureRequest } from './useAdventure'
 
-type Props = { facing: boolean; avatar: Lumi; opponent: string; quiet: boolean; scores: number[] }
+type Props = {
+  footerHeight: number
+  winner: 0 | 1 | 'tie' | null
+  facing: boolean
+  avatar: Lumi
+  opponent: string
+  quiet: boolean
+  scores: number[]
+}
+
+function finalExpression(winner: Props['winner'], player: number, elapsed: number) {
+  if (winner === null) return 'Senang'
+  if (winner === 'tie') return 'Senyum lebar'
+  if (winner === player) return 'Merayakan'
+  return elapsed > 3 ? 'Semangat' : 'Murung'
+}
 
 function arena() {
   const scope = new Resources(),
@@ -106,6 +122,8 @@ function arena() {
     puff.scale.setScalar(i < 5 ? 0.65 : 1.4)
     return puff
   })
+  const star = mathStar()
+  const gold = surface('Emas')
   const islands = [-1, 1].map((s, i) => {
     const color = i ? '#ff5941' : '#247edf'
     const seat = group(root)
@@ -192,63 +210,95 @@ function arena() {
       [0, 1.51, 0],
     )
     pencil.rotation.z = -s * 0.19
-    return { s, seat, base, pawn, stand, prop, balloon, pencil }
+    const footShadow = group(seat)
+    footShadow.rotation.x = Math.PI / 2
+    shadow(footShadow, [0, 0, 0], 1.16, 0.18)
+    const stars = group(seat)
+    stars.visible = false
+    for (let j = 0; j < 6; j++) mesh(stars, star, gold, [0, 0, 0])
+    return { s, seat, base, pawn, stand, prop, balloon, pencil, stars, footShadow }
   })
-  function arrange(w: number, h: number, facing: boolean) {
+  function arrange(w: number, h: number, facing: boolean, final: boolean) {
     const width = (w / h) * 10,
       narrow = w / h <= 1.04,
       compact = narrow && h <= 736
     camera.left = -width / 2
     camera.right = width / 2
     camera.updateProjectionMatrix()
-    banners.visible = !narrow && !facing
-    tower.visible = facing ? Math.min(w, h) > 352 : !narrow
+    banners.visible = !final && !narrow && !facing
+    tower.visible = !final && (facing ? Math.min(w, h) > 352 : !narrow)
     const towerSize = facing ? Math.min(width, 10) * 0.06 : Math.min(width * 0.064, 0.78)
     tower.position.set(0, facing ? -towerSize * 0.88 : 1.74, 0)
     tower.scale.setScalar(towerSize)
     banners.position.set(0, 3.64, -2)
     banners.scale.x = width
-    islands.forEach(({ s, seat, base, stand, prop, balloon, pencil }, i) => {
-      if (facing) {
-        // One local coordinate system per seat, mirrored by rotation around the camera axis.
-        const across = Math.min(10, width)
-        const depth = Math.max(10, width) / 2
-        const scale = Math.min(depth * 0.059, across * 0.063)
-        seat.position.set(w > h ? (s * width) / 4 : 0, w > h ? 0 : -s * 2.5, 0)
-        seat.rotation.z = w > h ? (s * Math.PI) / 2 : i ? 0 : Math.PI
-        base.position.set(0, -0.085 * depth, -1.3)
-        base.scale.set(across * 0.98, depth * 0.78, 1)
-        stand.position.set(-0.387 * across, 0.264 * depth, 1)
+    islands.forEach(
+      ({ s, seat, base, stand, pawn, prop, balloon, pencil, stars, footShadow }, i) => {
+        footShadow.visible = final
+        stars.visible = false
+        base.visible = stand.visible = !final
+        if (final) {
+          // The camera stays level with both faces. Rotate each seat, never the facial rig.
+          if (pawn.parent !== seat) seat.add(pawn)
+          prop.visible = balloon.visible = pencil.visible = false
+          seat.rotation.z = !facing ? 0 : w > h ? (s * Math.PI) / 2 : i ? 0 : Math.PI
+          seat.position.set(
+            facing && w <= h ? 0 : (s * width) / 4,
+            facing && w <= h ? -s * 2.5 : 0,
+            0,
+          )
+          return
+        }
+        if (pawn.parent !== stand) {
+          stand.add(pawn)
+          pawn.position.set(0, 0.04, 0)
+          pawn.scale.setScalar(1)
+        }
+        if (facing) {
+          // One local coordinate system per seat, mirrored by rotation around the camera axis.
+          const across = Math.min(10, width)
+          const depth = Math.max(10, width) / 2
+          const scale = Math.min(depth * 0.059, across * 0.063)
+          seat.position.set(w > h ? (s * width) / 4 : 0, w > h ? 0 : -s * 2.5, 0)
+          seat.rotation.z = w > h ? (s * Math.PI) / 2 : i ? 0 : Math.PI
+          base.position.set(0, -0.085 * depth, -1.3)
+          base.scale.set(across * 0.98, depth * 0.78, 1)
+          stand.position.set(-0.387 * across, 0.264 * depth, 1)
+          stand.scale.setScalar(scale)
+          prop.visible = true
+          prop.position.set(0.387 * across, 0.277 * depth, 0.12)
+          prop.scale.setScalar(scale * 1.18)
+          balloon.visible = pencil.visible = false
+          return
+        }
+        seat.position.set(0, 0, 0)
+        seat.rotation.z = 0
+        const x = narrow ? 0 : s * width * 0.254,
+          y = narrow ? (compact ? 1.66 : 1.82) - 4.36 * i : -0.93
+        const scale = narrow
+          ? Math.min(width * 0.062, compact ? 0.225 : 0.32)
+          : Math.min(width * 0.045, 0.74)
+        base.position.set(x, y, -1.3)
+        base.scale.set(
+          width * (narrow ? 0.98 : 0.456),
+          narrow ? (compact ? 3.36 : 3.62) : 5.86,
+          1,
+        )
         stand.scale.setScalar(scale)
-        prop.visible = true
-        prop.position.set(0.387 * across, 0.277 * depth, 0.12)
-        prop.scale.setScalar(scale * 1.18)
-        balloon.visible = pencil.visible = false
-        return
-      }
-      seat.position.set(0, 0, 0)
-      seat.rotation.z = 0
-      const x = narrow ? 0 : s * width * 0.254,
-        y = narrow ? (compact ? 1.66 : 1.82) - 4.36 * i : -0.93
-      const scale = narrow
-        ? Math.min(width * 0.062, compact ? 0.225 : 0.32)
-        : Math.min(width * 0.045, 0.74)
-      base.position.set(x, y, -1.3)
-      base.scale.set(width * (narrow ? 0.98 : 0.456), narrow ? (compact ? 3.36 : 3.62) : 5.86, 1)
-      stand.scale.setScalar(scale)
-      stand.position.set(
-        narrow ? -width * 0.36 : s * width * 0.395,
-        y + (narrow ? (compact ? 1.5 : 1.62) : 2.69),
-        1,
-      )
-      balloon.visible = prop.visible = pencil.visible = !narrow
-      prop.position.set(s * width * 0.14, 1.76, 0.12)
-      prop.scale.setScalar(scale * 0.92)
-      pencil.position.set(s * width * 0.473, 1.66, 0.32)
-      pencil.scale.setScalar(scale * 1.12)
-      balloon.scale.setScalar(0.84)
-      balloon.position.x = s * width * 0.3
-    })
+        stand.position.set(
+          narrow ? -width * 0.36 : s * width * 0.395,
+          y + (narrow ? (compact ? 1.5 : 1.62) : 2.69),
+          1,
+        )
+        balloon.visible = prop.visible = pencil.visible = !narrow
+        prop.position.set(s * width * 0.14, 1.76, 0.12)
+        prop.scale.setScalar(scale * 0.92)
+        pencil.position.set(s * width * 0.473, 1.66, 0.32)
+        pencil.scale.setScalar(scale * 1.12)
+        balloon.scale.setScalar(0.84)
+        balloon.position.x = s * width * 0.3
+      },
+    )
     return width
   }
   function move(t: number, width: number) {
@@ -278,7 +328,7 @@ function arena() {
   }
 }
 
-function View({ avatar, opponent, quiet, scores, facing }: Props) {
+function View({ avatar, opponent, quiet, scores, facing, winner, footerHeight }: Props) {
   const { gl, size, invalidate } = useThree()
   const stageRef = useRef<ReturnType<typeof arena> | null>(null)
   const still = useEffectEvent(() => quiet)
@@ -294,11 +344,22 @@ function View({ avatar, opponent, quiet, scores, facing }: Props) {
     clock = useRef(0)
   const heroes = useRef<(Actor | undefined)[]>([])
   const looks = useRef<Lumi[]>([])
-  const previous = useRef([0, 0])
   useLayoutEffect(() => {
-    width.current = stageRef.current!.arrange(size.width, Math.max(1, size.height), facing)
     invalidate()
-  }, [size.width, size.height, invalidate, facing])
+  }, [footerHeight, invalidate])
+  const previous = useRef([0, 0])
+  const finaleTime = useRef(0)
+  const final = winner !== null
+  const reactions = useRef<string[]>([])
+  useLayoutEffect(() => {
+    finaleTime.current = 0
+    reactions.current = []
+    invalidate()
+  }, [winner, invalidate])
+  useLayoutEffect(() => {
+    width.current = stageRef.current!.arrange(size.width, Math.max(1, size.height), facing, final)
+    invalidate()
+  }, [size.width, size.height, invalidate, facing, final])
   useEffect(() => {
     const stage = stageRef.current!
     const ctrl = new AbortController(),
@@ -325,7 +386,6 @@ function View({ avatar, opponent, quiet, scores, facing }: Props) {
             }
             heroes.current[i] = hero
             stage.islands[i]!.pawn.add(hero.root)
-            hero.root.rotation.y = i ? -0.13 : 0.13
             if (still()) hero.animation.pose('Idle')
             else hero.animation.play('Wave', false, 0.15)
             invalidate()
@@ -347,28 +407,94 @@ function View({ avatar, opponent, quiet, scores, facing }: Props) {
     const delta = quiet ? 0 : Math.min(0.06, dt)
     clock.current += delta
     stage.move(clock.current, width.current)
+    if (final && heroes.current[0] && heroes.current[1]) finaleTime.current += delta
+    const time = finaleTime.current
+    const depth = facing ? Math.max(10, width.current) / 2 : 10
+    const across = facing ? Math.min(10, width.current) : width.current / 2
     heroes.current.forEach((hero, i) => {
       if (!hero) return
       const hit = scores[i]! > previous.current[i]!
       previous.current[i] = scores[i]!
-      if (hit) {
-        if (quiet) hero.animation.pose('Cheer')
-        else hero.animation.play('Cheer', false, 0.16)
+      const look = looks.current[i]!
+      const expression = finalExpression(winner, i, time)
+      if (final) {
+        const zoom = quiet ? 1 : T.MathUtils.smootherstep(time, 0, 0.65)
+        // Measure the controls in seat coordinates, including after device rotation.
+        const footer = (footerHeight * 10) / Math.max(1, size.height)
+        const space = Math.max(0, depth - footer)
+        const scale = Math.min(across * 0.69, space * 0.365) * (0.8 + 0.2 * zoom)
+        const { pawn, stars, footShadow } = stage.islands[i]!
+        const feet = footer / 2 - 1.2 * scale
+        pawn.scale.setScalar(scale / bodies[look.body]!.height)
+        pawn.position.set(0, feet, 1)
+        footShadow.position.set(0, feet, 0)
+        footShadow.scale.setScalar(scale)
+        const eyeLine = feet + 1.58 * scale
+        stars.visible = winner === i || winner === 'tie'
+        if (stars.visible) {
+          const reach = Math.min(across * 0.42, scale * 1.06)
+          stars.children.forEach((star, j) => {
+            const row = j % 3
+            const pulse = Math.sin(time * 2.3 + j * 1.7)
+            star.position.set(
+              (j < 3 ? -1 : 1) * reach * (row === 1 ? 1 : 0.81),
+              eyeLine + (0.52 - row * 0.43 + 0.045 * pulse) * scale,
+              -1,
+            )
+            star.rotation.set(0.12, 0.47 * pulse, j * 0.5 + 0.16 * pulse)
+            star.scale.setScalar(reach * (row === 1 ? 0.12 : 0.22) * (1 + 0.13 * pulse) * zoom)
+          })
+        }
+        hero.root.rotation.y = 0
+        if (reactions.current[i] !== expression) {
+          const motion = winner === i ? 'Cheer' : expression === 'Murung' ? 'Idle' : 'Wave'
+          if (quiet) hero.animation.pose(motion)
+          else hero.animation.play(motion, false, 0.18)
+        }
+      } else {
+        hero.root.rotation.y = i ? -0.13 : 0.13
+        if (!reactions.current[i] && !hit && hero.animation.current !== 'Wave') {
+          if (quiet) hero.animation.pose('Idle')
+          else hero.animation.play('Idle', true, 0.15)
+        } else if (hit) {
+          if (quiet) hero.animation.pose('Cheer')
+          else hero.animation.play('Cheer', false, 0.16)
+        }
       }
+      reactions.current[i] = expression
       hero.frame(
         clock.current,
         delta,
-        looks.current[i]!,
-        { expression: 'Senang', intensity: 0.86, viseme: 'Diam', gaze: 'Kamera', blink: !quiet },
+        look,
+        {
+          expression,
+          intensity: final ? 1 : 0.86,
+          viseme: 'Diam',
+          gaze: expression === 'Murung' && time < 1.4 ? 'Bawah' : 'Kamera',
+          blink: !quiet,
+        },
         quiet,
         0,
         0,
         0,
         false,
       )
+      if (expression === 'Murung') {
+        const bow = quiet
+          ? 0.11
+          : 0.15 *
+            T.MathUtils.smoothstep(time, 0.2, 0.95) *
+            (1 - T.MathUtils.smoothstep(time, 1.7, 2.9))
+        hero.skeleton.getBoneByName('Head')?.rotateX(bow)
+      }
     })
+    const canvas = gl.domElement.dataset
+    if (final && reactions.current[0] && reactions.current[1]) {
+      const expressions = reactions.current.join(',')
+      if (canvas.expressions !== expressions) canvas.expressions = expressions
+    } else if (canvas.expressions) delete canvas.expressions
     gl.render(stage.scene, stage.camera)
-    gl.domElement.dataset.battle = 'ready'
+    if (!canvas.battle) canvas.battle = 'ready'
   }, 1)
   return null
 }

@@ -1,23 +1,23 @@
 import { expect, test } from 'vitest'
-import { catalog, readAtlas, readStages } from './catalog'
+import { catalog, islandList, readAtlas, readStages } from './catalog'
 
 test('atlas preserves the shared catalog and only accepts access restrictions', () => {
   const worlds = [...catalog.worlds]
     .reverse()
     .map((world) =>
-      world.id === 'color-kingdom'
+      world.id === 'math-mountain'
         ? { ...world, status: 'locked', poster: '/ignored.webp' }
         : world,
     )
-  const result = readAtlas({ version: catalog.version, worlds })
-  expect(result[0]).toMatchObject({
-    id: 'color-kingdom',
+  const result = readAtlas({ ...catalog, worlds })
+  expect(result.find((w) => w.id === 'math-mountain')).toMatchObject({
+    id: 'math-mountain',
     status: 'locked',
-    poster: '/adventure/world-0.webp',
+    poster: '/adventure/world-3.webp',
   })
-  expect(() => readAtlas({ version: 'other', worlds })).toThrow('manifest')
+  expect(() => readAtlas({ ...catalog, version: 'other', worlds })).toThrow('manifest')
   worlds[0] = { ...worlds[0]!, status: 'unknown' }
-  expect(() => readAtlas({ version: catalog.version, worlds })).toThrow('manifest')
+  expect(() => readAtlas({ ...catalog, worlds })).toThrow('manifest')
 })
 
 test('stage version changes through withdrawal and cannot be previewed elsewhere', () => {
@@ -35,4 +35,31 @@ test('stage version changes through withdrawal and cannot be previewed elsewhere
   expect(() =>
     readStages({ version: catalog.version, stages: [stage] }, 'number-island'),
   ).toThrow('manifest')
+})
+
+test('Preschool is a category and its islands cannot be opened as games', () => {
+  const worlds = readAtlas(catalog)
+  expect(islandList(worlds, false).map((w) => w.id)).toEqual([
+    'preschool',
+    'math-mountain',
+    'coding-city',
+    'logic-land',
+  ])
+  const children = islandList(worlds, true)
+  expect(children.map((w) => [w.id, w.status])).toEqual([
+    ['color-kingdom', 'locked'],
+    ['number-island', 'locked'],
+    ['alphabet-forest', 'locked'],
+    ['animals', 'coming_soon'],
+  ])
+  for (const item of children) {
+    expect(catalog.stages.some((stage) => stage.world === item.id)).toBe(false)
+    expect(() =>
+      readAtlas({
+        ...catalog,
+        worlds: worlds.map((w) => (w.id === item.id ? { ...w, status: 'available' } : w)),
+      }),
+    ).toThrow('manifest')
+  }
+  expect(() => readAtlas({ ...catalog, groups: [] })).toThrow('manifest')
 })

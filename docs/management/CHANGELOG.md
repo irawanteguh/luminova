@@ -1,5 +1,7 @@
 # Luminova · Riwayat perubahan
 
+22 Desember 2026 · Kedua pemain Math Battle bisa duduk berhadapan atau berdampingan. Menu titik tiga menggantikan deretan kontrol di arena. Saat pertandingan berakhir, Lumi terlihat utuh di atas tombol transparan Peta level dan Main kembali. Lumi yang menang bersorak di antara bintang. Lumi yang kalah sempat murung lalu kembali bersemangat. Saat seri, keduanya tersenyum.
+
 22 Desember 2026 · Math Mountain membuka Battle lokal dua pemain di satu layar. Tersedia 20 level, pilihan 3, 5 atau 7 ronde dan 5, 10 atau 15 soal per pemain per ronde. Timer opsional mati secara bawaan. Keluarga dengan satu profil mendapat tautan untuk menambah profil.
 
 22 Desember 2026 · Math Single mempertahankan garis setiap pasangan benar sampai pergantian babak. Kartu lain tetap bisa dipilih selama pemeriksaan server. Transisi babak dan level lebih singkat.

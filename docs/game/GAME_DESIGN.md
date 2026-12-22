@@ -37,4 +37,4 @@ Tahap baru dengan mekanik sama hanya menambah data tervalidasi. Template baru pe
 
 ## Satu jejak aksi
 
-Pada Kebun Lentera, anak melihat tudung lentera dan dua cahaya. Ia dapat menyeret atau memilih salah satu lalu mengetuk lentera. API menerima ID opsi. Jika belum sesuai, cahaya kembali dan contoh tersedia. Jika tepat, lentera menyala, narasi menyebutkan hubungan, lalu fokus pindah ke level berikutnya. Lihat [aturan stage](STAGE_PROGRESSION.md) untuk otoritas hasil dan [dunia](WORLD_DESIGN.md) untuk perluasan.
+Pada Jalan Ubin, anak melihat pola dengan satu tempat kosong dan memilih keping berikutnya. API memeriksa ID keping. Jika belum sesuai, anak bisa mencoba lagi atau meminta bantuan. Jika tepat, anak dapat melanjutkan. Lihat [aturan stage](STAGE_PROGRESSION.md) untuk otoritas hasil dan [dunia](WORLD_DESIGN.md) untuk perluasan.

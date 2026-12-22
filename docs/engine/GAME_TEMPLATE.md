@@ -8,6 +8,10 @@ Kedua papan mendapat soal identik. Setiap pemain mencocokkan lima pasang sekalig
 
 Pemain pertama yang selesai memenangkan ronde. Jika waktu habis, pemain dengan pasangan benar terbanyak menang. Ronde seri tidak menambah kemenangan. Semua ronde dimainkan dan kemenangan terbanyak menentukan hasil akhir, termasuk kemungkinan seri. [Sesi Battle](../architecture/API_SPECIFICATION.md) tidak memberikan bintang atau membuka level Single.
 
+Mode Berhadapan mengarahkan dua papan beserta karakter dan skor ke sisi layar masing-masing. Mode Berdampingan menampilkan keduanya dari satu arah. Menu titik tiga memuat suara, pengaturan, akses orang tua dan pilihan kembali ke peta level. Timer tetap berjalan saat menu dibuka.
+
+Saat server mengirim status `done`, kamera membingkai kedua karakter dari kepala hingga sepatu. Hanya tombol transparan Peta level dan Main kembali yang tampil di bawah karakter. Skor akhir tetap tersedia untuk pembaca layar. Jumlah ronde yang dimenangkan menentukan ekspresi kedua karakter. Pemenang bersorak bersama bintang. Pemain lain menunduk sebentar lalu tersenyum dan melambaikan tangan. Saat seri keduanya tersenyum. Mode gerakan terbatas menggunakan pose statis. Tanpa WebGL, hasil dan pilihan main ulang tetap tersedia.
+
 ## Math Mountain · Single
 
 [Peta](../../config/math-single.json) memuat 20 topik ID/EN. [Bank soal server](../../backend/app/Learning/math-cards.json) berisi sepuluh soal unik per level. [Evaluator](../../backend/app/Learning/MathSingle.php) mengacak dua kolom secara terpisah untuk setiap babak lima pasangan. Jawaban bernilai sama dipisahkan antarbabak agar hanya ada satu pasangan benar. Level 14 memuat sembilan pola penjumlahan dan contoh kali tiga dari brief. Level 19 mencocokkan ekspresi senilai. Level 20 memakai lebih besar, lebih kecil dan sama dengan.
@@ -30,16 +34,14 @@ Batas statis menghitung semua pembuka dan aksi, maksimal 64. Penutup bebas biaya
 
 ## Puzzle visual Phase 11 (arsip robot-1)
 
-[Puzzle](../../backend/app/Learning/Puzzle.php) mendukung count-1, letter-1, shape-1, robot-1 dan pattern-1. Konfigurasi di [Stage](../../backend/app/Learning/Stage.php). Prompt dan bantuan dua bahasa di [PuzzlePanel](../../frontend/src/features/adventure/PuzzlePanel.tsx). Model menerima petunjuk publik, tanpa aturan penilaian.
+[Puzzle](../../backend/app/Learning/Puzzle.php) menjalankan shape-1 dan pattern-1. Versi robot-1 sudah ditarik. Konfigurasi di [Stage](../../backend/app/Learning/Stage.php). Prompt dan bantuan dua bahasa di [PuzzlePanel](../../frontend/src/features/adventure/PuzzlePanel.tsx). Model menerima petunjuk publik, tanpa aturan penilaian.
 
 Server mengirim kind, cue, slots, options dan bila perlu period atau draft. Klien mengirim answer.pieces berupa daftar ID opsi berurutan. Generator memakai seed sesi dan ordinal. Validasi mencoba maksimum 4³ susunan. Daftar bersarang, ID asing dan panjang keliru ditolak. Hasil berasal dari referensi, bukan posisi acak pilihan.
 
 Robot bergerak pada grid 3×3 mulai sel 6. Instruksi right, up, down, left dibatasi tiga langkah. Lintasan harus mengikuti semua sel yang ditandai. Tidak ada evaluasi kode pemain. Pola memakai dua pengulangan lengkap dan satu kelompok kurang satu ubin. Generator memeriksa konsistensi periode. Pemain memilih anggota berikutnya sesuai periode itu.
 
-## Matching Phase 10
+## Preschool
 
-[Matching](../../backend/app/Learning/Matching.php) revisi 1 menerima palet referensi unik, jumlah opsi, ordinal dan seed privat. Pengacakan deterministik memilih target yang berbeda pada setiap level. Generator mengambil distraktor tanpa pengembalian dan mengacak posisi. Satu ID opsi mewakili satu referensi. Evaluator hanya menerima satu optionId yang terdaftar.
-
-Rilis `lantern-1` untuk `kebun-lentera` memakai skill `color.match`, dua, dua lalu tiga opsi. Instruksi `match.light` memiliki petunjuk repeat, compare dan example. Demonstrasi hijau dan contoh ungu tidak mengirim attempt. Mode color memakai warna dan label verbal. Mode symbol menambahkan hati, wajik dan bintang. Kesetaraan pedagogis belum diverifikasi.
+Kebun Lentera, Dermaga Buah dan Pohon Berbisik sudah ditarik. Pulau-pulaunya tetap memiliki model peta. Animals hanya mempunyai model dan poster. Tidak ada generator, rubrik atau sesi baru untuk Preschool. Lihat [peta](../game/WORLD_DESIGN.md).
 
 Untuk rilis berikut, daftarkan versi baru pada Stage, pastikan ID dan versi terbit cocok dengan katalog, tentukan template, skill, parameter dan petunjuk. Sediakan presenter ID/EN, alternatif DOM, uji generator dan penolakan versi lama. Jangan mengubah rilis berjalan atau memakai seed untuk menilai anak. Lihat [mesin](LEARNING_ENGINE.md).

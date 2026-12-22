@@ -1,5 +1,7 @@
 # Status Luminova Learning Adventure
 
+22 Desember 2026 · [Math Battle](../engine/GAME_TEMPLATE.md) mendukung dua posisi duduk, menu ringkas dan hasil akhir tanpa panel putih. Kamera memperhitungkan tinggi tombol agar Lumi terlihat utuh. Lima skenario Battle dan satu regresi Single lulus di Chrome, termasuk pertandingan 2–1 dengan pemenang yang kalah pada ronde terakhir, pemulihan, main ulang dan seri sintetis dengan gerakan terbatas. Lint dan build lulus. Ukuran HP dan tablet diuji lewat emulasi.
+
 22 Desember 2026 · [Math Battle](../engine/GAME_TEMPLATE.md) tersedia di DEV untuk dua profil berbeda. Uji Chrome sintetis mencakup satu profil, tiga ronde, hasil akhir, main ulang, sentuhan dan 15 soal tanpa WebGL. PHPUnit lulus 46 tes dengan 1.760 asersi. Belum diuji di perangkat fisik atau akun pribadi.
 
 22 Desember 2026 · Optimasi [Math Single](../engine/GAME_TEMPLATE.md). Sampel Chrome lokal pada 1280 × 760, lima pasangan Luna, turun dari 10 menjadi 5 permintaan. Garis sementara tampil setelah 13–14 ms. Konfirmasi terlihat dalam 46–51 ms, sebelumnya 67–82 ms. Pergantian babak sekitar 650 ms. Tujuh uji Chrome, tiga uji klien sesi, lint terarah dan build lulus. Angka sampel tidak mewakili semua perangkat.

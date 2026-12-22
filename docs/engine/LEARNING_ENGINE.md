@@ -4,13 +4,17 @@
 
 [RoboRules](GAME_TEMPLATE.md) memakai 20 checkpoint pada robo-rules-1. Saat sesi utama dibuka ulang, lanjutkan dari best. Memilih ulang level aktif memperbarui sesi sekali tanpa interval selama bermain. Percobaan dan bantuan tetap dikirim saat terjadi. Batas sesi tanpa aktivitas tetap 30 menit. Latihan satu level memakai task_mode practice dan berakhir tanpa menulis stage_progress maupun reward_ledger. Penyelesaian utama memberi satu bintang first-star-1 per profil dan stage. Bintang arena hanya tujuan. Akses FamilyService, waktu, ETag dan replay tetap berlaku. DEV menggunakan SQLite sintetis. Progres profil kustom diikat ke identitas profil setelah kepemilikannya diperiksa, sehingga dapat dibuka kembali setelah login ulang. Profil contoh anonim tetap memakai sesi browser. D10/D11 tidak berubah.
 
+## Penarikan permainan Preschool
+
+Registri menolak lantern-1, count-1 dan letter-1 dengan HTTP 410. Ketika mesin membaca slot aktif atau dijeda dari rilis yang ditarik, mesin menyimpan status expired dan melepas slot. Progres, hasil dan ledger tetap terkait dengan profil serta versi semula. Riwayat tidak mengaktifkan kembali permainan. Lihat [kontrak katalog](../architecture/API_SPECIFICATION.md).
+
 ## Perluasan Phase 11
 
-Enam stage berbagi sesi, penguncian, checkpoint, bantuan, hasil dan ledger. [Template](GAME_TEMPLATE.md) menambah mode visual. Stage berisi registri rilis yang dicocokkan dengan [katalog](../../config/adventure.json). Setiap release_id unik agar checkpoint antarstage tetap terpisah. Ledger menggunakan ID logis, versi tidak menambah hak bintang. Pindah melalui pilihan simpan dan pindah mengakhiri sesi terdahulu sebelum start berikutnya.
+Permainan yang terdaftar di Stage berbagi sesi, penguncian, checkpoint, bantuan, hasil dan ledger. [Template](GAME_TEMPLATE.md) menambah mode visual. Stage berisi registri rilis yang dicocokkan dengan [katalog](../../config/adventure.json). Setiap release_id unik agar checkpoint antarstage tetap terpisah. Ledger menggunakan ID logis, versi tidak menambah hak bintang. Pindah melalui pilihan simpan dan pindah mengakhiri sesi terdahulu sebelum start berikutnya.
 
 ## Dasar Phase 10
 
-[Permainan lokal](http://127.0.0.1:5173/dev/adventure?world=color-kingdom&stage=kebun-lentera&play=color) · [Template](GAME_TEMPLATE.md) · [API](../architecture/API_SPECIFICATION.md) · [Penyimpanan](../architecture/DATABASE_SCHEMA.md)
+[Permainan lokal](http://127.0.0.1:5173/dev/adventure?world=logic-land&stage=jalan-ubin&play=visual) · [Template](GAME_TEMPLATE.md) · [API](../architecture/API_SPECIFICATION.md) · [Penyimpanan](../architecture/DATABASE_SCHEMA.md)
 
 ## Batas akses
 
@@ -26,4 +30,4 @@ Pada jalur keluarga, FamilyService memegang transaksi, kunci orang tua di InnoDB
 
 ## Klien
 
-[LanternGame](../../frontend/src/features/adventure/LanternGame.tsx) mengurutkan permintaan, memperbarui fokus, dan menampilkan status server. Jalur 3D dan DOM memakai aksi yang sama. Saat koneksi terputus, ulangi dengan kunci yang sama. Konflik versi membaca ulang snapshot. Suara narasi membutuhkan suara lokal untuk bahasa terkait. Animasi memakai jam StageCanvas, objek permainan dilepas saat kembali ke peta. Katalog, API dan avatar memakai kontrak sebelumnya.
+[PuzzleGame](../../frontend/src/features/adventure/PuzzleGame.tsx) mengurutkan permintaan, memperbarui fokus, dan menampilkan status server. Tombol DOM tetap dapat digunakan tanpa WebGL. Saat koneksi terputus, ulangi dengan kunci yang sama. Konflik versi membaca ulang snapshot. Animasi memakai jam StageCanvas, objek permainan dilepas saat kembali ke peta. Katalog, API dan avatar memakai kontrak sebelumnya.

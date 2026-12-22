@@ -1,5 +1,5 @@
-import { Bot, Leaf, Zap, Scale, Gamepad2, UserRound, Swords } from 'lucide-react'
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Bot, Leaf, Zap, Scale, Gamepad2, LockKeyhole, UserRound, Swords } from 'lucide-react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Experience, configure, useExperience, useScene } from '@/engine/animation/experience'
 import {
@@ -12,12 +12,25 @@ import {
   Skeleton,
 } from '@/components/ui'
 import { adventureRequest, useAdventure } from './useAdventure'
-import { catalog, readStages, type Stage, type StageList, type World } from './catalog'
+import {
+  catalog,
+  islandList,
+  preschool,
+  readStages,
+  type Island,
+  type Stage,
+  type StageList,
+} from './catalog'
 import './adventure.css'
 
 import type { GardenPlay, MathReaction } from './learning'
 import type { Board } from './robo'
 import './robo.css'
+const oldStages = new Map([
+  ['kebun-lentera', 'color-kingdom'],
+  ['dermaga-buah', 'number-island'],
+  ['pohon-berbisik', 'alphabet-forest'],
+])
 const gameIcons: Record<string, typeof Bot> = {
   'math-single': UserRound,
   'math-battle': Swords,
@@ -29,7 +42,7 @@ const gameIcons: Record<string, typeof Bot> = {
 const MathBattle = lazy(() => import('./MathBattle.tsx'))
 const MathSingle = lazy(() => import('./MathSingle'))
 const RoboRules = lazy(() => import('./RoboRules'))
-const LanternGame = lazy(() => import('./LanternGame'))
+const PuzzleGame = lazy(() => import('./PuzzleGame'))
 const Scene = lazy(() => import('./AdventureScene'))
 
 export default function AdventurePage() {
@@ -74,9 +87,22 @@ function Adventure({ demo }: { demo: boolean }) {
   const text = (id: string, en: string) => (lang === 'en' ? en : id)
   const heading = useRef<HTMLHeadingElement>(null)
   const cards = useRef<(HTMLButtonElement | null)[]>([])
-  const world = state?.worlds.find(
-    (item) => item.id === params.get('world') && item.status === 'available',
+  const requested = params.get('world') ?? ''
+  const legacy = preschool.members.includes(requested)
+    ? requested
+    : oldStages.get(params.get('stage') ?? '')
+  const inPreschool = !!legacy || params.get('group') === preschool.id
+  const focusIsland = inPreschool ? (legacy ?? params.get('focus')) : null
+  const islands = useMemo(
+    () => islandList(state?.worlds ?? catalog.worlds, inPreschool),
+    [state?.worlds, inPreschool],
   )
+  useEffect(() => {
+    if (legacy) route({ group: preschool.id, focus: legacy }, { replace: true })
+  }, [legacy, route])
+  const world = !inPreschool
+    ? state?.worlds.find((item) => item.id === requested && item.status === 'available')
+    : undefined
   const stage =
     world &&
     stages?.find(
@@ -117,7 +143,8 @@ function Adventure({ demo }: { demo: boolean }) {
   // Keep the island in place while the server confirms which activities are available.
   const immersive =
     carousel || (!!world && !params.has('stage') && stages === null && !stageError)
-  const destination = world ?? state?.worlds[selected]
+  const destination = world ?? islands[selected] ?? islands[0]
+  const mapId = inPreschool ? preschool.id : worldId
   const startGame = games?.findIndex((item) => item.status === 'preview')
   const returnFocus = useRef(false)
 
@@ -157,31 +184,30 @@ function Adventure({ demo }: { demo: boolean }) {
   const stageId = stage?.id
   const levelMap = (mathSingle || mathBattle || stageId === 'robo-rules') && !playing
   useEffect(() => {
-    if (!worldId && lastWorld.current) {
-      const index = state?.worlds.findIndex((item) => item.id === lastWorld.current)
-      if (index !== undefined) cards.current[index]?.focus({ preventScroll: true })
+    if (!worldId && (lastWorld.current || focusIsland)) {
+      const index = islands.findIndex((item) => item.id === (focusIsland || lastWorld.current))
+      if (index >= 0) cards.current[index]?.focus({ preventScroll: true })
+      else heading.current?.focus()
     } else if (returnFocus.current) heading.current?.focus()
-    lastWorld.current = worldId
+    lastWorld.current = mapId
     returnFocus.current = false
-  }, [worldId, stageId, state?.worlds])
+  }, [mapId, worldId, stageId, islands, focusIsland, id])
 
   useLayoutEffect(() => {
     const row = track.current
     const first = cards.current[0]
     if (!row || !first) return
-    const previous =
-      startGame === undefined && lastWorld.current
-        ? (state?.worlds.findIndex((item) => item.id === lastWorld.current) ?? -1)
-        : row.dataset.center
-          ? Number(row.dataset.center)
-          : (startGame ?? -1)
-    let center = previous >= 0 ? previous : row.clientWidth > first.offsetWidth * 2 ? 1 : 0
+    const previous = islands.findIndex((item) => item.id === (focusIsland || lastWorld.current))
+    let center =
+      row.dataset.center !== undefined
+        ? Number(row.dataset.center)
+        : Math.max(0, startGame ?? previous)
     const align = () => {
       row.scrollTo({ left: first.getBoundingClientRect().width * center, behavior: 'instant' })
     }
     const scroll = () => {
       const position = row.scrollLeft / first.getBoundingClientRect().width
-      center = Math.round(position)
+      center = Math.max(0, Math.min(row.children.length - 1, Math.round(position)))
       row.dataset.center = String(center)
       select(center)
       const distance = Math.min(0.5, Math.abs(position - center))
@@ -198,7 +224,7 @@ function Adventure({ demo }: { demo: boolean }) {
       row.removeEventListener('scroll', scroll)
       jump.current = 0
     }
-  }, [worldId, id, problem, state?.worlds, quiet, paused, startGame])
+  }, [mapId, id, problem, islands, focusIsland, quiet, paused, startGame])
 
   const swipe = useRef<number | null>(null)
   function slide(direction: number) {
@@ -210,11 +236,12 @@ function Adventure({ demo }: { demo: boolean }) {
       behavior: quiet || paused ? 'instant' : 'smooth',
     })
   }
-  function go(item?: World, task?: Stage) {
-    if (task && task.status !== 'preview') return
+  function go(item?: Island, task?: Stage) {
+    if ((item && item.status !== 'available') || (task && task.status !== 'preview')) return
     returnFocus.current = true
     play('navigate')
     if (!item) route({})
+    else if ('members' in item) route({ group: item.id })
     else route(task ? { world: item.id, stage: task.id } : { world: item.id })
   }
   function leaveWorld() {
@@ -243,7 +270,7 @@ function Adventure({ demo }: { demo: boolean }) {
       'The map changed. Reload to get the latest version.',
     ),
   }[problem]
-  const label = (item: World | Stage) =>
+  const label = (item: Island | Stage) =>
     ({
       available: text('Portal tersedia', 'Portal available'),
       preview: '',
@@ -278,10 +305,18 @@ function Adventure({ demo }: { demo: boolean }) {
           {state && !world && !playing && (
             <BackButton
               className="aw-profiles"
-              aria-label={text('Kembali ke profil anak', 'Back to child profiles')}
-              onClick={() => navigate('/keluarga')}
+              aria-label={
+                inPreschool
+                  ? text('Kembali ke peta utama', 'Back to main map')
+                  : text('Kembali ke profil anak', 'Back to child profiles')
+              }
+              onClick={inPreschool ? leaveWorld : () => navigate('/keluarga')}
             >
-              <span className="aw-profiles-label">{text('Profil anak', 'Child profiles')}</span>
+              <span className="aw-profiles-label">
+                {inPreschool
+                  ? text('Peta utama', 'Main map')
+                  : text('Profil anak', 'Child profiles')}
+              </span>
             </BackButton>
           )}
           {state ? (
@@ -385,7 +420,9 @@ function Adventure({ demo }: { demo: boolean }) {
         <h1 ref={heading} tabIndex={-1} className="aw-heading">
           {(mathSingle || mathBattle) && world
             ? world.title + (mathSingle ? ' · Single' : ' · Battle')
-            : (stage?.title[lang] ?? world?.title ?? text('Peta Petualangan', 'Adventure World'))}
+            : (stage?.title[lang] ??
+              world?.title ??
+              (inPreschool ? preschool.title : text('Peta Petualangan', 'Adventure World')))}
         </h1>
         {demo && !playing && !state?.child.version && (
           <p>
@@ -460,10 +497,15 @@ function Adventure({ demo }: { demo: boolean }) {
                       type="button"
                       className="aw-enter"
                       aria-label={
-                        text('Masuk ke ', 'Enter ') +
-                        (single
-                          ? destination.title
-                          : (games?.[selected]?.title[lang] ?? destination.title))
+                        inPreschool
+                          ? text('Pulau ', 'Island ') +
+                            destination.title +
+                            ' · ' +
+                            label(destination)
+                          : text('Masuk ke ', 'Enter ') +
+                            (single
+                              ? destination.title
+                              : (games?.[selected]?.title[lang] ?? destination.title))
                       }
                       aria-disabled={
                         paused ||
@@ -504,6 +546,7 @@ function Adventure({ demo }: { demo: boolean }) {
               {carousel ? (
                 <div
                   className="aw-islands"
+                  data-preschool={inPreschool || undefined}
                   data-single={single}
                   data-modes={mathMenu || undefined}
                 >
@@ -518,8 +561,8 @@ function Adventure({ demo }: { demo: boolean }) {
                       onClick={() => slide(-1)}
                     />
                   )}
-                  <div className="aw-track" key={worldId ?? 'map'} ref={track}>
-                    {(games ?? state.worlds).map((item, index) => {
+                  <div className="aw-track" key={focusIsland ?? mapId ?? 'map'} ref={track}>
+                    {(games ?? islands).map((item, index) => {
                       const game = 'world' in item
                       const title = game ? item.title[lang] : item.title
                       const available = game
@@ -536,13 +579,16 @@ function Adventure({ demo }: { demo: boolean }) {
                             cards.current[index] = el
                           }}
                           aria-label={
-                            single
-                              ? title + ' · ' + (status || text('Pratinjau', 'Preview'))
-                              : [title, status].filter(Boolean).join(' ')
+                            inPreschool
+                              ? undefined
+                              : single
+                                ? title + ' · ' + (status || text('Pratinjau', 'Preview'))
+                                : [title, status].filter(Boolean).join(' ')
                           }
                           data-game={game ? item.id : undefined}
                           aria-current={selected === index ? 'true' : undefined}
-                          disabled={paused || !available}
+                          disabled={paused || (!inPreschool && !available)}
+                          aria-disabled={!available || undefined}
                           onKeyDown={(event) => {
                             if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
                             event.preventDefault()
@@ -556,7 +602,19 @@ function Adventure({ demo }: { demo: boolean }) {
                               behavior: quiet ? 'instant' : 'smooth',
                             })
                           }}
-                          onClick={() => (game ? go(world, item) : go(item))}
+                          onClick={(event) => {
+                            if (!available) {
+                              if (inPreschool)
+                                event.currentTarget.scrollIntoView({
+                                  block: 'nearest',
+                                  inline: 'center',
+                                  behavior: quiet ? 'instant' : 'smooth',
+                                })
+                              return
+                            }
+                            if (game) go(world, item)
+                            else go(item)
+                          }}
                         >
                           <img
                             draggable={false}
@@ -568,11 +626,14 @@ function Adventure({ demo }: { demo: boolean }) {
                           <span>
                             {game && <Symbol aria-hidden="true" size="1.1em" />}
                             {title}
-                          </span>
+                          </span>{' '}
                           {!available && (
                             <small
                               className={item.status === 'coming_soon' ? 'rr-soon' : undefined}
                             >
+                              {item.status === 'locked' && (
+                                <LockKeyhole size="1em" aria-hidden="true" />
+                              )}
                               {status}
                             </small>
                           )}
@@ -676,22 +737,14 @@ function Adventure({ demo }: { demo: boolean }) {
                     </Suspense>
                   ) : stage && playing ? (
                     <Suspense fallback={<Skeleton label="Lumi" />}>
-                      <LanternGame
+                      <PuzzleGame
                         key={state.child.id + stage.version}
                         child={state.child.id}
                         demo={demo}
                         lang={lang}
                         stage={stage}
-                        mode={
-                          stage.id !== 'kebun-lentera'
-                            ? 'visual'
-                            : params.get('play') === 'symbol'
-                              ? 'symbol'
-                              : 'color'
-                        }
                         resultId={params.get('result')}
                         sound={sound}
-                        narration={!!state.child.settings.narration}
                         reduced={quiet}
                         modal={!!modal}
                         scene={setGame}
@@ -711,25 +764,15 @@ function Adventure({ demo }: { demo: boolean }) {
                       />
                       <p>{stage.description[lang]}</p>
                       <p>{stage.accessibility[lang]}</p>
-                      {(stage.id === 'kebun-lentera' ? ['color', 'symbol'] : ['visual']).map(
-                        (mode) => {
-                          const Button = mode !== 'symbol' ? PrimaryButton : SecondaryButton
-                          return (
-                            <Button
-                              key={mode}
-                              icon="play"
-                              disabled={paused}
-                              onClick={() =>
-                                route({ world: world.id, stage: stage.id, play: mode })
-                              }
-                            >
-                              {mode !== 'symbol'
-                                ? text('Main sekarang', 'Play now')
-                                : text('Main dengan simbol', 'Play with symbols')}
-                            </Button>
-                          )
-                        },
-                      )}
+                      <PrimaryButton
+                        icon="play"
+                        disabled={paused}
+                        onClick={() =>
+                          route({ world: world.id, stage: stage.id, play: 'visual' })
+                        }
+                      >
+                        {text('Main sekarang', 'Play now')}
+                      </PrimaryButton>
                     </>
                   ) : (
                     <>

@@ -1,5 +1,5 @@
 import { createRequire } from "node:module";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { portNumber } from "../frontend/src/app/environment.ts";
 
 const { chromium } = createRequire(
@@ -14,19 +14,28 @@ try {
     route.fulfill({ contentType: "text/html", body: "<!doctype html>" }),
   );
   await page.goto(url + "/world-posters.html");
-  const images = await page.evaluate(async () =>
-    (await import("/tests/world-posters.ts")).renderWorlds(),
+  const ids = [...new Set(process.argv.slice(2))];
+  const catalog = JSON.parse(readFileSync("config/adventure.json", "utf8"));
+  const images = await page.evaluate(
+    async (filter) =>
+      (await import("/tests/world-posters.ts")).renderWorlds(filter),
+    ids,
   );
   if (
-    images.length !== 6 ||
-    images.some((v) => !v.startsWith("data:image/webp;base64,"))
+    images.length !==
+      (ids.length || catalog.groups.length + catalog.worlds.length) ||
+    images.some(
+      ({ poster, uri }) =>
+        !/^\/adventure\/[a-z0-9-]+\.webp$/.test(poster) ||
+        !uri.startsWith("data:image/webp;base64,"),
+    )
   )
     throw Error("World render failed");
   const dir = "frontend/public/adventure/";
   mkdirSync(dir, { recursive: true });
-  images.forEach((uri, i) =>
+  images.forEach(({ poster, uri }) =>
     writeFileSync(
-      dir + "world-" + i + ".webp",
+      "frontend/public" + poster,
       Buffer.from(uri.split(",")[1], "base64"),
     ),
   );

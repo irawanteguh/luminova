@@ -4,7 +4,9 @@ Status draf untuk ditinjau pendidik anak usia dini, ahli materi, pendamping akse
 
 Phase 10 menguji [matching](../engine/GAME_TEMPLATE.md) secara sintetis. Mode simbol dicatat terpisah. Usia adalah panduan. D11 tetap menahan interpretasi mastery dan adaptasi lintas sesi.
 
-## Rubrik sintetis enam dunia
+## Rubrik sintetis enam dunia pada Phase 11
+
+Rubrik warna, angka dan huruf di bawah merupakan arsip. [Preschool](WORLD_DESIGN.md) belum memiliki permainan aktif. Materi Animals menunggu brief PO.
 
 | Skill | Level 1 | Level 2 | Level 3 |
 |---|---|---|---|

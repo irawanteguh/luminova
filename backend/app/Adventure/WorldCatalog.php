@@ -39,7 +39,7 @@ final class WorldCatalog
         self::validate($catalog['stages']);
         $manifest = ['version' => $catalog['version']];
         if ($action === 'worlds') {
-            return $manifest + ['worlds' => $catalog['worlds']];
+            return $manifest + ['groups' => $catalog['groups'], 'worlds' => $catalog['worlds']];
         }
         foreach ($catalog['worlds'] as $item) {
             if ($item['id'] === $world) {

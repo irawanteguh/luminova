@@ -1,6 +1,8 @@
 # Strategi verifikasi
 
-[Phase 10](../management/PHASE_10_REPORT.md) memakai FamilyTest dengan dua keluarga sintetis dan dua anak per keluarga, serta [Chrome](../../frontend/tests/lantern.spec.ts) dengan SQLite loopback terpisah. Uji perangkat fisik, MariaDB dan verifikasi wali nyata memerlukan bukti tersendiri.
+[Uji peta](../../frontend/tests/adventure.spec.ts) mencakup empat pilihan utama, navigasi Preschool, status terkunci dan segera hadir, fokus keyboard, pengalihan tautan lama, ID/EN, reduced motion dan ukuran desktop, tablet serta ponsel. FamilyTest memeriksa penolakan rilis dan pelepasan slot tanpa menghapus checkpoint.
+
+Regresi mesin [Phase 10](../management/PHASE_10_REPORT.md) menggunakan Jalan Ubin, FamilyTest dengan dua keluarga sintetis dan dua anak per keluarga, serta [Chrome](../../frontend/tests/puzzle.spec.ts) dengan SQLite loopback terpisah. Uji perangkat fisik, MariaDB dan verifikasi wali nyata memerlukan bukti tersendiri.
 
 [Bukti Phase 07](../management/PHASE_07_REPORT.md) mencakup E02, E03 dan E07 pada SQLite terisolasi serta pemeriksaan tampilan Chrome.
 

@@ -8,62 +8,6 @@ function lesson(names: string[], prompts: string[], hints: string[], example: st
   return { names, prompts, hints, example }
 }
 export const lessons = {
-  count: {
-    id: lesson(
-      ['Keranjang kecil', 'Bekal berlayar', 'Panen besar'],
-      [
-        'Berapa apel di dermaga?',
-        'Hitung semua apel untuk kapal.',
-        'Berapa apel di dalam kotak?',
-      ],
-      [
-        'Sentuh setiap apel sambil berhitung.',
-        'Mulai dari kiri, satu per satu.',
-        'Sentuh tiap apel sekali agar tidak terhitung dua kali.',
-      ],
-      '🍎 🍎 → 2',
-    ),
-    en: lesson(
-      ['Little basket', 'Boat supplies', 'Big harvest'],
-      [
-        'How many apples are on the pier?',
-        'Count all the apples for the boat.',
-        'How many apples are in the box?',
-      ],
-      [
-        'Touch each apple as you count.',
-        'Start at the left, one at a time.',
-        'Tap each apple once so none is counted twice.',
-      ],
-      '🍎 🍎 → 2',
-    ),
-  },
-  letter: {
-    id: lesson(
-      ['Jejak huruf', 'Daun kembar', 'Huruf tersembunyi'],
-      [
-        'Cari bentuk huruf ini.',
-        'Pasangkan huruf yang sama.',
-        'Huruf mana yang terlihat di balik daun?',
-      ],
-      [
-        'Lihat garis dan lengkungnya.',
-        'Bandingkan bagian atas dan bawah.',
-        'Ikuti garis huruf di antara daun.',
-      ],
-      'H → H',
-    ),
-    en: lesson(
-      ['Letter trail', 'Twin leaves', 'Hidden letter'],
-      ['Find this letter shape.', 'Match the same letter.', 'Which letter is behind the leaves?'],
-      [
-        'Look at the lines and curves.',
-        'Compare the top and bottom.',
-        'Trace the lines between the leaves.',
-      ],
-      'H → H',
-    ),
-  },
   shape: {
     id: lesson(
       ['Batu pertama', 'Celah jembatan', 'Susun jembatan'],
@@ -190,7 +134,6 @@ export function PuzzlePanel({
     () => q.draft?.map((ref) => q.options.find((o) => o.ref === ref)!.id) ?? [],
   )
   const [edit, at] = useState<number | null>(null)
-  const [marked, mark] = useState<number[]>([])
   const glyph = (ref: string) => symbols[ref]?.[0] ?? ref
   const label = (ref: string) => symbols[ref]?.[en ? 2 : 1] ?? ref
   const refFor = (id: string) => q.options.find((o) => o.id === id)?.ref ?? ''
@@ -266,25 +209,11 @@ export function PuzzlePanel({
         </div>
       ) : (
         <div className="puzzle-cue">
-          {cue.map((value, i) =>
-            kind === 'count' ? (
-              <button
-                key={i}
-                aria-label={(en ? 'Apple ' : 'Apel ') + (i + 1)}
-                aria-pressed={marked.includes(i)}
-                onClick={() => {
-                  interact()
-                  mark(marked.includes(i) ? marked.filter((x) => x !== i) : [...marked, i])
-                }}
-              >
-                🍎
-              </button>
-            ) : (
-              <span role="img" key={i} data-ref={value} aria-label={label(String(value))}>
-                {glyph(String(value))}
-              </span>
-            ),
-          )}
+          {cue.map((value, i) => (
+            <span role="img" key={i} data-ref={value} aria-label={label(String(value))}>
+              {glyph(String(value))}
+            </span>
+          ))}
           {kind === 'pattern' && <span>?</span>}
         </div>
       )}

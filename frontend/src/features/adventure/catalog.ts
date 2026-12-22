@@ -2,14 +2,26 @@ import definition from '../../../../config/adventure.json' with { type: 'json' }
 
 export const catalog = definition
 export type World = (typeof catalog.worlds)[number]
+export const preschool = catalog.groups.find((group) => group.id === 'preschool')!
+export type Island = World | typeof preschool
+
+export function islandList(worlds: World[], inPreschool: boolean): Island[] {
+  if (inPreschool) return preschool.members.map((id) => worlds.find((item) => item.id === id)!)
+  return [preschool, ...worlds.filter((item) => !preschool.members.includes(item.id))]
+}
+
 export type Stage = (typeof catalog.stages)[number]
 export type Language = keyof World['landmark']
-export type Atlas = { version: string; worlds: World[] }
+export type Atlas = { version: string; groups: typeof catalog.groups; worlds: World[] }
 export type StageList = { version: string; stages: Stage[] }
 
 export function readAtlas(value: Atlas): World[] {
   if (
     value.version !== catalog.version ||
+    !Array.isArray(value.groups) ||
+    value.groups.length !== catalog.groups.length ||
+    value.groups[0]?.id !== preschool.id ||
+    JSON.stringify(value.groups[0]?.members) !== JSON.stringify(preschool.members) ||
     !Array.isArray(value.worlds) ||
     value.worlds.length !== catalog.worlds.length
   )

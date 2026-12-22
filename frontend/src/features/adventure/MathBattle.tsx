@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Check, Ellipsis, Flag, Swords, Timer, Trophy, UsersRound, Star } from 'lucide-react'
 import { GhostButton, PrimaryButton, SecondaryButton, Skeleton, Modal } from '@/components/ui'
@@ -44,6 +44,13 @@ export default function MathBattle({ host, avatar, lang, quiet, frozen, controls
   const closePanel = () => setPanel(null)
   const [expiry, setExpiry] = useState(0)
   const [seconds, tick] = useState(0)
+  const [footerHeight, setFooterHeight] = useState(0)
+  const measureFooter = useCallback((element: HTMLDivElement | null) => {
+    if (!element) return
+    const observer = new ResizeObserver(() => setFooterHeight(element.offsetHeight))
+    observer.observe(element, { box: 'border-box' })
+    return () => observer.disconnect()
+  }, [])
   const [sides, render] = useState([empty(), empty()])
   const latest = useRef(sides)
   const locked = useRef(false)
@@ -306,6 +313,13 @@ export default function MathBattle({ host, avatar, lang, quiet, frozen, controls
   const names = [name(host), name(game.opponent)]
   const live = game.status === 'playing'
   const final = game.status === 'done'
+  const winner = !final
+    ? null
+    : game.wins[0] === game.wins[1]
+      ? 'tie'
+      : game.wins[0] > game.wins[1]
+        ? 0
+        : 1
   const scores = live ? sides.map(count) : game.scores
   const wonBy = (totals: number[]) =>
     totals[0] === totals[1]
@@ -333,51 +347,56 @@ export default function MathBattle({ host, avatar, lang, quiet, frozen, controls
       )}
     </div>
   )
-  const result = (index = 0) => (
-    <div className="mb-results" role={index === 0 ? 'status' : undefined}>
-      <Trophy size={56} fill="#ffcf3b" />
-      <h2>{wonBy(final ? game.wins : game.scores)}</h2>
-      <p>
-        {t('Ronde', 'Round')} {game.round} · {game.scores.join(' – ')}{' '}
-        {t('jawaban benar', 'correct answers')}
-      </p>
-      <div className="mb-versus">
-        <strong>
-          {names[0]} · {game.wins[0]}
-        </strong>
-        <b>VS</b>
-        <strong>
-          {names[1]} · {game.wins[1]}
-        </strong>
-      </div>
-      <p>
-        {final
-          ? t('Hasil akhir · Ronde dimenangkan', 'Final result · Rounds won')
-          : t('Ronde dimenangkan', 'Rounds won')}
-      </p>
-      <div className="mb-actions">
-        <SecondaryButton disabled={busy} onClick={() => void submit('leave')}>
+  const result = (index = 0) =>
+    final ? (
+      <div className="mb-finale" ref={index === 0 ? measureFooter : undefined}>
+        <GhostButton icon="stage" disabled={busy} onClick={() => void submit('leave')}>
           {t('Peta level', 'Level map')}
-        </SecondaryButton>
-        <PrimaryButton
+        </GhostButton>
+        <GhostButton
+          icon="replay"
           disabled={busy || frozen}
           onClick={() =>
-            final
-              ? void submit('start', {
-                  level: game.level,
-                  opponent: game.opponent,
-                  rounds: game.rounds,
-                  questions: game.questions,
-                  timed: game.timed,
-                })
-              : void submit('next')
+            void submit('start', {
+              level: game.level,
+              opponent: game.opponent,
+              rounds: game.rounds,
+              questions: game.questions,
+              timed: game.timed,
+            })
           }
         >
-          {final ? t('Main lagi', 'Play again') : t('Ronde berikutnya', 'Next round')}
-        </PrimaryButton>
+          {t('Main kembali', 'Play again')}
+        </GhostButton>
       </div>
-    </div>
-  )
+    ) : (
+      <div className="mb-results" role={index === 0 ? 'status' : undefined}>
+        <Trophy size={56} fill="#ffcf3b" />
+        <h2>{wonBy(game.scores)}</h2>
+        <p>
+          {t('Ronde', 'Round')} {game.round} · {game.scores.join(' – ')}{' '}
+          {t('jawaban benar', 'correct answers')}
+        </p>
+        <div className="mb-versus">
+          <strong>
+            {names[0]} · {game.wins[0]}
+          </strong>
+          <b>VS</b>
+          <strong>
+            {names[1]} · {game.wins[1]}
+          </strong>
+        </div>
+        <p>{t('Ronde dimenangkan', 'Rounds won')}</p>
+        <div className="mb-actions">
+          <SecondaryButton disabled={busy} onClick={() => void submit('leave')}>
+            {t('Peta level', 'Level map')}
+          </SecondaryButton>
+          <PrimaryButton disabled={busy || frozen} onClick={() => void submit('next')}>
+            {t('Ronde berikutnya', 'Next round')}
+          </PrimaryButton>
+        </div>
+      </div>
+    )
   function board(b: Battle, index: number) {
     const side = sides[index]!
     const batch = Math.min(b.decks.length - 1, Math.floor(count(side) / 5))
@@ -446,25 +465,33 @@ export default function MathBattle({ host, avatar, lang, quiet, frozen, controls
     )
   }
   return (
-    <div className="mb-game" data-still={quiet} data-facing={facing}>
+    <div className="mb-game" data-still={quiet} data-facing={facing} data-final={final}>
       <BattleArena
+        winner={winner}
+        footerHeight={footerHeight}
         facing={facing}
         avatar={avatar}
         opponent={game.opponent}
         quiet={quiet || frozen || !!panel}
         scores={scores}
       />
-      <div className="mb-tools">
-        <GhostButton
-          aria-label={t('Menu Battle', 'Battle menu')}
-          aria-haspopup="dialog"
-          disabled={busy}
-          onClick={() => setPanel('menu')}
-        >
-          <Ellipsis size={25} aria-hidden="true" />
-        </GhostButton>
-      </div>
-      {!facing && (
+      {final ? (
+        <p className="mb-summary" role="status">
+          {wonBy(game.wins)} {names[0]} · {game.wins[0]}, {names[1]} · {game.wins[1]}
+        </p>
+      ) : (
+        <div className="mb-tools">
+          <GhostButton
+            aria-label={t('Menu Battle', 'Battle menu')}
+            aria-haspopup="dialog"
+            disabled={busy}
+            onClick={() => setPanel('menu')}
+          >
+            <Ellipsis size={25} aria-hidden="true" />
+          </GhostButton>
+        </div>
+      )}
+      {!facing && !final && (
         <div className="mb-title">
           <h2>
             Battle · Level {game.level} · {levels[game.level - 1]!.name[lang]}
@@ -472,9 +499,11 @@ export default function MathBattle({ host, avatar, lang, quiet, frozen, controls
           {roundStatus}
         </div>
       )}
-      <div className="mb-vs" aria-hidden="true">
-        VS
-      </div>
+      {!final && (
+        <div className="mb-vs" aria-hidden="true">
+          VS
+        </div>
+      )}
       {live ? (
         <>
           {board(game, 0)}

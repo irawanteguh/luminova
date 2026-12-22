@@ -1,6 +1,10 @@
 # Progres, tantangan dan checkpoint
 
-## Contoh konfigurasi usulan
+## Progres Preschool
+
+Per 22 Desember 2026, ketiga permainan lama di Preschool sudah ditarik. Progres dan bintang historis dipertahankan. Animals belum mempunyai level, hadiah atau prasyarat.
+
+## Arsip contoh Phase 10
 
 Implementasi sintetis Phase 10 memakai satu stage `kebun-lentera` versi `lantern-1` di Color Kingdom, template `matching` revisi 1, skill `color.match`. Contoh tugas persis satu pasangan per level. Konfigurasi berikut untuk mendemonstrasikan alur, belum menjadi kurikulum final.
 
@@ -12,7 +16,7 @@ Implementasi sintetis Phase 10 memakai satu stage `kebun-lentera` versi `lantern
 
 Sediakan label verbal dan jalur simbol yang setara untuk partisipasi. Jika tujuan berubah, bedakan versi rubrik atau mode tugas. Anak tetap boleh menuntaskan stage. Satu contoh otomatis tidak menyelesaikan level. Setelah contoh, minta anak memilih sendiri, dengan bantuan bila perlu.
 
-## Enam dunia Phase 11
+## Arsip enam dunia Phase 11
 
 Setiap stage memiliki satu versi unik global. Tidak ada prasyarat di enam rilis awal. WorldCatalog memeriksa referensi hilang, ID atau versi ganda dan siklus. Stage menolak versi atau prasyarat yang belum tersedia. Sesi dunia lain perlu dilanjutkan atau ditutup sebelum berpindah. Abandon mempertahankan checkpoint terbaik. Versi lantern-1 tetap sama.
 

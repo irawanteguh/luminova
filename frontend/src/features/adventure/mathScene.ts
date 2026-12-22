@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { mathStar } from './mathStar'
 import { Director } from '@/engine/camera/Director'
 import { Resources } from '@/engine/scene/resources'
 import { batch, contacts, group, mesh } from '@/engine/environment/forms'
@@ -236,18 +237,7 @@ export function mathScene(canvas: HTMLCanvasElement, invalidate: () => void, low
     bank.scale.setScalar(i > 5 ? 1.3 : 0.53 + 0.13 * (i % 3))
     return bank
   })
-  const shape = new T.Shape()
-  for (let j = 0; j < 10; j++) {
-    const r = j % 2 ? 0.22 : 0.46,
-      a = (j * Math.PI) / 5
-    shape[j ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r)
-  }
-  const star = new T.ExtrudeGeometry(shape, {
-    depth: 0.1,
-    bevelSize: 0.032,
-    bevelThickness: 0.04,
-    bevelSegments: 2,
-  })
+  const star = mathStar()
   const gold = surface('Emas'),
     gleam = surface('Sihir', '#fff7b9')
   const sparkles = Array.from({ length: low ? 14 : 25 }, (_, i) =>

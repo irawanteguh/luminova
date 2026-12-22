@@ -1,12 +1,6 @@
 import { apiPath } from '@/app/environment'
 
-export const lights = {
-  rose: ['#ed3664', 'Merah', 'Red', '♥'],
-  sky: ['#2872eb', 'Biru', 'Blue', '◆'],
-  sun: ['#ffca28', 'Kuning', 'Yellow', '★'],
-} as const
-export type Tone = keyof typeof lights
-export type PuzzleKind = 'count' | 'letter' | 'shape' | 'robot' | 'pattern'
+export type PuzzleKind = 'shape' | 'robot' | 'pattern'
 export type MathCard = { id: string; text: { id: string; en: string } }
 export type MathReaction = 'idle' | 'select' | 'retry' | 'matched' | 'correct'
 export type Challenge = {
@@ -21,11 +15,10 @@ export type Challenge = {
   period?: number
   id: string
   levelId: number
-  target?: Tone
   options: { id: string; ref: string }[]
   hint: 'repeat' | 'compare' | 'example' | null
   sequence: number
-  taskMode: 'symbol' | 'color' | 'visual'
+  taskMode: 'visual' | 'practice'
 }
 export type Snapshot = {
   csrf?: string
@@ -40,17 +33,12 @@ export type Snapshot = {
   newStar: boolean
   challenge: Challenge | null
   replayed?: boolean
-  taskMode: 'symbol' | 'color' | 'visual'
+  taskMode: 'visual' | 'practice'
 }
 export type GardenPlay = {
-  target: Tone
-  options: Challenge['options']
-  selected: string
   kind?: PuzzleKind
   cue?: (string | number)[]
   result: string
-  choose: (id: string) => void
-  submit: () => void
 }
 export class LearningThrottle extends Error {
   readonly seconds: number

@@ -152,7 +152,7 @@ final class FamilyTest extends CIUnitTestCase
         session()->set('family_handle', $otherDevice);
         $this->gate('enter');
         $this->familyAction('activate', id:$this->profiles['a'][0]['id']);
-        $this->familyAction('learn-start',['stageVersionId'=>'lantern-1'],$this->profiles['a'][0]['id'],'before-withdrawal');
+        $this->familyAction('learn-start',['stageVersionId'=>'pattern-1'],$this->profiles['a'][0]['id'],'before-withdrawal');
         $childSession = session()->get('family_handle');
         $this->useFamily('a');
         $this->blocked(403, fn () => $this->familyAction('consent', $this->consent('withdraw')));
@@ -176,7 +176,7 @@ final class FamilyTest extends CIUnitTestCase
         [$first, $sibling] = $this->profiles['a'];
         $id = $first['id'];
         $this->familyAction('activate',id:$id);
-        $this->familyAction('learn-start',['stageVersionId'=>'lantern-1'],$id,'before-delete-key');
+        $this->familyAction('learn-start',['stageVersionId'=>'pattern-1'],$id,'before-delete-key');
         $this->gate('switch');
         $key = 'delete-fixture-123';
         $this->blocked(403, fn () => $this->familyAction('delete', ['confirm'=>true], $id, $key));
@@ -323,23 +323,28 @@ final class FamilyTest extends CIUnitTestCase
         [$outside] = $this->profiles['b'];
         $this->blocked(403, fn () => $this->familyAction('worlds', id: $first['id']));
         $this->familyAction('activate', id: $first['id']);
-        $worlds = $this->familyAction('worlds', id: $first['id'])['worlds'];
-        self::assertCount(6, $worlds);
-        self::assertSame(array_fill(0,6,'available'),
-            array_column($worlds, 'status'));
+        $atlas = $this->familyAction('worlds', id: $first['id']);
+        $worlds = array_column($atlas['worlds'], 'status', 'id');
+        $group = $atlas['groups'][0];
+        self::assertSame('preschool', $group['id']);
+        self::assertSame(['color-kingdom','number-island','alphabet-forest','animals'], $group['members']);
+        self::assertSame(['locked','locked','locked','coming_soon','available','available','available'],array_values($worlds));
+        foreach ($group['members'] as $island) {
+            $this->blocked(403,fn()=>$this->family->execute('stages',id:$first['id'],world:$island));
+        }
+        $this->blocked(404,fn()=>$this->family->execute('stages',id:$first['id'],world:'preschool'));
         foreach ([$outside, $sibling] as $other) {
             $this->blocked(404, fn () => $this->familyAction('worlds', id: $other['id']));
         }
-        $stage = $this->family->execute('stages', id: $first['id'], world: 'color-kingdom')['stages'][0];
+        $stage = $this->family->execute('stages', id: $first['id'], world: 'logic-land')['stages'][0];
         self::assertSame('preview', $stage['status']);
         self::assertArrayNotHasKey('answer', $stage);
         config(GoogleIdentity::class)->origin = 'https://example.test';
         service('superglobals')->setServer('HTTPS','on');
         Services::injectMock('familyService', $this->family);
-        $response = $this->withSession()->get('/api/v1/children/' . $first['id'] . '/worlds/color-kingdom/stages');
+        $response = $this->withSession()->get('/api/v1/children/' . $first['id'] . '/worlds/logic-land/stages');
         $response->assertStatus(200);
-        self::assertSame('kebun-lentera', json_decode($response->getJSON(),true)['data']['stages'][0]['id']);
-        self::assertSame('dermaga-buah',$this->family->execute('stages', id:$first['id'], world:'number-island')['stages'][0]['id']);
+        self::assertSame('jalan-ubin', json_decode($response->getJSON(),true)['data']['stages'][0]['id']);
         $this->blocked(404, fn () => $this->family->execute('stages', id: $first['id'], world: 'unknown'));
         $this->familyDb->table('child_settings')->update(['limit_seconds'=>1]);
         $this->familyDb->table('children')->where('public_id',$first['id'])->update(['used_seconds'=>1]);
@@ -354,7 +359,7 @@ final class FamilyTest extends CIUnitTestCase
         foreach ($this->profiles['a'] as $profile) {
             $id = $profile['id'];
             $this->familyAction('activate',id:$id);
-            $this->familyAction('learn-start',['stageVersionId'=>'lantern-1'],$id,bin2hex(random_bytes(16)));
+            $this->familyAction('learn-start',['stageVersionId'=>'pattern-1'],$id,bin2hex(random_bytes(16)));
             $this->gate('switch');
             $backup[] = $this->familyDb->table('learning_sessions')->get()->getRowArray();
             $this->gate('delete',$id);
@@ -600,23 +605,45 @@ final class FamilyTest extends CIUnitTestCase
         self::assertFalse($row['newStar']);
     }
 
+    public function testWithdrawnPreschoolSessionsKeepHistoryAndReleaseSlot(): void
+    {
+        $id = $this->profiles['a'][0]['id'];
+        $this->familyAction('activate', id:$id);
+        $start = fn($version)=>$this->familyAction('learn-start',['stageVersionId'=>$version],$id,bin2hex(random_bytes(16)));
+        foreach (['lantern-1'=>'kebun-lentera','count-1'=>'dermaga-buah','letter-1'=>'pohon-berbisik'] as $release=>$stage) {
+            $this->blocked(410,fn()=>$start($release));
+            $row = $start('pattern-1');
+            $q = $row['challenge'];
+            $piece = array_search($q['cue'][1],array_column($q['options'],'ref','id'),true);
+            $this->family->execute('learn-attempts',['challengeId'=>$q['id'],'sequence'=>1,'answer'=>['pieces'=>[$piece]]],
+                $id,bin2hex(random_bytes(16)),'"1"',$row['id']);
+            $this->familyDb->table('learning_sessions')->where('id',$row['id'])->update(['release_id'=>$release,'stage_id'=>$stage]);
+            $this->familyDb->table('stage_progress')->where('release_id','pattern-1')->update(['release_id'=>$release]);
+            $current = $this->family->execute('learn-read',id:$id,world:'current');
+            self::assertNull($current['session']);
+            $history = $this->family->execute('learn-read',id:$id,world:$row['id']);
+            self::assertSame('expired',$history['status']);
+            self::assertSame(1,$history['best']);
+            self::assertNull($history['challenge']);
+            $this->blocked(410,fn()=>$this->family->execute('learn-events',['kind'=>'resume'],$id,bin2hex(random_bytes(16)),'"3"',$row['id']));
+        }
+        self::assertSame(0,$start('robo-rules-1')['checkpoint']);
+    }
+
     public function testWorldJourneys(): void
     {
         $id = $this->profiles['a'][0]['id'];
         $this->familyAction('activate',id:$id);
         $worlds = $this->familyAction('worlds',id:$id)['worlds'];
-        foreach ($worlds as $i=>$world) {
+        foreach (array_values(array_filter($worlds, static fn($w)=>$w['status']==='available')) as $i=>$world) {
             $stage = $this->family->execute('stages',id:$id,world:$world['id'])['stages'][0];
             $version = $stage['version'];
             $spec = \App\Learning\Stage::load($version);
             foreach ([1,5,23,87,109] as $seed) {
                 foreach ([0,1,2] as $level) {
-                    $fixture = ['checkpoint'=>$level,'seed'=>$seed,'release_id'=>$version,'task_mode'=>$i?'visual':'color'];
+                    $fixture = ['checkpoint'=>$level,'seed'=>$seed,'release_id'=>$version,'task_mode'=>'visual'];
                     $q = \App\Learning\Stage::challenge($spec,$fixture);
                     self::assertSame($q,\App\Learning\Stage::challenge($spec,$fixture));
-                    if ($i===1) {
-                        self::assertContains(count($q['cue']),range(1,[3,5,10][$level]));
-                    }
                 }
             }
             if ($version === 'robo-rules-1') {
@@ -649,8 +676,6 @@ final class FamilyTest extends CIUnitTestCase
                     $choices = array_column($q['options'],'id','ref');
                     $cue = $q['cue'] ?? [];
                     $refs = match ($world['id']) {
-                        'color-kingdom'=>[$q['target']],
-                        'number-island'=>[count($cue)],
                         'logic-land'=>[$cue[[1,2,2][$level-1]]],
                         default=>$cue,
                     };
@@ -660,7 +685,7 @@ final class FamilyTest extends CIUnitTestCase
                     $wrong[0] = array_values(array_diff($choices,[$ids[0]]))[0];
                     foreach ([$wrong,$ids] as $n=>$pieces) {
                         $act('attempts',['challengeId'=>$q['id'],'sequence'=>$n+1,
-                            'answer'=>$i?['pieces'=>$pieces]:['optionId'=>$pieces[0]]]);
+                            'answer'=>['pieces'=>$pieces]]);
                         self::assertSame($n?'correct':'retry',$row['outcome']);
                         self::assertSame($level-1+$n,$row['checkpoint']);
                     }
@@ -684,10 +709,10 @@ final class FamilyTest extends CIUnitTestCase
     {
         $positions = [];
         foreach (range(1,20) as $seed) {
-            $args = [['rose','sky','sun'],3,2,$seed];
-            $challenge = \App\Learning\Matching::generate(...$args);
-            self::assertSame($challenge,\App\Learning\Matching::generate(...$args));
-            $positions[] = array_search($challenge['target'],array_column($challenge['options'],'ref'),true);
+            $args = [['pattern'],'ABC',2,$seed];
+            $challenge = \App\Learning\Puzzle::generate(...$args);
+            self::assertSame($challenge,\App\Learning\Puzzle::generate(...$args));
+            $positions[] = array_search($challenge['cue'][2],array_column($challenge['options'],'ref'),true);
         }
         self::assertCount(3,array_unique($positions));
         $id = $this->profiles['a'][0]['id'];
@@ -702,7 +727,7 @@ final class FamilyTest extends CIUnitTestCase
                 'Content-Type'=>'application/json','X-CSRF-Token'=>csrf_hash(),
                 'Idempotency-Key'=>bin2hex(random_bytes(16)),'If-Match'=>'"1"']);
         };
-        $start = $request()->withBody('{"stageVersionId":"lantern-1"}')->post($base);
+        $start = $request()->withBody('{"stageVersionId":"pattern-1"}')->post($base);
         $start->assertStatus(200);
         $start->assertHeader('ETag','"1"');
         $data = json_decode($start->getJSON(),true)['data'];
@@ -716,12 +741,12 @@ final class FamilyTest extends CIUnitTestCase
     {
         $id = $this->profiles['a'][0]['id'];
         $this->familyAction('activate',id:$id);
-        $input = ['stageVersionId'=>'lantern-1'];
+        $input = ['stageVersionId'=>'pattern-1'];
         $row = $this->familyAction('learn-start',$input,$id,'checkpoint-key-1');
         $q = $row['challenge'];
-        $answer = array_search($q['target'],array_column($q['options'],'ref','id'),true);
+        $answer = array_search($q['cue'][1],array_column($q['options'],'ref','id'),true);
         $this->family->execute('learn-attempts',['challengeId'=>$q['id'],'sequence'=>1,
-            'answer'=>['optionId'=>$answer]],$id,'checkpoint-key-2','"1"',$row['id']);
+            'answer'=>['pieces'=>[$answer]]],$id,'checkpoint-key-2','"1"',$row['id']);
         $this->familyDb->table('learning_sessions')->update(['touched'=>time()-1900]);
         self::assertSame('expired',$this->family->execute('learn-read',id:$id,world:$row['id'])['status']);
         $next = $this->familyAction('learn-start',$input,$id,'checkpoint-key-3');
@@ -743,7 +768,7 @@ final class FamilyTest extends CIUnitTestCase
         $this->familyAction('activate', id:$id);
         $call = fn ($action,$session,$input=[],$tag='',$key=null,$child=null) =>
             $this->family->execute('learn-'.$action,$input,$child ?? $id,$key ?? bin2hex(random_bytes(16)),$tag,$session);
-        $input = ['stageVersionId'=>'lantern-1','taskMode'=>'symbol'];
+        $input = ['stageVersionId'=>'pattern-1','taskMode'=>'visual'];
         $row = $call('start','',$input);
         $sid = $row['id'];
         $this->blocked(409,fn ()=>$call('start','',$input));
@@ -760,21 +785,19 @@ final class FamilyTest extends CIUnitTestCase
                 $sid = $row['id'];
                 self::assertSame(3,$row['best']);
             }
-            $targets = [];
-            foreach ([2,2,3] as $i=>$count) {
+            foreach ([1,2,2] as $i=>$answerIndex) {
                 $q = $row['challenge'];
                 self::assertArrayNotHasKey('seed',$q);
-                $targets[] = $q['target'];
                 $refs = array_column($q['options'],'ref','id');
-                self::assertCount($count,array_unique($refs));
-                $answer = array_search($q['target'],$refs,true);
-                $payload = ['challengeId'=>$q['id'],'sequence'=>1,'answer'=>['optionId'=>$answer]];
+                self::assertCount(3,array_unique($refs));
+                $answer = array_search($q['cue'][$answerIndex],$refs,true);
+                $payload = ['challengeId'=>$q['id'],'sequence'=>1,'answer'=>['pieces'=>[$answer]]];
                 if (!$i) {
                     $row = $call('hints',$sid,['challengeId'=>$q['id']],'"'.$row['version'].'"');
                     $wrong = $payload;
-                    $wrong['answer']['optionId'] = 'invalid';
+                    $wrong['answer']['pieces'][0] = 'invalid';
                     $this->blocked(422,fn ()=>$call('attempts',$sid,$wrong,'"'.$row['version'].'"'));
-                    $wrong['answer']['optionId'] = array_values(array_diff(array_keys($refs),[$answer]))[0];
+                    $wrong['answer']['pieces'][0] = array_values(array_diff(array_keys($refs),[$answer]))[0];
                     $row = $call('attempts',$sid,$wrong,'"'.$row['version'].'"');
                     self::assertSame('retry',$row['outcome']);
                     self::assertSame($q['id'],$row['challenge']['id']);
@@ -788,7 +811,6 @@ final class FamilyTest extends CIUnitTestCase
                 $this->blocked(409,fn ()=>$call('attempts',$sid,[],$tag,$key));
                 $this->blocked(412,fn ()=>$call('attempts',$sid,$payload,$tag));
             }
-            self::assertCount(3,array_unique($targets));
             self::assertSame('completed',$row['status']);
             self::assertSame(!$round,$row['newStar']);
             self::assertTrue($row['star']);

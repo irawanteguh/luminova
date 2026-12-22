@@ -1,12 +1,35 @@
 {
-  "version": "adventure-11a",
+  "version": "adventure-11a-preschool",
+  "groups": [
+    {
+      "id": "preschool",
+      "title": "Preschool",
+      "landmark": {
+        "id": "Balok belajar",
+        "en": "Learning blocks"
+      },
+      "theme": {
+        "id": "Prasekolah",
+        "en": "Preschool"
+      },
+      "accent": "magic",
+      "poster": "/adventure/preschool.webp",
+      "status": "available",
+      "members": [
+        "color-kingdom",
+        "number-island",
+        "alphabet-forest",
+        "animals"
+      ]
+    }
+  ],
   "worlds": [
     {
       "id": "color-kingdom",
       "title": "Color Kingdom",
       "landmark": {
-        "id": "Kebun Lentera",
-        "en": "Lantern Garden"
+        "id": "Warna",
+        "en": "Colors"
       },
       "theme": {
         "id": "Warna",
@@ -14,14 +37,14 @@
       },
       "accent": "coral",
       "poster": "/adventure/world-0.webp",
-      "status": "available"
+      "status": "locked"
     },
     {
       "id": "number-island",
       "title": "Number Island",
       "landmark": {
-        "id": "Dermaga Buah",
-        "en": "Fruit Pier"
+        "id": "Angka",
+        "en": "Numbers"
       },
       "theme": {
         "id": "Angka",
@@ -29,14 +52,14 @@
       },
       "accent": "sky",
       "poster": "/adventure/world-1.webp",
-      "status": "available"
+      "status": "locked"
     },
     {
       "id": "alphabet-forest",
       "title": "Alphabet Forest",
       "landmark": {
-        "id": "Pohon Berbisik",
-        "en": "Whispering Tree"
+        "id": "Huruf",
+        "en": "Letters"
       },
       "theme": {
         "id": "Huruf",
@@ -44,7 +67,22 @@
       },
       "accent": "mint",
       "poster": "/adventure/world-2.webp",
-      "status": "available"
+      "status": "locked"
+    },
+    {
+      "id": "animals",
+      "title": "Animals",
+      "landmark": {
+        "id": "Jejak kaki",
+        "en": "Paw prints"
+      },
+      "theme": {
+        "id": "Hewan",
+        "en": "Animals"
+      },
+      "accent": "mint",
+      "poster": "/adventure/animals.webp",
+      "status": "coming_soon"
     },
     {
       "id": "math-mountain",
@@ -93,66 +131,6 @@
     }
   ],
   "stages": [
-    {
-      "id": "kebun-lentera",
-      "world": "color-kingdom",
-      "version": "lantern-1",
-      "status": "preview",
-      "title": {
-        "id": "Kebun Lentera",
-        "en": "Lantern Garden"
-      },
-      "description": {
-        "id": "Lihat kebun bunga dan lentera berwarna di Color Kingdom.",
-        "en": "Explore the flowers and colorful lanterns in Color Kingdom."
-      },
-      "accessibility": {
-        "id": "Pratinjau dapat dibuka dengan keyboard dan tanpa suara atau WebGL.",
-        "en": "The preview works with keyboard navigation and without sound or WebGL."
-      },
-      "prerequisites": [],
-      "poster": "/adventure/world-0.webp"
-    },
-    {
-      "id": "dermaga-buah",
-      "world": "number-island",
-      "version": "count-1",
-      "status": "preview",
-      "title": {
-        "id": "Dermaga Buah",
-        "en": "Fruit Pier"
-      },
-      "description": {
-        "id": "Hitung buah untuk kapal Lumi.",
-        "en": "Count fruit for Lumi’s boat."
-      },
-      "accessibility": {
-        "id": "Bisa dimainkan tanpa suara, seret, atau WebGL.",
-        "en": "Play without sound, dragging or WebGL."
-      },
-      "prerequisites": [],
-      "poster": "/adventure/world-1.webp"
-    },
-    {
-      "id": "pohon-berbisik",
-      "world": "alphabet-forest",
-      "version": "letter-1",
-      "status": "preview",
-      "title": {
-        "id": "Pohon Berbisik",
-        "en": "Whispering Tree"
-      },
-      "description": {
-        "id": "Cari huruf di antara dedaunan.",
-        "en": "Find letters among the leaves."
-      },
-      "accessibility": {
-        "id": "Bisa dimainkan tanpa suara, seret, atau WebGL.",
-        "en": "Play without sound, dragging or WebGL."
-      },
-      "prerequisites": [],
-      "poster": "/adventure/world-2.webp"
-    },
     {
       "id": "jembatan-bentuk",
       "world": "math-mountain",

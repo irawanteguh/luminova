@@ -101,7 +101,7 @@ Untuk menelusuri rancangan produk, gunakan urutan berikut.
 | Pengalaman | [Arah visual](docs/design/ART_DIRECTION.md) · [Token](docs/design/MASTER_DESIGN_SYSTEM.md) · [Alur UI](docs/design/UI_UX_GUIDELINES.md) · [Komponen](docs/design/COMPONENT_LIBRARY.md) · [Gerak](docs/design/MOTION_GUIDELINES.md) |
 | Runtime 3D | [Renderer](docs/engine/RENDERING_ENGINE.md) · [Cahaya](docs/engine/LIGHTING_RENDERING.md) · [Animasi](docs/engine/ANIMATION_ENGINE.md) · [Audio](docs/engine/AUDIO_SYSTEM.md) |
 | Produksi 3D | [Karakter](docs/engine/CHARACTER_SYSTEM.md) · [Pipeline aset](docs/engine/ASSET_PIPELINE.md) |
-| Permainan | [Gameplay](docs/game/GAME_DESIGN.md) · [Enam dunia](docs/game/WORLD_DESIGN.md) · [Kurikulum](docs/game/LEARNING_CURRICULUM.md) · [Progres](docs/game/STAGE_PROGRESSION.md) · [Hadiah](docs/game/GAMIFICATION.md) |
+| Permainan | [Gameplay](docs/game/GAME_DESIGN.md) · [Peta dan Preschool](docs/game/WORLD_DESIGN.md) · [Kurikulum](docs/game/LEARNING_CURRICULUM.md) · [Progres](docs/game/STAGE_PROGRESSION.md) · [Hadiah](docs/game/GAMIFICATION.md) |
 | Kualitas | [Kode](docs/standards/CODING_STANDARDS.md) · [Performa](docs/standards/PERFORMANCE_BUDGET.md) · [Privasi dan keamanan](docs/standards/SECURITY_PRIVACY.md) · [Aksesibilitas](docs/standards/ACCESSIBILITY.md) · [Pengujian](docs/standards/TESTING_STRATEGY.md) |
 
 ## Status rancangan

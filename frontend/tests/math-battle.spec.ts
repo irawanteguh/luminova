@@ -49,7 +49,8 @@ test('Battle plays two independent boards through all rounds without touching Si
   await expect(teams).toHaveCount(2)
   for (const i of [0, 1, 2]) {
     await expect(page.locator('.mb-title')).toContainText('Ronde ' + (i + 1) + '/3')
-    const first = i % 2,
+    // The winner of the last round is not necessarily the match winner.
+    const first = i === 2 ? 1 : 0,
       second = 1 - first
     const blue = teams.nth(first)
     const question = blue.locator('.mb-column').first().getByRole('button').first()
@@ -71,15 +72,30 @@ test('Battle plays two independent boards through all rounds without touching Si
       await match(page, first)
       if (n < 4) await expect(blue.locator('.mb-cards>svg path')).toHaveCount(n + 1)
     }
-    await expect(page.locator('.mb-results h2')).toHaveText(
-      first ? 'Sora menang!' : 'Luna menang!',
-    )
-    if (i < 2) await btn(page, 'Ronde berikutnya').click()
+    if (i < 2) {
+      await expect(page.locator('.mb-results h2')).toHaveText('Luna menang!')
+      await expect(page.locator('.mb-finale')).toHaveCount(0)
+      await btn(page, 'Ronde berikutnya').click()
+    }
   }
-  await expect(page.locator('.mb-results')).toContainText('Luna · 2')
+  await expect(page.locator('.mb-finale')).toBeVisible()
+  await expect(page.locator('.mb-results,.mb-tools,.mb-versus')).toHaveCount(0)
+  await expect(page.locator('.mb-game button')).toHaveText(['Peta level', 'Main kembali'])
+  await expect(page.locator('.mb-finale')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await expect(page.locator('.mb-finale button').first()).toHaveCSS(
+    'background-color',
+    'rgba(0, 0, 0, 0)',
+  )
+  await expect(page.locator('.mb-summary')).toContainText('Luna · 2')
+  const arena = page.locator('canvas[data-battle=ready]')
+  await expect(arena).toHaveAttribute('data-expressions', 'Merayakan,Murung')
+  await expect(page.locator('.mb-finale')).toHaveCount(1)
+  await expect(arena).toHaveAttribute('data-expressions', 'Merayakan,Semangat')
   await page.reload()
-  await expect(page.locator('.mb-results')).toContainText('Sora · 1')
-  await btn(page, 'Main lagi').click()
+  await expect(page.locator('.mb-summary')).toContainText('Sora · 1')
+  await expect(arena).toHaveAttribute('data-expressions', 'Merayakan,Murung')
+  await btn(page, 'Main kembali').click()
+  await expect(arena).not.toHaveAttribute('data-expressions')
   await expect(page.locator('.mb-title')).toContainText('Ronde 1/3')
   await btn(page, 'Menu Battle').click()
   await btn(page, 'Kembali ke level').click()
@@ -189,4 +205,63 @@ test('Battle faces both touch players and keeps matches when the device turns', 
   await expect(page.locator('.mb-title')).toBeVisible()
   await expect(page.locator('.mb-game')).toHaveAttribute('data-facing', 'false')
   await page.close()
+})
+
+test('A restored Battle tie gives both seats the same reduced-motion portrait', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.route('**/dev/children/luna/math-battle', async (route) => {
+    if (route.request().method() !== 'GET') return route.continue()
+    const response = await route.fetch()
+    const json = await response.json()
+    json.data.game = {
+      id: 'tie',
+      host: 'luna',
+      opponent: 'sora',
+      level: 1,
+      round: 3,
+      rounds: 3,
+      questions: 5,
+      timed: true,
+      deadline: null,
+      wins: [1, 1],
+      scores: [2, 2],
+      status: 'done',
+      decks: [],
+    }
+    await route.fulfill({ response, json })
+  })
+  await page.goto(url + '&play=battle&seats=face')
+  await expect(page.locator('canvas[data-battle=ready]')).toHaveAttribute(
+    'data-expressions',
+    'Senyum lebar,Senyum lebar',
+  )
+  await expect(page.locator('.mb-summary')).toContainText('Seri!')
+  await expect(page.locator('.mb-finale button')).toHaveText([
+    'Peta level',
+    'Main kembali',
+    'Peta level',
+    'Main kembali',
+  ])
+  for (const [width, height] of [
+    [1024, 768],
+    [390, 844],
+    [568, 320],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await expect
+      .poll(() =>
+        page
+          .locator('.mb-finale')
+          .evaluateAll((panels) =>
+            panels.every(
+              (panel) =>
+                panel.scrollHeight <= panel.clientHeight + 1 &&
+                panel.scrollWidth <= panel.clientWidth + 1,
+            ),
+          ),
+      )
+      .toBe(true)
+  }
 })

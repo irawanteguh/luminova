@@ -88,9 +88,8 @@ final class Engine
 
         $version = $input['stageVersionId'];
         $spec = Stage::load($version);
-        $mode = $input['taskMode'] ?? ($spec['template']==='matching-1'?'color':'visual');
-        $this->check(in_array($mode, ['color','symbol','visual'], true));
-        $this->check(($spec['template']==='matching-1') === ($mode!=='visual'));
+        $mode = $input['taskMode'] ?? 'visual';
+        $this->check($mode === 'visual');
         $this->check(!$this->find('current'), 409);
         $best = $this->progress($version);
         $checkpoint = (($input['restart'] ?? false) || isset($best['completed_at'])) ? 0 : (int) ($best['checkpoint'] ?? 0);
@@ -242,6 +241,9 @@ final class Engine
         if ($prior) {
             $this->check($prior['fingerprint'] === $fingerprint,409);
             $row = $this->find($prior['session_id']);
+            if ($row['status'] === 'expired') {
+                Stage::load($row['release_id']);
+            }
             return ['replayed'=>true,'newStar'=>false] + $this->snapshot($row,
                 $row['version'] == $prior['revision'] ? $prior['outcome'] : null);
         }
@@ -251,6 +253,9 @@ final class Engine
         } else {
             $row = $this->find($id);
             $this->check($row !== null,404);
+            if ($row['status'] === 'expired') {
+                Stage::load($row['release_id']);
+            }
             $this->check($tag !== '',428);
             $this->check($tag === '"'.$row['version'].'"',412);
             $outcome = $this->mutate($row,$action,$input);

@@ -18,6 +18,8 @@ const cream = '#fff2d2',
   snow = '#f7fcff'
 const tau = 2 * Math.PI
 const gardens: Record<string, readonly [string, string, string]> = {
+  preschool: ['#abe975', '#59ccaa', '#ff96b2'],
+  animals: ['#a5dd55', '#23aa84', '#ffb54f'],
   'color-kingdom': ['#abe258', '#28cfa1', '#ff829c'],
   'number-island': ['#f2cb83', '#1bbda2', '#6bdbbe'],
   'alphabet-forest': ['#8cde64', '#64cd60', '#17b688'],
@@ -43,7 +45,7 @@ export function atlasLandmark(world: string, low: boolean) {
     floats.push({ node, y: at[1] })
     return node
   }
-  function label(text: string, at: Triple, r: number, color: string, angle = 0) {
+  function label(text: string, at: Triple, r: number, color: string, angle = 0, depth = 0.21) {
     const sign = floating(at)
     sign.rotation.z = angle
     const canvas = document.createElement('canvas')
@@ -58,7 +60,7 @@ export function atlasLandmark(world: string, low: boolean) {
     map.colorSpace = T.SRGBColorSpace
     mesh(
       sign,
-      new RoundedBoxGeometry(r * 2, r * 2, 0.21, 3, 0.102),
+      new RoundedBoxGeometry(r * 2, r * 2, depth, 3, Math.min(0.15, depth * 0.48)),
       new T.MeshStandardMaterial({ color }),
       [0, 0, 0],
     )
@@ -66,7 +68,7 @@ export function atlasLandmark(world: string, low: boolean) {
       sign,
       new T.PlaneGeometry(r * 2, r * 2),
       new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
-      [0, 0, 0.109],
+      [0, 0, depth / 2 + 0.004],
       undefined,
       false,
     )
@@ -93,7 +95,65 @@ export function atlasLandmark(world: string, low: boolean) {
     ball([x - 0.045, 1, 0.168 + z], [0.052, 0.065, 0.025], cream)
   }
   shadow(root, [-1.35, 0.05, -0.92], 3.6, 2.6)
-  if (world === 'color-kingdom') {
+  if (world === 'preschool') {
+    // Three soft-edged building blocks with space for Lumi and the portal.
+    label('A', [-2.12, 0.71, -0.84], 0.64, '#fa7493', -0.055, 1.2)
+    label('B', [-0.77, 0.73, -0.93], 0.64, '#539fee', 0.045, 1.2)
+    label('1', [-1.43, 2.06, -0.92], 0.65, '#9775f4', -0.095, 1.2)
+    for (const [i, color] of ['#ffabbc', '#ffcf63', '#8de1cf'].entries()) {
+      const r = 1.34 - i * 0.2
+      mesh(
+        root,
+        new T.TorusGeometry(r, 0.1, 10, 40, Math.PI),
+        new T.MeshStandardMaterial({ color }),
+        [-1.43, 2.1, -1.89],
+      )
+    }
+    for (const [x, z] of [
+      [-2.06, 0.66],
+      [2.02, 1.12],
+    ] as const) {
+      shadow(root, [x, 0.064, z], 1.22, 0.96)
+      post([x, 0.44, z], [0.075, 0.9, 0.075], wood)
+      for (const [i, c] of [violet, mint, gold, coral].entries()) {
+        const r = 0.36 - i * 0.06
+        ball([x, 0.16 + i * 0.2, z], [r, 0.125, r], c)
+      }
+      ball([x, 0.96, z], [0.135, 0.135, 0.135], cream)
+    }
+  } else if (world === 'animals') {
+    tree(-2.53, -1.23, 2.8)
+    tree(-0.38, -1.83, 3.2)
+    tree(2.38, 0.21, 1.77)
+    // Carved paw on a round wooden trail sign.
+    const x = -1.45,
+      z = -0.12
+    for (const dx of [-0.36, 0.36]) post([x + dx, 0.68, z - 0.15], [0.1, 1.43, 0.1], wood)
+    ball([x, 1.59, z - 0.12], [1.04, 1.04, 0.24], wood)
+    ball([x, 1.59, z], [0.94, 0.94, 0.21], '#ffe1a1')
+    ring([x, 1.59, z + 0.035], [0.934, 0.934, 0.79], '#e49b48')
+    const fur = '#813c39'
+    for (const side of [-1, 1]) {
+      ball([x + side * 0.19, 1.3, z + 0.22], [0.255, 0.222, 0.071], fur)
+      ball([x + side * 0.49, 1.74, z + 0.19], [0.135, 0.19, 0.081], fur, [0, 0, -side * 0.47])
+      ball([x + side * 0.18, 1.99, z + 0.19], [0.147, 0.21, 0.08], fur, [0, 0, -side * 0.18])
+    }
+    ball([x, 1.43, z + 0.215], [0.32, 0.272, 0.075], fur)
+    for (const [px, pz] of [
+      [-2.22, 0.58],
+      [-1.58, 0.89],
+      [-0.64, 0.11],
+      [1.92, 1.44],
+      [2.55, 0.69],
+    ] as const) {
+      for (const i of [-1, 0, 1])
+        ball([px + i * 0.135, 0.215, pz], [0.084, i ? 0.22 : 0.31, 0.085], i ? mint : lime, [
+          0,
+          0,
+          -i * 0.58,
+        ])
+    }
+  } else if (world === 'color-kingdom') {
     // Rainbow citadel and the lantern garden.
     for (const [i, color] of [coral, orange, gold, lime, aqua, violet].entries()) {
       const radius = 1.94 - i * 0.12

@@ -1,5 +1,7 @@
 # Luminova · Serah terima proyek
 
+22 Desember 2026 · [Math Battle](../engine/GAME_TEMPLATE.md) memakai BattleArena.tsx dan MathBattle.tsx untuk ekspresi hasil akhir serta mathBattle.css untuk dua tombol transparan. Periksa jarak antara sepatu dan tombol saat perangkat diputar. Bintang menggunakan geometri bersama mathStar.ts. Ulangi `npm --prefix frontend run e2e -- math-battle.spec.ts` dengan profil sintetis. Verifikasi manual di iPad atau HP fisik belum dilakukan. Tidak ada perubahan server, skema atau rilis.
+
 22 Desember 2026 · Buka `/dev/adventure/luna?world=math-mountain&stage=math-battle` untuk dua pemain sintetis. Ganti Luna dengan `preview` untuk kondisi satu profil. Jalankan `npm --prefix frontend run e2e -- math-battle.spec.ts`. Hasil ronde disimpan dalam sesi DEV. Memuat ulang ketika bermain mengulang papan ronde aktif dengan tenggat semula. Progres Single tetap terpisah.
 
 22 Desember 2026 · Math Single mempertahankan garis benar selama babak berlangsung. MathSingle.tsx mengantrekan jawaban, learning.ts memakai token baru dari respons DEV dan mathScene.ts hanya mengubah material kartu saat dipilih. Jalankan `npm --prefix frontend run e2e -- math-single.spec.ts` dan `npm --prefix frontend test -- src/features/adventure/learning.test.ts`. Uji memakai Luna sintetis. Latensi profil pribadi dan perangkat fisik belum diukur. Tanpa perubahan server, skema, commit atau rilis.

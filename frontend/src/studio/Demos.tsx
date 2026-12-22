@@ -325,7 +325,7 @@ export function ParentDemo() {
         </>
       ) : (
         <UI.ActivityCard
-          name="Kebun Lentera"
+          name="Jembatan Bentuk"
           detail={name + ' mencoba ' + (a ? 'tiga' : 'dua') + ' pasangan bentuk.'}
         />
       )}

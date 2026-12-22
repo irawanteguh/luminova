@@ -1,6 +1,8 @@
-# Enam dunia dalam satu universe
+# Peta Petualangan dan Preschool
 
-[Phase 11](../management/PHASE_11_REPORT.md) membuka enam portal dalam katalog adventure-2. Setiap pulau memiliki satu permainan sintetis, tiga level dan satu bintang pertama per profil. Kolom jalur di bawah mencakup ide perluasan yang belum diterapkan.
+Peta utama berurutan **Preschool**, **Math Mountain**, **Coding City**, **Logic Land**. [Preschool](http://127.0.0.1:5173/dev/adventure?group=preschool) membuka peta kedua. Color Kingdom, Number Island dan Alphabet Forest tetap terlihat dengan gembok. Animals bertanda **Segera hadir** dan menunggu brief permainan dari Teguh. Tidak ada pembatasan usia baru.
+
+Kedua peta memakai satu carousel dan satu panggung 3D. Balok pastel A, B dan 1 menandai Preschool. Pepohonan, rumpun rumput dan papan jejak kaki menandai Animals. Tombol panah, geser atau keyboard tetap bisa menyorot keempat pulau Preschool tanpa membuka aktivitas. Tombol kembali mengembalikan fokus ke Preschool. Untuk memperbarui hanya dua poster ini jalankan `npm run landing:worlds -- preschool animals` saat server DEV aktif.
 
 Kepulauan dihubungkan oleh jalur benih cahaya. Setiap landmark menjelaskan aksi yang akan dilakukan sebelum anak perlu membaca. Semua dunia memakai peta, HUD, gerbang orang tua, rig dan [komponen yang sama](../design/COMPONENT_LIBRARY.md). Aksen mengacu ke token pusat. Urutan berikut adalah hipotesis pengembangan konten.
 
@@ -15,13 +17,11 @@ Kepulauan dihubungkan oleh jalur benih cahaya. Setiap landmark menjelaskan aksi 
 
 ## Contoh penerapan ulang template
 
-- **Kebun Lentera** memakai matching untuk memasangkan cahaya dan tudung. Motif bunga memperlihatkan kemajuan. Jalur simbol alternatif mendapat label rubrik tersendiri.
-- **Dermaga Buah** memakai counting dengan objek terpisah dan stabil. Setiap pilihan mengisi perahu sekali. Jangan mengandalkan ukuran visual sebagai ukuran banyaknya.
-- **Pohon Berbisik** memakai bentuk huruf, pasangan yang sama dan petunjuk visual di balik daun. Tidak ada tugas fonem.
+- **Math Mountain** menampilkan Single serta Battle di DEV. Lihat [aturan kedua mode](../engine/GAME_TEMPLATE.md).
 - **Jembatan Bentuk** memakai bentuk dasar, siluet dan susunan tiga batu dari kiri ke kanan.
 - **RoboRules** menggantikan Paket untuk Robot pada adventure-11a. Lumi menghadap timur pada papan 10×10. B, O dan G menandai sensor biru, oranye dan hijau. Nomor menghubungkan gerbang dan tombol. Eco Pipeline, Laser Bounce dan Scale Balance hanya informasi. Usia 7–12 memandu konten tanpa batas akses usia. [QA](../management/PHASE_11A_VISUAL_QA.md).
 - **Jalan Ubin** memakai sorting dan pola. Terima semua solusi yang memenuhi aturan. Tolak konfigurasi dengan ambiguitas yang tidak dapat dijelaskan.
 
 ## Strategi rilis
 
-Semua stage awal dapat dimasuki tanpa batas umur. Penambahan materi berikutnya menunggu tinjauan pendidikan, bahasa dan perangkat. Jangan memberikan skor pembelajaran dari contoh otomatis.
+Ketersediaan mengikuti status pada [katalog](../../config/adventure.json). Penambahan materi berikutnya menunggu tinjauan pendidikan, bahasa dan perangkat. Jangan memberikan skor pembelajaran dari contoh otomatis.
