@@ -28,6 +28,9 @@ final readonly class DesignProfiles
 
     public function execute(string $action, array $input, string $id, string $key, string $etag): array
     {
+        if ($action === 'design-battle') {
+            return ['profiles'=>$this->rows()->select('public_id AS id, alias')->orderBy('id')->get()->getResultArray()];
+        }
         if ($action === 'design-list') {
             return ['profiles'=>array_map($this->present(...),$this->rows()->orderBy('id')->get()->getResultArray())];
         }

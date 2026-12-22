@@ -7,6 +7,7 @@ use App\Database\Migrations\CreateAvatars;
 use App\Database\Migrations\CreateParentIdentity;
 use App\Family\DeletionProcessor;
 use App\Family\FamilyService;
+use App\Learning\MathBattle;
 use App\Family\GuardianVerifier;
 use App\Identity\IdentityRepository;
 use CodeIgniter\Database\BaseConnection;
@@ -437,7 +438,9 @@ final class FamilyTest extends CIUnitTestCase
         $edited = $this->familyAction('design-edit',$input,$p['id'],tag:'"1"');
         self::assertSame(2,$edited['version']);
         $this->blocked(412,fn()=>$this->familyAction('design-edit',$input,$p['id'],tag:'"1"'));
+        self::assertSame([['id'=>$p['id'],'alias'=>'Awan']],$this->familyAction('design-battle')['profiles']);
         $login('preview-two');
+        self::assertSame([],$this->familyAction('design-battle')['profiles']);
         self::assertSame([],$this->familyAction('design-list')['profiles']);
         $this->blocked(404,fn()=>$this->familyAction('design-view',id:$p['id']));
         $this->blocked(404,fn()=>$this->familyAction('design-edit',$input,$p['id'],tag:'"2"'));
@@ -470,6 +473,60 @@ final class FamilyTest extends CIUnitTestCase
         self::assertTrue($read('current')['retired']);
         self::assertSame('expired',$read($row['id'])['status']);
         self::assertSame(0,$start($input)['checkpoint']);
+    }
+
+    public function testMathBattleRulesAndOwnership(): void
+    {
+        $players = [['id'=>'a'],['id'=>'b']];
+        $start = ['action'=>'start','level'=>1,'rounds'=>3,'questions'=>5,'timed'=>true,'opponent'=>'b'];
+        $play = fn($g,$input,$now=100)=>MathBattle::play($g,$players,'a',$input,$now);
+        foreach (['opponent'=>'a','level'=>21,'rounds'=>4,'questions'=>20,'timed'=>1,'wins'=>[9,0]] as $key=>$value) {
+            $this->blocked($key==='opponent'?403:422,fn()=>$play(null,array_replace($start,[$key=>$value])));
+        }
+        $this->blocked(403,fn()=>MathBattle::play(null,[['id'=>'a']],'a',$start,100));
+        $this->blocked(404,fn()=>MathBattle::visible(null,$players,'outsider'));
+        $game = $play(null,$start);
+        self::assertNull(MathBattle::visible($game,[['id'=>'a']],'a'));
+        self::assertArrayNotHasKey('seed',MathBattle::view($game));
+        $finish = ['id'=>$game['id'],'round'=>1,'action'=>'finish','answers'=>[[],[]]];
+        $this->blocked(409,fn()=>$play($game,$finish,159));
+        $bad = $finish;
+        $bad['answers'][0] = [['q0'=>'a0','q1'=>'a0']];
+        $this->blocked(422,fn()=>$play($game,$bad,160));
+        $game = $play($game,$finish,160);
+        self::assertSame([0,0],$game['wins']);
+        $this->blocked(409,fn()=>$play($game,$finish,160));
+        $game = $play($game,['id'=>$game['id'],'round'=>1,'action'=>'next'],161);
+        self::assertSame(221,$game['deadline']);
+        $this->blocked(409,fn()=>$play($game,$finish,230));
+        $bank = json_decode(file_get_contents(APPPATH.'Learning/math-cards.json'), true);
+        $extra = json_decode(file_get_contents(APPPATH.'Learning/math-battle-extra.json'), true);
+        foreach (range(1,20) as $level) {
+            $game = $play(null,array_replace($start,['level'=>$level,'rounds'=>[3,5,7][$level%3],'questions'=>15,'timed'=>false]));
+            self::assertNull($game['deadline']);
+            $solutions = array_column(array_merge($bank[$level-1],$extra[$level-1]),1,0);
+            for ($n=1;$n<=$game['rounds'];$n++) {
+                $sets = [];
+                foreach (MathBattle::view($game)['decks'] as $deck) {
+                    $answers = [];
+                    foreach ($deck['answers'] as $card) {
+                        $answers[$card['text']['id']] = $card['id'];
+                    }
+                    $pairs = [];
+                    foreach ($deck['questions'] as $card) {
+                        $pairs[$card['id']] = $answers[$solutions[$card['text']['id']]];
+                    }
+                    $sets[] = $pairs;
+                }
+                $body = ['id'=>$game['id'],'round'=>$n];
+                $game = $play($game,$body+['action'=>'finish','answers'=>[$sets,[]]]);
+                self::assertSame([$n,0],$game['wins']);
+                if ($n<$game['rounds']) {
+                    $game = $play($game,$body+['action'=>'next']);
+                }
+            }
+            self::assertSame('done',$game['status']);
+        }
     }
 
     public function testMathSingleRoundsAndPractice(): void

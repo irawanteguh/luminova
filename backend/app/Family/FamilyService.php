@@ -40,7 +40,7 @@ final class FamilyService
     {
         $handle = $this->browser->get('family_handle');
         $this->require(is_string($handle), 401);
-        $design = in_array($action,['design-list','design-view','design-create','design-edit'],true);
+        $design = in_array($action,['design-list','design-battle','design-view','design-create','design-edit'],true);
         $this->require($design ? in_array(ENVIRONMENT,['development','testing'],true)
             : ($this->verifier !== null && ENVIRONMENT === 'testing'));
         $this->now = time();

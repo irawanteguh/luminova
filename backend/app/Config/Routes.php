@@ -51,6 +51,9 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         $routes->get($one, 'Api\V1\FamilyController::handle/design-view/$1');
         $routes->post($designs, 'Api\V1\FamilyController::handle/design-create', ['filter'=>'identityRequest']);
         $routes->put($one, 'Api\V1\FamilyController::handle/design-edit/$1', ['filter'=>'identityRequest']);
+        $battle = 'dev/children/(preview|luna|sora|[a-f0-9]{32})/math-battle';
+        $routes->get($battle, 'Api\V1\MathBattleController::handle/$1');
+        $routes->post($battle, 'Api\V1\MathBattleController::handle/$1', ['filter'=>'identityRequest']);
         $demo = 'dev/children/(preview|luna|sora|[a-f0-9]{32})/learning-sessions';
         $routes->get($demo . '/(current|[a-f0-9]{32})', 'Api\V1\PracticeController::handle/read/$1/$2');
         $routes->post($demo, 'Api\V1\PracticeController::handle/start/$1', ['filter'=>'identityRequest']);

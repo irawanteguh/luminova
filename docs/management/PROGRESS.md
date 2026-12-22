@@ -1,5 +1,7 @@
 # Status Luminova Learning Adventure
 
+22 Desember 2026 · [Math Battle](../engine/GAME_TEMPLATE.md) tersedia di DEV untuk dua profil berbeda. Uji Chrome sintetis mencakup satu profil, tiga ronde, hasil akhir, main ulang, sentuhan dan 15 soal tanpa WebGL. PHPUnit lulus 46 tes dengan 1.760 asersi. Belum diuji di perangkat fisik atau akun pribadi.
+
 22 Desember 2026 · Optimasi [Math Single](../engine/GAME_TEMPLATE.md). Sampel Chrome lokal pada 1280 × 760, lima pasangan Luna, turun dari 10 menjadi 5 permintaan. Garis sementara tampil setelah 13–14 ms. Konfirmasi terlihat dalam 46–51 ms, sebelumnya 67–82 ms. Pergantian babak sekitar 650 ms. Tujuh uji Chrome, tiga uji klien sesi, lint terarah dan build lulus. Angka sampel tidak mewakili semua perangkat.
 
 22 Desember 2026 · Brief [D43](DECISION_LOG.md) diterapkan pada [Math Single](../engine/GAME_TEMPLATE.md) lokal. 20 level, 40 babak dan 200 soal unik. Pemeriksaan terpisah atas 1.000 kombinasi menemukan tepat satu jawaban per soal dalam babaknya. PHPUnit 45 tes, Vitest 99 tes, lint dan build lulus. Chrome sintetis menguji jalur peta, salah dan benar, muat ulang, latihan, level terakhir, kontrol sentuh dan fallback. Respons 429 pada uji cepat kini ditangani dengan Retry-After. Perangkat fisik dan akun pribadi belum diuji. Tanpa migrasi, perubahan akses anak nyata atau rilis.

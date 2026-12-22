@@ -26,6 +26,7 @@ const gameIcons: Record<string, typeof Bot> = {
   'laser-bounce': Zap,
   'scale-balance': Scale,
 }
+const MathBattle = lazy(() => import('./MathBattle.tsx'))
 const MathSingle = lazy(() => import('./MathSingle'))
 const RoboRules = lazy(() => import('./RoboRules'))
 const LanternGame = lazy(() => import('./LanternGame'))
@@ -80,7 +81,10 @@ function Adventure({ demo }: { demo: boolean }) {
     world &&
     stages?.find(
       (item) =>
-        item.world === world.id && item.id === params.get('stage') && item.status === 'preview',
+        item.world === world.id &&
+        (demo || item.id !== 'math-battle') &&
+        item.id === params.get('stage') &&
+        item.status === 'preview',
     )
   const quiet = reduced || !full || !!state?.child.settings.reducedMotion
   const sound =
@@ -95,12 +99,15 @@ function Adventure({ demo }: { demo: boolean }) {
     world && !stage && !retired && !stageError && stages?.every((item) => item.world === worldId)
   const playing = !!stage && params.has('play')
   const mathSingle = stage?.id === 'math-single'
+  const mathBattle = stage?.id === 'math-battle'
   const mathPlaying = mathSingle && playing
   const mathMenu = menuReady && worldId === 'math-mountain'
   const games =
     menuReady && stages?.length
       ? mathMenu
-        ? stages.filter((item) => item.id !== 'jembatan-bentuk')
+        ? stages.filter(
+            (item) => item.id !== 'jembatan-bentuk' && (demo || item.id !== 'math-battle'),
+          )
         : [...stages].sort(
             (a, b) => Number(b.id === 'eco-pipeline') - Number(a.id === 'eco-pipeline'),
           )
@@ -148,7 +155,7 @@ function Adventure({ demo }: { demo: boolean }) {
     return () => controller.abort()
   }, [worldId, id, demo, revision])
   const stageId = stage?.id
-  const levelMap = (mathSingle || stageId === 'robo-rules') && !playing
+  const levelMap = (mathSingle || mathBattle || stageId === 'robo-rules') && !playing
   useEffect(() => {
     if (!worldId && lastWorld.current) {
       const index = state?.worlds.findIndex((item) => item.id === lastWorld.current)
@@ -240,8 +247,7 @@ function Adventure({ demo }: { demo: boolean }) {
     ({
       available: text('Portal tersedia', 'Portal available'),
       preview: '',
-      coming_soon:
-        item.id === 'math-battle' ? 'Coming Soon' : text('Segera hadir', 'Coming soon'),
+      coming_soon: text('Segera hadir', 'Coming soon'),
       locked: text('Terkunci', 'Locked'),
       unavailable: text('Tidak tersedia', 'Unavailable'),
     })[item.status]
@@ -377,8 +383,8 @@ function Adventure({ demo }: { demo: boolean }) {
           </nav>
         </header>
         <h1 ref={heading} tabIndex={-1} className="aw-heading">
-          {mathSingle && world
-            ? world.title + ' · Single'
+          {(mathSingle || mathBattle) && world
+            ? world.title + (mathSingle ? ' · Single' : ' · Battle')
             : (stage?.title[lang] ?? world?.title ?? text('Peta Petualangan', 'Adventure World'))}
         </h1>
         {demo && !playing && !state?.child.version && (
@@ -413,9 +419,17 @@ function Adventure({ demo }: { demo: boolean }) {
               </p>
             )}
             <div
-              className={mathPlaying ? 'aw-grid ms-grid' : board ? 'aw-grid rr-grid' : 'aw-grid'}
+              className={
+                mathBattle && playing
+                  ? 'aw-grid mb-grid'
+                  : mathPlaying
+                    ? 'aw-grid ms-grid'
+                    : board
+                      ? 'aw-grid rr-grid'
+                      : 'aw-grid'
+              }
             >
-              {!levelMap && (
+              {!levelMap && !mathBattle && (
                 <section
                   aria-label={text('Panggung petualangan', 'Adventure stage')}
                   className="lv-stack aw-stage"
@@ -590,6 +604,49 @@ function Adventure({ demo }: { demo: boolean }) {
                       </p>
                       <SecondaryButton onClick={() => go(world)}>Coding City</SecondaryButton>
                     </>
+                  ) : mathBattle ? (
+                    <Suspense fallback={<Skeleton label="Math Battle" />}>
+                      <MathBattle
+                        key={state.child.id}
+                        host={state.child.id}
+                        controls={(close) => (
+                          <>
+                            <SecondaryButton
+                              icon={sound ? 'audio' : 'mute'}
+                              selected={sound}
+                              disabled={
+                                !state.child.settings.sound || !state.child.settings.effects
+                              }
+                              onClick={() => setMute(!mute)}
+                            >
+                              {text('Suara', 'Sound')}
+                            </SecondaryButton>
+                            <SecondaryButton
+                              icon="settings"
+                              onClick={() => {
+                                close()
+                                show('settings')
+                              }}
+                            >
+                              {text('Pengaturan', 'Settings')}
+                            </SecondaryButton>
+                            <SecondaryButton
+                              icon="lock"
+                              onClick={() => {
+                                close()
+                                show('parents')
+                              }}
+                            >
+                              {text('Orang tua', 'Parent gate')}
+                            </SecondaryButton>
+                          </>
+                        )}
+                        avatar={state.avatar}
+                        lang={lang}
+                        quiet={quiet}
+                        frozen={paused || !!modal || suspended}
+                      />
+                    </Suspense>
                   ) : mathSingle ? (
                     <Suspense fallback={<Skeleton label="Math Mountain" />}>
                       <MathSingle

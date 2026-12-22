@@ -1,5 +1,7 @@
 # Luminova · Riwayat perubahan
 
+22 Desember 2026 · Math Mountain membuka Battle lokal dua pemain di satu layar. Tersedia 20 level, pilihan 3, 5 atau 7 ronde dan 5, 10 atau 15 soal per pemain per ronde. Timer opsional mati secara bawaan. Keluarga dengan satu profil mendapat tautan untuk menambah profil.
+
 22 Desember 2026 · Math Single mempertahankan garis setiap pasangan benar sampai pergantian babak. Kartu lain tetap bisa dipilih selama pemeriksaan server. Transisi babak dan level lebih singkat.
 
 22 Desember 2026 · Math Mountain Single dapat dimainkan dengan 200 soal, dua babak per level, papan pulau 3D, reaksi Lumi, garis cahaya dan bintang progres. Mendukung latihan, ID/EN, keyboard, sentuhan dan tampilan tanpa WebGL. Battle masih Coming Soon.

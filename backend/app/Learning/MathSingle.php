@@ -15,6 +15,11 @@ final class MathSingle
 
     private static function batch(int $level, int $round): array
     {
+        if ($round === 3) {
+            static $extra;
+            $extra ??= json_decode(file_get_contents(__DIR__.'/math-battle-extra.json'), true, flags: JSON_THROW_ON_ERROR);
+            return $extra[$level-1];
+        }
         static $bank;
         $bank ??= json_decode(file_get_contents(__DIR__.'/math-cards.json'), true, flags: JSON_THROW_ON_ERROR);
         return array_slice($bank[$level-1], ($round-1)*self::PAIRS, self::PAIRS);
@@ -41,6 +46,11 @@ final class MathSingle
     {
         $level = intdiv($index,self::ROUNDS) + 1;
         $round = $index % self::ROUNDS + 1;
+        return self::deal($level,$round,$seed);
+    }
+
+    public static function deal(int $level, int $round, int $seed): array
+    {
         $pairs = self::batch($level,$round);
         return [
             'levelId'=>$level, 'round'=>$round,

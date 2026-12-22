@@ -1,8 +1,14 @@
 # Luminova · Kontrak REST v1
 
+## Math Mountain · Battle
+
+`GET /api/v1/dev/children/{host}/math-battle` menyediakan profil yang memenuhi syarat, pertandingan sesi, waktu server dan token CSRF. Hanya untuk DEV lokal, profil desain dari keluarga yang berwenang atau pasangan sintetis Luna dan Sora. Profil tunggal dapat melihat syarat bermain. Setiap permintaan memeriksa kembali kepemilikan dan ketersediaan kedua profil.
+
+`POST` pada URL yang sama memerlukan CSRF dan `action`. Gunakan `start` dengan `opponent` berbeda, `level` 1–20, `rounds` 3/5/7, `questions` 5/10/15 dan boolean `timed`. Untuk `finish`, `next` dan `leave` sertakan `id` dan `round` terkini. Pada `finish`, `answers` berisi dua daftar set berurutan, masing-masing memetakan ID soal ke ID jawaban. Server memvalidasi set dan menghitung pemenang ronde. Jawaban sementara ada di peramban. Hasil ronde dan tenggat disimpan dalam sesi PHP tanpa migrasi atau perubahan progres Single.
+
 ## Math Mountain · Single
 
-Gunakan endpoint learning-sessions yang sama dengan RoboRules. POST start menerima `stageVersionId` bernilai `math-single-1`. Level baru terbuka berurutan. Untuk latihan kirim `practiceLevel` bilangan bulat 1–20 yang sudah selesai. Battle berstatus `coming_soon` dan tidak mempunyai rilis yang bisa dimulai. Tautan lama `jembatan-bentuk` tetap terpisah.
+Gunakan endpoint learning-sessions yang sama dengan RoboRules. POST start menerima `stageVersionId` bernilai `math-single-1`. Level baru terbuka berurutan. Untuk latihan kirim `practiceLevel` bilangan bulat 1–20 yang sudah selesai. Battle memakai endpoint DEV terpisah. Tautan lama `jembatan-bentuk` tetap terpisah.
 
 GET current menambahkan `mathRounds` (0–40) per profil, juga ketika tidak ada sesi. Pada Single, `best` dan `checkpoint` menghitung babak. Tantangan berisi `levelId`, `round` (1 atau 2) serta lima kartu di masing-masing `questions` dan `answers`. Setiap kartu memiliki ID posisi dan `text` ID/EN. Urutan tetap selama babak dalam sesi yang sama.
 

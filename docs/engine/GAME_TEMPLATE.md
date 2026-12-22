@@ -1,5 +1,13 @@
 # Template permainan
 
+## Math Mountain · Battle
+
+Dua profil berbeda dari satu keluarga bermain di layar yang sama. Profil aktif menempati papan biru. Pilih salah satu dari 20 level, lawan merah, 3, 5 atau 7 ronde serta 5, 10 atau 15 soal per pemain per ronde. Jika hanya ada satu profil, halaman mengarahkan orang tua ke Ruang Keluarga.
+
+Kedua papan mendapat soal identik. Setiap pemain mencocokkan lima pasang sekaligus. Garis benar bertahan sampai papan itu selesai. Tiga set per level bergiliran, sehingga soal dapat muncul kembali pada ronde lain. Timer opsional mulai dalam keadaan mati dan memberi 1 menit per 5 soal jika diaktifkan.
+
+Pemain pertama yang selesai memenangkan ronde. Jika waktu habis, pemain dengan pasangan benar terbanyak menang. Ronde seri tidak menambah kemenangan. Semua ronde dimainkan dan kemenangan terbanyak menentukan hasil akhir, termasuk kemungkinan seri. [Sesi Battle](../architecture/API_SPECIFICATION.md) tidak memberikan bintang atau membuka level Single.
+
 ## Math Mountain · Single
 
 [Peta](../../config/math-single.json) memuat 20 topik ID/EN. [Bank soal server](../../backend/app/Learning/math-cards.json) berisi sepuluh soal unik per level. [Evaluator](../../backend/app/Learning/MathSingle.php) mengacak dua kolom secara terpisah untuk setiap babak lima pasangan. Jawaban bernilai sama dipisahkan antarbabak agar hanya ada satu pasangan benar. Level 14 memuat sembilan pola penjumlahan dan contoh kali tiga dari brief. Level 19 mencocokkan ekspresi senilai. Level 20 memakai lebih besar, lebih kecil dan sama dengan.

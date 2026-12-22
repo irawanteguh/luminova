@@ -7,11 +7,13 @@ export function MathSingleMap({
   lang,
   rounds,
   busy,
+  battle = false,
   start,
 }: {
   lang: Language
   rounds: number
   busy: boolean
+  battle?: boolean
   start: (level: number) => void
 }) {
   const best = Math.floor(rounds / 2)
@@ -20,24 +22,26 @@ export function MathSingleMap({
     <>
       <h2>
         {en ? 'Choose level' : 'Pilih level'}
-        <span className="rr-count">
-          <Star aria-hidden="true" fill="var(--color-sun)" size={22} />
-          {best}/{levels.length}
-        </span>
+        {!battle && (
+          <span className="rr-count">
+            <Star aria-hidden="true" fill="var(--color-sun)" size={22} />
+            {best}/{levels.length}
+          </span>
+        )}
       </h2>
       <div className="rr-path">
         <TrailPath className="rr-levels" completed={best}>
           {levels.map(({ name }, i) => {
             const n = i + 1,
               done = n <= best,
-              locked = n > best + 1
+              locked = !battle && n > best + 1
             return (
               <li key={n}>
                 <button
                   type="button"
                   disabled={locked || busy}
                   aria-label={'Level ' + n}
-                  aria-current={n === best + 1 ? 'step' : undefined}
+                  aria-current={!battle && n === best + 1 ? 'step' : undefined}
                   aria-description={
                     name[lang] +
                     (done

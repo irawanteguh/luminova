@@ -273,11 +273,11 @@
     {
       "id": "math-battle",
       "world": "math-mountain",
-      "version": "math-battle-soon",
-      "status": "coming_soon",
+      "version": "math-battle-1",
+      "status": "preview",
       "title": { "id": "Battle", "en": "Battle" },
-      "description": { "id": "Segera hadir", "en": "Coming Soon" },
-      "accessibility": { "id": "Belum dapat dimainkan", "en": "Not playable yet" },
+      "description": { "id": "Bertanding berdua di satu layar.", "en": "Play together on one screen." },
+      "accessibility": { "id": "Dua profil berbeda, timer opsional.", "en": "Two different profiles, optional timer." },
       "prerequisites": [],
       "poster": "/adventure/world-3.webp"
     },
